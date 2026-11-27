@@ -30,11 +30,6 @@ import {
   scanActiveChartScheduleRange,
   ActiveChartScheduleDayItem,
 } from '@/src/features/astrology/engine/TransitSynthesisEngine';
-import {
-  buildSyncedDailyChakraEntry,
-  normalizeBirthDateToIso,
-  saveSyncedDailyChakraEntry,
-} from '@/src/features/astrology/utils/widgetDailyChakraSync';
 
 export const DAILY_GUIDE_STORAGE_KEY = '@7layers_daily_guide_context_v1';
 const TR_MONTH_NAMES = [
@@ -241,7 +236,7 @@ export default function GunlukRehberScreen() {
               let tz = 'Europe/Istanbul';
               try {
                 tz = tzlookup(latNum, lonNum);
-              } catch {}
+              } catch { }
               return {
                 name,
                 lat: latNum,
@@ -257,7 +252,7 @@ export default function GunlukRehberScreen() {
             setSuggestions(mapped);
           }
         }
-      } catch {}
+      } catch { }
     };
     const timer = setTimeout(fetchCities, 500);
     return () => clearTimeout(timer);
@@ -295,7 +290,7 @@ export default function GunlukRehberScreen() {
               let tz = 'Europe/Istanbul';
               try {
                 tz = tzlookup(latNum, lonNum);
-              } catch {}
+              } catch { }
               return {
                 name,
                 lat: latNum,
@@ -311,7 +306,7 @@ export default function GunlukRehberScreen() {
             setTransitSuggestions(mapped);
           }
         }
-      } catch {}
+      } catch { }
     };
     const timer = setTimeout(fetchTransitCities, 500);
     return () => clearTimeout(timer);
@@ -373,7 +368,7 @@ export default function GunlukRehberScreen() {
             autoLoad: false,
           })
         );
-      } catch {}
+      } catch { }
     } catch (err: any) {
       Alert.alert('Hata', err.message || 'Günlük rehber hesaplanırken bir hata oluştu.');
     } finally {
@@ -417,7 +412,7 @@ export default function GunlukRehberScreen() {
             });
           }
         }
-      } catch {}
+      } catch { }
     };
     void loadSavedContext();
   }, []);
@@ -470,24 +465,6 @@ export default function GunlukRehberScreen() {
     });
   }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData]);
 
-  // Meditasyon Detay hesaplandığında widget snapshot'ını aynı gün için senkronize et
-  useEffect(() => {
-    if (!dailyGuide) return;
-    const natalIso = normalizeBirthDateToIso(natalDateStr);
-    if (!natalIso) return;
-    (async () => {
-      try {
-        const widgetBirthRaw = await AsyncStorage.getItem('@widget_birth_date');
-        const widgetIso = widgetBirthRaw ? normalizeBirthDateToIso(widgetBirthRaw) : null;
-        if (widgetIso && widgetIso !== natalIso) return;
-        const entry = buildSyncedDailyChakraEntry(dailyGuide);
-        await saveSyncedDailyChakraEntry(entry, natalIso);
-      } catch {
-        // ignore
-      }
-    })();
-  }, [dailyGuide, natalDateStr]);
-
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];
     const startM = scheduleMode === 'month' ? scheduleMonth0 : 0;
@@ -495,8 +472,8 @@ export default function GunlukRehberScreen() {
       scheduleMode === 'month'
         ? new Date(Date.UTC(scheduleYear, scheduleMonth0 + 1, 0)).getUTCDate()
         : (scheduleYear % 4 === 0 && scheduleYear % 100 !== 0) || scheduleYear % 400 === 0
-        ? 366
-        : 365;
+          ? 366
+          : 365;
 
     return scanActiveChartScheduleRange(
       transitData.natalChart.planets,
@@ -600,8 +577,8 @@ export default function GunlukRehberScreen() {
           slot.isCurrentNow
             ? { backgroundColor: 'rgba(16,185,129,0.16)', borderColor: '#10B981' }
             : slot.isGoldenForToday
-            ? { backgroundColor: 'rgba(212,175,55,0.13)', borderColor: 'rgba(212,175,55,0.5)' }
-            : { backgroundColor: 'rgba(0,0,0,0.45)', borderColor: 'rgba(255,255,255,0.1)' },
+              ? { backgroundColor: 'rgba(212,175,55,0.13)', borderColor: 'rgba(212,175,55,0.5)' }
+              : { backgroundColor: 'rgba(0,0,0,0.45)', borderColor: 'rgba(255,255,255,0.1)' },
         ]}
       >
         <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}>
@@ -1971,10 +1948,10 @@ export default function GunlukRehberScreen() {
                     borderColor: !isBreathingActive
                       ? '#38BDF8'
                       : breathPhase === 'INHALE'
-                      ? '#34D399'
-                      : breathPhase === 'HOLD'
-                      ? '#FBBF24'
-                      : '#38BDF8',
+                        ? '#34D399'
+                        : breathPhase === 'HOLD'
+                          ? '#FBBF24'
+                          : '#38BDF8',
                     backgroundColor: 'rgba(0,0,0,0.55)',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -1987,8 +1964,8 @@ export default function GunlukRehberScreen() {
                         {breathPhase === 'INHALE'
                           ? 'NEFES AL'
                           : breathPhase === 'HOLD'
-                          ? 'MERKEZDE TUT'
-                          : 'YAVAŞÇA VER'}
+                            ? 'MERKEZDE TUT'
+                            : 'YAVAŞÇA VER'}
                       </Text>
                       <Text style={{ fontSize: 26, fontWeight: '900', color: '#FFF' }}>
                         {breathSecondsLeft} sn
@@ -2305,6 +2282,98 @@ export default function GunlukRehberScreen() {
                 <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
                   <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>Önerilen Bitki Çayı: </Text>
                   {dailyGuide.crystalAromaGuide.herbalTeaOrElixir}
+                </Text>
+              </View>
+            </View>
+
+            {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
+            <View
+              style={[
+                styles.layerCard,
+                {
+                  borderColor: 'rgba(212,175,55,0.5)',
+                  backgroundColor: 'rgba(12,16,28,0.95)',
+                },
+              ]}
+            >
+              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#D4AF37', marginBottom: 3 }}>
+                🏛️ KADİM BİLGELİK & METODOLOJİ MÜHRÜ
+              </Text>
+              <Text style={{ fontSize: 15.5, fontWeight: '900', color: '#FFF', marginBottom: 8 }}>
+                Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+              </Text>
+              <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 18, marginBottom: 12 }}>
+                7Layers Günlük Meditasyon Rehberi, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Gökyüzündeki gerçek astronomik veriyi alıp kişiye özel uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 4 temel kadim yasaya dayanır:
+              </Text>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.45)',
+                  borderRadius: 12,
+                  padding: 11,
+                  marginBottom: 8,
+                  borderWidth: 1,
+                  borderColor: 'rgba(212,175,55,0.25)',
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A', marginBottom: 4 }}>
+                  1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+                  Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı 24 saat içinde tam 0°00&apos; sıfır noktasında kestiği gündür. Tam zirve açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi 🌿 Doğal Akış (Sushumna) dinlenmesine alır.
+                </Text>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.45)',
+                  borderRadius: 12,
+                  padding: 11,
+                  marginBottom: 8,
+                  borderWidth: 1,
+                  borderColor: 'rgba(192,132,252,0.25)',
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '900', color: '#C084FC', marginBottom: 4 }}>
+                  2. Kabalistik 3 Âlem Harita Taraması (Beden • Ruh • Zihin)
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+                  Sistem her gün eşzamanlı olarak 1. Beden Haritanızı (Assiah / Tropikal), enkarnasyon kontratınızı taşıyan 2. Ruh Haritanızı (Yetzirah / Drakonik) ve yüksek bilinç planınızı temsil eden 3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa) tarar. Fiziksel haritada açı yokken bile ruh veya zihin haritanızda çalışan derin kontratları yakalar.
+                </Text>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.45)',
+                  borderRadius: 12,
+                  padding: 11,
+                  marginBottom: 8,
+                  borderWidth: 1,
+                  borderColor: 'rgba(251,191,36,0.25)',
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FBBF24', marginBottom: 4 }}>
+                  3. Astronomik Keldani Gezegen Saatleri (Hora) & Kraliyet Yıldızları
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+                  Bulunduğunuz şehrin koordinatlarına göre o günkü gerçek Güneş doğuş ve batış saatini hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren Altın Meditasyon Saatini çıkarır.
+                </Text>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.45)',
+                  borderRadius: 12,
+                  padding: 11,
+                  borderWidth: 1,
+                  borderColor: 'rgba(56,189,248,0.25)',
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '900', color: '#38BDF8', marginBottom: 4 }}>
+                  4. Çoklu Çakra Devresi, Swara Yoga Nefesi & Sinir Sistemi Kilidi
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+                  Sert 3. boyut açılarında sempatik sinir sistemini soğutan 4-4-8 İda Nadi nefesi, üst harita ve sabit yıldız günlerinde epifizi açan 4-4-6 Pranayama nefesi; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde 3 boyutlu bir simya kilidi oluşturur.
                 </Text>
               </View>
             </View>
