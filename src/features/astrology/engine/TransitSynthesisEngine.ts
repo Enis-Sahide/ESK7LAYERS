@@ -1,6 +1,6 @@
 import { Body, GeoVector, Ecliptic, SunPosition, EclipticGeoMoon } from 'astronomy-engine';
 import { AstroPoint, TransitAspect, AstroCity } from './AstrologyConstants';
-import { 
+import {
   MAJOR_PLANET_SIGN_CUSTOM_INTERPRETATIONS,
   getIngressPhase,
   getSkyPlanetSignInterpretation,
@@ -180,7 +180,7 @@ const PLANET_CHAKRAS: Record<string, string> = {
 export function getHouseFromLongitude(lon: number, houses: AstroPoint[]): number {
   if (!houses || houses.length < 12) return 1;
   const sorted = [...houses].sort((a, b) => a.house - b.house);
-  
+
   for (let i = 0; i < 12; i++) {
     const curH = sorted[i];
     const nextH = sorted[(i + 1) % 12];
@@ -329,7 +329,7 @@ export function generateUnifiedPlanetTransit(
   if (aspectInfos.length > 0) {
     const challenging = aspectInfos.filter(a => !a.isHarmonious);
     const harmonious = aspectInfos.filter(a => a.isHarmonious);
-    
+
     if (challenging.length > 0 && harmonious.length > 0) {
       synthesisSummary += `Aynı anda haritanızdaki ${challenging.map(a => `${a.natalHouse ? `${HOUSE_SHORT_THEMES[a.natalHouse]} alanındaki ` : ''}${a.natalPlanet} (${a.aspectType})`).join(', ')} ile yüzleşme hattı kurarken; ${harmonious.map(a => `${a.natalPlanet} (${a.aspectType})`).join(', ')} ile güçlü bir çıkış ve destek kapısı açıyor.`;
     } else if (challenging.length > 0) {
@@ -498,11 +498,11 @@ export function generateUnifiedSkyPlanet(
     const isHarmonious = asp.type === 'Üçgen' || asp.type === 'Sekstil' || (asp.type === 'Kavuşum' && !['Satürn', 'Mars', 'Plüton'].includes(targetName));
     const interp = asp.interpretation || getSkyAspectInterpretation(asp.planet1, asp.planet2, asp.type);
 
-    const orbStrength = asp.orb <= 1.0 
-      ? 'Tam Kesin (Pik)' 
-      : asp.orb <= 2.5 
-      ? 'Aktif & Yoğun' 
-      : 'Gelişen / Hafif';
+    const orbStrength = asp.orb <= 1.0
+      ? 'Tam Kesin (Pik)'
+      : asp.orb <= 2.5
+        ? 'Aktif & Yoğun'
+        : 'Gelişen / Hafif';
 
     return {
       targetPlanet: targetName,
@@ -910,7 +910,7 @@ function buildDetailedCosmicBarometer(
     for (const np of natalPlanets) {
       const nw = (np.name === 'Güneş' || np.name === 'Ay' || np.name === 'Yükselen (ASC)') ? 2.0
         : ['Merkür', 'Venüs', 'Mars', 'Tepe Noktası (MC)'].includes(np.name) ? 1.3
-        : ['Jüpiter', 'Satürn'].includes(np.name) ? 0.9 : 0.5;
+          : ['Jüpiter', 'Satürn'].includes(np.name) ? 0.9 : 0.5;
       addSignElemAndMod(np.sign, nw, counters);
     }
 
@@ -920,7 +920,7 @@ function buildDetailedCosmicBarometer(
       const h = tp.house || (natalHouses && natalHouses.length > 0 ? getHouseFromLongitude(tp.longitude, natalHouses) : 1);
       const hw = (tp.name === 'Güneş' || tp.name === 'Ay') ? 2.4
         : ['Merkür', 'Venüs', 'Mars'].includes(tp.name) ? 1.6
-        : ['Jüpiter', 'Satürn'].includes(tp.name) ? 1.2 : 0.7;
+          : ['Jüpiter', 'Satürn'].includes(tp.name) ? 1.2 : 0.7;
 
       if ([1, 5, 9].includes(h)) counters.fire += hw;
       else if ([2, 6, 10].includes(h)) counters.earth += hw;
@@ -946,8 +946,8 @@ function buildDetailedCosmicBarometer(
     for (const p of planets) {
       const w = (p.name === 'Güneş' || p.name === 'Ay') ? 2.2
         : ['Merkür', 'Venüs', 'Mars'].includes(p.name) ? 1.5
-        : ['Jüpiter', 'Satürn'].includes(p.name) ? 1.2
-        : ['Uranüs', 'Neptün', 'Plüton'].includes(p.name) ? 1.0 : 0.6;
+          : ['Jüpiter', 'Satürn'].includes(p.name) ? 1.2
+            : ['Uranüs', 'Neptün', 'Plüton'].includes(p.name) ? 1.0 : 0.6;
       addSignElemAndMod(p.sign, w, counters);
     }
   }
@@ -1001,18 +1001,18 @@ function buildDetailedCosmicBarometer(
   const moonHouseArea = moonPersonalHouse ? (LIFE_AREA_DESCRIPTIONS[moonPersonalHouse] || HOUSE_SHORT_THEMES[moonPersonalHouse]) : '';
   const lunarPhase: EsotericSkySignature['lunarPhase'] = (isPersonal && moonPersonalHouse)
     ? {
-        ...baseLunarPhase,
-        moonSign: moon?.sign,
-        moonDegree: moon?.degreeInSign,
-        moonHouse: moonPersonalHouse,
-        esotericSecret: `${baseLunarPhase.esotericSecret} Bugün Transit Ay ${moon?.sign || ''} burcunda (${moon?.degreeInSign ?? 0}°) ve ${moonPersonalHouse}. evinizde (${LIFE_AREA_NAMES[moonPersonalHouse] || ''}) ilerlerken duygusal odağınızı doğrudan ${moonHouseArea} konularına taşıyor${natalMoon ? `; Natal Ay'ınız (${natalMoon.sign}) ile kurduğu rezonans içsel sezgilerinizi bu yaşam alanında harekete geçiriyor.` : '.'}`
-      }
+      ...baseLunarPhase,
+      moonSign: moon?.sign,
+      moonDegree: moon?.degreeInSign,
+      moonHouse: moonPersonalHouse,
+      esotericSecret: `${baseLunarPhase.esotericSecret} Bugün Transit Ay ${moon?.sign || ''} burcunda (${moon?.degreeInSign ?? 0}°) ve ${moonPersonalHouse}. evinizde (${LIFE_AREA_NAMES[moonPersonalHouse] || ''}) ilerlerken duygusal odağınızı doğrudan ${moonHouseArea} konularına taşıyor${natalMoon ? `; Natal Ay'ınız (${natalMoon.sign}) ile kurduğu rezonans içsel sezgilerinizi bu yaşam alanında harekete geçiriyor.` : '.'}`
+    }
     : {
-        ...baseLunarPhase,
-        moonSign: moon?.sign,
-        moonDegree: moon?.degreeInSign,
-        esotericSecret: `${baseLunarPhase.esotericSecret} Bugün Ay ${moon?.sign || ''} burcunda (${moon?.degreeInSign ?? 0}°) seyahat ederek kolektif duygusal ritmi bu burcun frekansıyla şekillendiriyor.`
-      };
+      ...baseLunarPhase,
+      moonSign: moon?.sign,
+      moonDegree: moon?.degreeInSign,
+      esotericSecret: `${baseLunarPhase.esotericSecret} Bugün Ay ${moon?.sign || ''} burcunda (${moon?.degreeInSign ?? 0}°) seyahat ederek kolektif duygusal ritmi bu burcun frekansıyla şekillendiriyor.`
+    };
 
   // Active Chakra & Sephirah from the tightest aspect's leading planet (or Moon)
   const sortedByOrb = [...aspects].sort((a, b) => a.orb - b.orb);
@@ -1025,9 +1025,9 @@ function buildDetailedCosmicBarometer(
   const personalTargetArea = personalTargetHouse ? (LIFE_AREA_DESCRIPTIONS[personalTargetHouse] || HOUSE_SHORT_THEMES[personalTargetHouse]) : '';
   const chakraMeta = (isPersonal && topPersonalAsp && personalTargetArea)
     ? {
-        ...baseChakraMeta,
-        guidance: `Transit ${topPersonalAsp.p1} ile Natal ${topPersonalAsp.p2} etkileşimi bugün ${personalTargetArea} konularını uyandırıyor. ${baseChakraMeta.guidance}`
-      }
+      ...baseChakraMeta,
+      guidance: `Transit ${topPersonalAsp.p1} ile Natal ${topPersonalAsp.p2} etkileşimi bugün ${personalTargetArea} konularını uyandırıyor. ${baseChakraMeta.guidance}`
+    }
     : baseChakraMeta;
 
   /**
@@ -1643,8 +1643,8 @@ function buildMundaneSynthesizedOpportunities(
       const actionPhrase = primary.aspectType === 'Üçgen'
         ? `${signFlavor.style} işlerinizi çok daha çabasız, doğal ve verimli bir şekilde sonuçlandırabilirsiniz.`
         : primary.aspectType === 'Sekstil'
-        ? `${signFlavor.style} karşınıza çıkan iletişim ve girişim fırsatlarını somut kazanca dönüştürebilirsiniz.`
-        : `${signFlavor.style} odaklandığınız konularda güçlü ve kalıcı bir başlangıç yapabilirsiniz.`;
+          ? `${signFlavor.style} karşınıza çıkan iletişim ve girişim fırsatlarını somut kazanca dönüştürebilirsiniz.`
+          : `${signFlavor.style} odaklandığınız konularda güçlü ve kalıcı bir başlangıç yapabilirsiniz.`;
 
       const text = `${capitalizeFirst(signFlavor.adj)} gökyüzü enerjisi, ${p1Gift} ${p2Core} destekliyor. Bugün ${actionPhrase}`;
       const astroTag = `Gökyüzü: ${primary.p1}${primary.p1Coord ? ` (${primary.p1Coord})` : ''} • ${primary.aspectType} • ${primary.p2}${primary.p2Coord ? ` (${primary.p2Coord})` : ''} [${primary.orb.toFixed(1)}°]`;
@@ -1695,10 +1695,10 @@ function buildMundaneSynthesizedCautions(
       const warningPhrase = primary.aspectType === 'Karşıt'
         ? 'İki uç arasında savrulmak veya zıtlaşmak yerine, ilişkilerde ve kararlarda orta yolu bulmaya özen gösterin.'
         : primary.aspectType === 'Kare'
-        ? 'Yükselen içsel baskıyı fevri tepkilere dönüştürmeyin; sınırlarınızı koruyup stratejik ve sabırlı ilerleyin.'
-        : primary.aspectType === 'Kavuşum'
-        ? `Yoğunlaşan bu baskıyı aceleci kararlarla değil, ${signFlavor.style} yönetin.`
-        : 'Kör noktalara ve ani yargılara kapılmadan önce şartların netleşmesini bekleyin.';
+          ? 'Yükselen içsel baskıyı fevri tepkilere dönüştürmeyin; sınırlarınızı koruyup stratejik ve sabırlı ilerleyin.'
+          : primary.aspectType === 'Kavuşum'
+            ? `Yoğunlaşan bu baskıyı aceleci kararlarla değil, ${signFlavor.style} yönetin.`
+            : 'Kör noktalara ve ani yargılara kapılmadan önce şartların netleşmesini bekleyin.';
 
       const text = `${capitalizeFirst(p2Core)} etkileyen güncel gökyüzü açısı, sizi ${p1Challenge}. ${warningPhrase}`;
       const astroTag = `Gökyüzü: ${primary.p1}${primary.p1Coord ? ` (${primary.p1Coord})` : ''} • ${primary.aspectType} • ${primary.p2}${primary.p2Coord ? ` (${primary.p2Coord})` : ''} [${primary.orb.toFixed(1)}°]`;
@@ -1946,8 +1946,8 @@ function buildSynthesizedOpportunities(aspects: EnrichedPersonalAspect[]): Perso
       const aspectAction = primary.aspectType === 'Üçgen'
         ? `${signFlavor.style} çabasız, doğal ve akıcı sonuçlar elde edebilirsiniz.`
         : primary.aspectType === 'Sekstil'
-        ? `${signFlavor.style} önünüze çıkan fırsatları somut bir girişime ve iletişime dönüştürebilirsiniz.`
-        : `${signFlavor.style} bu alanda yepyeni ve kalıcı bir sayfa açabilirsiniz.`;
+          ? `${signFlavor.style} önünüze çıkan fırsatları somut bir girişime ve iletişime dönüştürebilirsiniz.`
+          : `${signFlavor.style} bu alanda yepyeni ve kalıcı bir sayfa açabilirsiniz.`;
 
       const houseBridge = primary.transitHouse !== primary.natalHouse
         ? `${capitalizeFirst(tArea)} alanındaki hareketlilik doğrudan ${nArea} konularınızı besliyor; `
@@ -1993,10 +1993,10 @@ function buildSynthesizedCautions(aspects: EnrichedPersonalAspect[]): PersonalGu
       const aspectWarning = primary.aspectType === 'Karşıt'
         ? `İki uç arasında savrulmak yerine, ${tArea} ile ${nArea} konuları arasında bilinçli ve sakin bir denge kurun.`
         : primary.aspectType === 'Kare'
-        ? `${capitalizeFirst(nArea)} konularında yükselen içsel baskıyı fevri tepkilere dönüştürmeyin; sabırla ve sınırlarınızı koruyarak ilerleyin.`
-        : primary.aspectType === 'Kavuşum'
-        ? `${capitalizeFirst(nArea)} alanında yoğunlaşan bu baskıyı aceleci kararlarla değil, ${signFlavor.style} yönetin.`
-        : `${capitalizeFirst(nArea)} konularında kör noktalara ve ani yargılara kapılmadan önce şartların netleşmesini bekleyin.`;
+          ? `${capitalizeFirst(nArea)} konularında yükselen içsel baskıyı fevri tepkilere dönüştürmeyin; sabırla ve sınırlarınızı koruyarak ilerleyin.`
+          : primary.aspectType === 'Kavuşum'
+            ? `${capitalizeFirst(nArea)} alanında yoğunlaşan bu baskıyı aceleci kararlarla değil, ${signFlavor.style} yönetin.`
+            : `${capitalizeFirst(nArea)} konularında kör noktalara ve ani yargılara kapılmadan önce şartların netleşmesini bekleyin.`;
 
       const text = `${capitalizeFirst(nCore)} etkileyen bu süreç, sizi ${tChallenge}. ${aspectWarning}`;
       const astroTag = `Transit ${primary.transitPlanet} (${primary.transitSign} ${primary.transitDegree}°) • ${primary.aspectType} • Natal ${primary.natalPlanet} (${primary.natalSign} ${primary.natalDegree}°) [${primary.orb.toFixed(1)}°]`;
@@ -2258,7 +2258,7 @@ export function generatePersonalTransitOverview(
   const mainFocusTitle = focusHouses[0]?.title || 'Yaşam Alanlarınız';
   let headline = `${mainFocusTitle} Odağında Dengeli Akış`;
   // Kısa ve tekrarsız alt başlık (açıklamalar zaten Odak Yaşam Alanları kutusunda yer alıyor)
-  const subHeadline = focusHouses.length > 0 
+  const subHeadline = focusHouses.length > 0
     ? `Yoğunlaşan Alanlar: ${focusHouses.map(h => h.title).join(' & ')}`
     : 'Bütünsel Dönüşüm Süreci';
 
@@ -2299,9 +2299,9 @@ export function generatePersonalTransitOverview(
   const peakHouseTopics = peak ? (HOUSE_SHORT_THEMES[peak.natalHouse] || 'bu yaşam alanınız') : '';
   const capitalizedPeakTopics = peakHouseTopics ? peakHouseTopics.charAt(0).toUpperCase() + peakHouseTopics.slice(1) : '';
   const lifeAdvice = peak
-    ? (peak.isHarmonious 
-        ? `${capitalizedPeakTopics} konularında oluşan bereketli akışı cesaret ve şükranla karşılayın; ertelediğiniz adımları hayata geçirin.`
-        : `${capitalizedPeakTopics} konularında beliren sürtüşmeleri bir kriz değil, sizi daha sağlam ve olgun kılan bir basamak olarak görün.`)
+    ? (peak.isHarmonious
+      ? `${capitalizedPeakTopics} konularında oluşan bereketli akışı cesaret ve şükranla karşılayın; ertelediğiniz adımları hayata geçirin.`
+      : `${capitalizedPeakTopics} konularında beliren sürtüşmeleri bir kriz değil, sizi daha sağlam ve olgun kılan bir basamak olarak görün.`)
     : 'Haritanızdaki sakin akışı içsel dinlenme ve hedeflerinizi sadeleştirme fırsatı olarak değerlendirin.';
 
   // Kişisel Harita 5-Kaynaklı Ezoterik Astro-Çakra, Gezegen Saati, Topraklanma, Nefes & Renk Reçetesi
@@ -2376,32 +2376,43 @@ export function generatePersonalTransitOverview(
 
   const draconicPlanets: AstroPoint[] = natalNorthNode
     ? natalPlanets.map(p => ({
-        ...p,
-        longitude: shiftDraconic(p.longitude),
-      }))
+      ...p,
+      longitude: shiftDraconic(p.longitude),
+    }))
     : [];
   const draconicHouses: AstroPoint[] = natalNorthNode
     ? natalHouses.map(h => ({
-        ...h,
-        longitude: shiftDraconic(h.longitude),
-      }))
+      ...h,
+      longitude: shiftDraconic(h.longitude),
+    }))
     : [];
 
-  // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone)
+  // Kraliyet & Ezoterik Sabit Yıldızları (17 Kadim Sabit Yıldız & Galaktik Merkez)
   const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number; desc: string }> = [
-    { name: 'Alcyone (Pleiades)', lon: 60.0, chakraId: 6, desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı' },
-    { name: 'Aldebaran (Kraliyet Yıldızı)', lon: 69.8, chakraId: 5, desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü' },
-    { name: 'Sirius (İlahi Güneş)', lon: 104.1, chakraId: 6, desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon' },
-    { name: 'Regulus (Kraliyet Yıldızı)', lon: 150.0, chakraId: 4, desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade' },
-    { name: 'Spica', lon: 203.8, chakraId: 6, desc: 'İlahi Armağan & Yüksek İdrak' },
-    { name: 'Antares (Kraliyet Yıldızı)', lon: 249.8, chakraId: 1, desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya' },
-    { name: 'Fomalhaut (Kraliyet Yıldızı)', lon: 333.9, chakraId: 7, desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon' },
+    { name: 'Alpheratz (Andromeda)', lon: 14.30, chakraId: 1, desc: 'Özgürlük & Yeni Bilinç Kapısı' },
+    { name: 'Mirach (Andromeda)', lon: 44.40, chakraId: 4, desc: 'Kozmik Özgürlük & Sevgi Köprüsü' },
+    { name: 'Alcyone (Pleiades)', lon: 59.99, chakraId: 6, desc: 'Kozmik Bilinç & Üçüncü Göz Kapısı' },
+    { name: 'Aldebaran (Kraliyet Yıldızı)', lon: 69.78, chakraId: 5, desc: 'Doğu Gözcüsü • Hakikat & Sözün Dürüstlüğü' },
+    { name: 'Rigel (Orion)', lon: 76.83, chakraId: 5, desc: 'Orion Kadim Bilgelik & Stratejik İrade' },
+    { name: 'Bellatrix (Orion)', lon: 81.10, chakraId: 3, desc: 'Orion Savaşçı Elçisi & Cesur İnisiyasyon' },
+    { name: 'Polaris (Kutup Yıldızı)', lon: 88.57, chakraId: 7, desc: 'Kozmik Pusula & Sarsılmaz İstikamet' },
+    { name: 'Betelgeuse (Orion)', lon: 88.75, chakraId: 4, desc: 'Süpernova Kalp Savaşçısı & Yüksek Bilinç' },
+    { name: 'Sirius (İlahi Güneş)', lon: 104.08, chakraId: 6, desc: 'Ruhsal Güneş • Yüksek Görev & İnisiyasyon' },
+    { name: 'Canopus', lon: 104.97, chakraId: 6, desc: 'Büyük Kozmik Seyyah & Ruhsal Rehberlik' },
+    { name: 'Regulus (Kraliyet Yıldızı)', lon: 149.83, chakraId: 4, desc: 'Kuzey Gözcüsü • Kalp Frekansı & İlahi İrade' },
+    { name: 'Spica', lon: 203.83, chakraId: 6, desc: 'İlahi Armağan & Yüksek İdrak' },
+    { name: 'Arcturus', lon: 204.24, chakraId: 6, desc: '5. Boyut Bilinç Mimarisi & Geometrik Şifa' },
+    { name: 'Antares (Kraliyet Yıldızı)', lon: 249.77, chakraId: 1, desc: 'Batı Gözcüsü • Kök Dönüşüm & Simya' },
+    { name: 'Galaktik Merkez', lon: 267.05, chakraId: 7, desc: 'Samanyolu Çekirdeği • Doğrudan Kozmik Kaynak' },
+    { name: 'Vega (Lira)', lon: 285.32, chakraId: 5, desc: 'İlahi Ses, Frekans & Sanatsal Simya' },
+    { name: 'Fomalhaut (Kraliyet Yıldızı)', lon: 333.87, chakraId: 7, desc: 'Güney Gözcüsü • Saf Ruhsal Vizyon' },
   ];
 
   let isLunationDay = false;
   let lunationType: 'Yeniay' | 'Dolunay' | null = null;
   let hasFixedStarHit = false;
   let fixedStarName: string | null = null;
+  const matchedFixedStarLabels: string[] = [];
   let hasVertexOrNodeHit = false;
   let hasHard3DFriction = false;
   let hasHighSpiritualVoltage = false;
@@ -2629,7 +2640,7 @@ export function generatePersonalTransitOverview(
       }
     }
 
-    // D) Kraliyet & Ezoterik Sabit Yıldız Tam Derece Kavuşumları (Güneş, Merkür, Venüs, Mars, Jüpiter, Satürn)
+    // D) Kraliyet & Ezoterik Sabit Yıldız Kavuşumları (Tam 0°00' Zirve VEYA ≤ 1.15° Dar Kavuşum Orbu)
     if (isPersonalTransit) {
       for (const star of ESOTERIC_FIXED_STARS) {
         const starCheck = checkExactCulminationOnDay(
@@ -2642,36 +2653,45 @@ export function generatePersonalTransitOverview(
           prevNoon,
           nextNoon
         );
-        if (starCheck.culminates) {
+        const rawDiff = Math.abs(tObj.longitude - star.lon) % 360;
+        const currentOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+        if (starCheck.culminates || currentOrb <= 1.15) {
+          const effOrb = starCheck.culminates ? starCheck.minOrb : currentOrb;
+          assiahActive = true;
           hasFixedStarHit = true;
-          fixedStarName = star.name;
+          if (!fixedStarName) fixedStarName = star.name;
+          const shortStar = star.name.split(' (')[0];
+          const pairTag = `${tName} ☌ ${shortStar}`;
+          if (!matchedFixedStarLabels.includes(pairTag)) {
+            matchedFixedStarLabels.push(pairTag);
+          }
           const starHouse = tObj.house || getHouseFromLongitude(star.lon, natalHouses);
           triggeredHousesSet.add(starHouse);
           triggeredPlanetsSet.add(tName);
           if (!primaryChartBadgeLabel) {
-            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${star.name})`;
+            primaryChartBadgeLabel = `1. Beden Haritası & Sabit Yıldız (${shortStar})`;
           }
           const starChk = { ...CHAKRA_CATALOG[star.chakraId], rulingPlanetTr: CHAKRA_CATALOG[star.chakraId].defaultRulerTr };
           const houseChk = resolveChakraForHouse(starHouse);
           addChakraFocus(houseChk, {
-            planetSource: `Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev Tam Derece`,
-            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`}) ${star.name} sabit yıldızıyla tam derecede kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor.`,
+            planetSource: `★ Sabit Yıldız Etkileşimi: Transit ${tName} ☌ ${star.name} • ${starHouse}. Ev (${effOrb.toFixed(2)}°)`,
+            reason: `Bugün Transit ${tName}, ${starHouse}. Evinizde (${LIFE_AREA_NAMES[starHouse] || `${starHouse}. Ev`}) ${star.name} sabit yıldızıyla kavuşuyor (${star.desc}); ${houseChk.shortName} (${houseChk.hz} Hz) aktive oluyor.`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
-            orb: starCheck.minOrb,
-            chartWorldBadge: '1. Beden Haritası & Sabit Yıldız',
+            orb: effOrb,
+            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
           });
           addChakraFocus(starChk, {
-            planetSource: `${star.name} Sabit Yıldız Kanalı (${star.desc})`,
-            reason: `${star.name} sabit yıldız etkileşimi yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor.`,
+            planetSource: `★ ${star.name} Sabit Yıldız Kanalı (${star.desc})`,
+            reason: `${star.name} sabit yıldız etkileşimi (${tName} ☌ ${shortStar}) yüksek ruhsal hatırlatma ve nöron aktivasyonu için ${starChk.shortName} (${starChk.hz} Hz) merkezinizi çalıştırıyor.`,
             transitPlanet: tName,
             natalPlanet: star.name,
             aspectType: 'Kavuşum',
             isHarmonious: true,
-            orb: starCheck.minOrb,
-            chartWorldBadge: 'Sabit Yıldız Kanalı',
+            orb: effOrb,
+            chartWorldBadge: `★ Sabit Yıldız (${shortStar})`,
           });
         }
       }
@@ -2921,8 +2941,24 @@ export function generatePersonalTransitOverview(
       .slice(0, 4);
     const activeChakraIds = new Set(list.map(c => c.chakraId));
 
-    // Tek ve Net Birincil Harita Katmanı Etiketi (Hepsini uç uca eklemeden o günün ana katmanını yazar)
-    const activeWorldsLabel = primaryChartBadgeLabel || (assiahActive ? '1. Beden Haritası (Assiah)' : '2. Ruh Haritası (Drakonik)');
+    // Tek ve Net Harita Katmanı Etiketi (Sabit Yıldız varsa her zaman rozette gösterilir)
+    const fixedStarSummaryBadge =
+      hasFixedStarHit && matchedFixedStarLabels.length > 0
+        ? `★ Sabit Yıldız (${matchedFixedStarLabels.slice(0, 2).join(', ')})`
+        : hasFixedStarHit && fixedStarName
+        ? `★ Sabit Yıldız (${fixedStarName.split(' (')[0]})`
+        : '';
+
+    const baseWorldLabel = isLunationDay
+      ? primaryChartBadgeLabel || '1. Beden & 2. Ruh Haritası'
+      : assiahActive && yetzirahActive
+      ? '1. Beden & 2. Ruh Haritası'
+      : primaryChartBadgeLabel || (assiahActive ? '1. Beden Haritası (Assiah)' : '2. Ruh Haritası (Drakonik)');
+
+    const activeWorldsLabel =
+      fixedStarSummaryBadge && !baseWorldLabel.includes('Sabit Yıldız')
+        ? `${baseWorldLabel} • ${fixedStarSummaryBadge}`
+        : baseWorldLabel;
 
     // 1) Kaynak Temelli Gezegen Saati (Hora) Seçimi (Key of Solomon & Kabalistik Sefirot Yasası):
     const recommendedPlanetaryHoursTr: string[] = [];
@@ -3206,9 +3242,9 @@ export function scanActiveChartScheduleRange(
 
   const draconicPlanets: AstroPoint[] = natalNorthNode
     ? natalPlanets.map((p) => ({
-        ...p,
-        longitude: shiftDraconic(p.longitude),
-      }))
+      ...p,
+      longitude: shiftDraconic(p.longitude),
+    }))
     : [];
 
   const allowedNatalTargets = new Set([
@@ -3226,13 +3262,23 @@ export function scanActiveChartScheduleRange(
   ];
 
   const ESOTERIC_FIXED_STARS: Array<{ name: string; lon: number; chakraId: number }> = [
-    { name: 'Alcyone', lon: 60.0, chakraId: 6 },
-    { name: 'Aldebaran', lon: 69.8, chakraId: 5 },
-    { name: 'Sirius', lon: 104.1, chakraId: 6 },
-    { name: 'Regulus', lon: 150.0, chakraId: 4 },
-    { name: 'Spica', lon: 203.8, chakraId: 6 },
-    { name: 'Antares', lon: 249.8, chakraId: 1 },
-    { name: 'Fomalhaut', lon: 333.9, chakraId: 7 },
+    { name: 'Alpheratz', lon: 14.30, chakraId: 1 },
+    { name: 'Mirach', lon: 44.40, chakraId: 4 },
+    { name: 'Alcyone', lon: 59.99, chakraId: 6 },
+    { name: 'Aldebaran', lon: 69.78, chakraId: 5 },
+    { name: 'Rigel', lon: 76.83, chakraId: 5 },
+    { name: 'Bellatrix', lon: 81.10, chakraId: 3 },
+    { name: 'Polaris', lon: 88.57, chakraId: 7 },
+    { name: 'Betelgeuse', lon: 88.75, chakraId: 4 },
+    { name: 'Sirius', lon: 104.08, chakraId: 6 },
+    { name: 'Canopus', lon: 104.97, chakraId: 6 },
+    { name: 'Regulus', lon: 149.83, chakraId: 4 },
+    { name: 'Spica', lon: 203.83, chakraId: 6 },
+    { name: 'Arcturus', lon: 204.24, chakraId: 6 },
+    { name: 'Antares', lon: 249.77, chakraId: 1 },
+    { name: 'Galaktik Merkez', lon: 267.05, chakraId: 7 },
+    { name: 'Vega', lon: 285.32, chakraId: 5 },
+    { name: 'Fomalhaut', lon: 333.87, chakraId: 7 },
   ];
 
   const results: ActiveChartScheduleDayItem[] = [];
@@ -3362,13 +3408,16 @@ export function scanActiveChartScheduleRange(
         for (const star of ESOTERIC_FIXED_STARS) {
           const sLon = star.lon;
           const chkS = checkFastCulmination(l1Prev, l1Start, l1Noon, l1End, l1Next, sLon, sLon, sLon, sLon, sLon, 0);
-          if (chkS.culminates) {
+          const rawDiff = Math.abs(l1Noon - sLon) % 360;
+          const noonOrb = rawDiff > 180 ? 360 - rawDiff : rawDiff;
+          if (chkS.culminates || noonOrb <= 1.15) {
+            const effOrb = chkS.culminates ? chkS.minOrb : noonOrb;
             assiahActive = true;
-            if (!primaryBadge) primaryBadge = `1. Beden Haritası & Sabit Yıldız (${star.name})`;
+            if (!primaryBadge) primaryBadge = `1. Beden Haritası & ★ Sabit Yıldız (${star.name})`;
             const sChk = CHAKRA_CATALOG[star.chakraId];
             triggers.push({
-              orb: chkS.minOrb,
-              label: `${tName} ☌ ${star.name} Yıldızı`,
+              orb: effOrb,
+              label: `★ ${tName} ☌ ${star.name} Yıldızı`,
               world: 'ASSIAH',
               chakras: [sChk.shortName.replace(/^\d+\.\s*/, '')],
             });
