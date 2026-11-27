@@ -571,9 +571,53 @@ object CosmicWidgetHelper {
         val soulZodiacSign = prefs.getString("soulZodiacSign", "")?.trim()?.ifEmpty { zodiacSign } ?: zodiacSign
         val soulElement = prefs.getString("soulElement", "")?.trim()?.ifEmpty { element } ?: element
         val soulRulingPlanet = prefs.getString("soulRulingPlanet", "")?.trim()?.ifEmpty { rulingPlanet } ?: rulingPlanet
-
         val birthTime = prefs.getString("birthTime", "")?.trim() ?: ""
+
+        val bParts = birthDate.split(".", "/", "-")
+        val isIsoFirst = bParts.size == 3 && (bParts[0].length == 4)
+        val bDay = if (isIsoFirst) (bParts.getOrNull(2)?.toIntOrNull() ?: 1) else (bParts.getOrNull(0)?.toIntOrNull() ?: 1)
+        val bMonth = bParts.getOrNull(1)?.toIntOrNull() ?: 1
+        val bYear = if (isIsoFirst) (bParts.getOrNull(0)?.toIntOrNull() ?: 1990) else (bParts.getOrNull(2)?.toIntOrNull() ?: 1990)
+        val normalizedBirthIso = if (bParts.size == 3) String.format(Locale.US, "%04d-%02d-%02d", bYear, bMonth, bDay) else ""
+
+        // Günlük Meditasyon Rehberi ile senkronize edilmiş gerçek 0°00' tam zirve reçetesi
+        val todayStr = String.format(
+            Locale.US,
+            "%04d-%02d-%02d",
+            cal.get(Calendar.YEAR),
+            cal.get(Calendar.MONTH) + 1,
+            cal.get(Calendar.DAY_OF_MONTH)
+        )
+        var syncedEntry: JSONObject? = null
+        val snapshotRaw = prefs.getString("dailyChakraSnapshotJson", null)
+        if (!snapshotRaw.isNullOrBlank()) {
+            try {
+                val root = JSONObject(snapshotRaw)
+                val snapBirthIso = root.optString("birthIsoDate", "").trim()
+                val birthMatches = normalizedBirthIso.isEmpty() || snapBirthIso.isEmpty() || snapBirthIso == normalizedBirthIso
+                if (birthMatches) {
+                    val daysObj = root.optJSONObject("days")
+                    syncedEntry = daysObj?.optJSONObject(todayStr)
+                }
+            } catch (_: Exception) {
+            }
+        }
+
         if (birthDate.isEmpty() || zodiacSign.isEmpty()) {
+            if (syncedEntry != null) {
+                val isRest = syncedEntry.optBoolean("isNaturalRestDay", false)
+                val primaryHz = syncedEntry.optInt("primaryHz", if (isRest) 432 else 639)
+                val secondaryHz = syncedEntry.optInt("secondaryHz", 0)
+                return base.copy(
+                    chakraBadge = syncedEntry.optString("chakraBadge", base.chakraBadge).ifBlank { base.chakraBadge },
+                    chakraTitle = syncedEntry.optString("fullTitle", base.chakraTitle).ifBlank { base.chakraTitle },
+                    affirmation = syncedEntry.optString("affirmation", base.affirmation).ifBlank { base.affirmation },
+                    doText = syncedEntry.optString("doText", base.doText).ifBlank { base.doText },
+                    recommendedHz = primaryHz,
+                    secondaryHz = secondaryHz,
+                    isNaturalRestDay = isRest
+                )
+            }
             return base
         }
 
@@ -590,10 +634,6 @@ object CosmicWidgetHelper {
             }
             return if (n == 0) 1 else n
         }
-        val bParts = birthDate.split(".", "/", "-")
-        val bDay = bParts.getOrNull(0)?.toIntOrNull() ?: 1
-        val bMonth = bParts.getOrNull(1)?.toIntOrNull() ?: 1
-        val bYear = bParts.getOrNull(2)?.toIntOrNull() ?: 1990
         val lifePath = reduceNum(reduceNum(bDay) + reduceNum(bMonth) + reduceNum(bYear))
 
         var bHour = 12
@@ -766,16 +806,40 @@ object CosmicWidgetHelper {
             }
         }
 
+        val resolvedBadge = if (syncedEntry != null) {
+            syncedEntry.optString("chakraBadge", chakraSignBadge).ifBlank { chakraSignBadge }
+        } else {
+            chakraSignBadge
+        }
+        val resolvedTitle = if (syncedEntry != null) {
+            syncedEntry.optString("fullTitle", personalChakraTitle).ifBlank { personalChakraTitle }
+        } else {
+            personalChakraTitle
+        }
+        val resolvedAffirmation = if (syncedEntry != null) {
+            syncedEntry.optString("affirmation", personalAffirmation).ifBlank { personalAffirmation }
+        } else {
+            personalAffirmation
+        }
+        val resolvedDo = if (syncedEntry != null) {
+            syncedEntry.optString("doText", customDo).ifBlank { customDo }
+        } else {
+            customDo
+        }
+        val resolvedRest = syncedEntry?.optBoolean("isNaturalRestDay", isRestDay) ?: isRestDay
+        val resolvedHz1 = syncedEntry?.optInt("primaryHz", personalHz) ?: personalHz
+        val resolvedHz2 = syncedEntry?.optInt("secondaryHz", personalHz2) ?: personalHz2
+
         return base.copy(
             headerBadge = customBadge,
-            chakraBadge = chakraSignBadge,
-            chakraTitle = personalChakraTitle,
-            affirmation = personalAffirmation,
-            doText = customDo,
+            chakraBadge = resolvedBadge,
+            chakraTitle = resolvedTitle,
+            affirmation = resolvedAffirmation,
+            doText = resolvedDo,
             avoidText = customAvoid,
-            recommendedHz = personalHz,
-            secondaryHz = personalHz2,
-            isNaturalRestDay = isRestDay
+            recommendedHz = resolvedHz1,
+            secondaryHz = resolvedHz2,
+            isNaturalRestDay = resolvedRest
         )
     }
 

@@ -30,6 +30,11 @@ import {
   scanActiveChartScheduleRange,
   ActiveChartScheduleDayItem,
 } from '@/src/features/astrology/engine/TransitSynthesisEngine';
+import {
+  buildSyncedDailyChakraEntry,
+  normalizeBirthDateToIso,
+  saveSyncedDailyChakraEntry,
+} from '@/src/features/astrology/utils/widgetDailyChakraSync';
 
 export const DAILY_GUIDE_STORAGE_KEY = '@7layers_daily_guide_context_v1';
 const TR_MONTH_NAMES = [
@@ -464,6 +469,24 @@ export default function GunlukRehberScreen() {
       cityName: activeCity?.name || 'İstanbul',
     });
   }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData]);
+
+  // Meditasyon Detay hesaplandığında widget snapshot'ını aynı gün için senkronize et
+  useEffect(() => {
+    if (!dailyGuide) return;
+    const natalIso = normalizeBirthDateToIso(natalDateStr);
+    if (!natalIso) return;
+    (async () => {
+      try {
+        const widgetBirthRaw = await AsyncStorage.getItem('@widget_birth_date');
+        const widgetIso = widgetBirthRaw ? normalizeBirthDateToIso(widgetBirthRaw) : null;
+        if (widgetIso && widgetIso !== natalIso) return;
+        const entry = buildSyncedDailyChakraEntry(dailyGuide);
+        await saveSyncedDailyChakraEntry(entry, natalIso);
+      } catch {
+        // ignore
+      }
+    })();
+  }, [dailyGuide, natalDateStr]);
 
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];

@@ -13,6 +13,14 @@ import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, PLANET_DAY_GUIDELINES 
 import SacredBackground from '@/components/SacredBackground';
 import * as Notifications from 'expo-notifications';
 import { WebView } from 'react-native-webview';
+import {
+  clearSyncedDailyChakraSnapshot,
+  getLocalDateStr,
+  loadSyncedDailyChakraEntry,
+  normalizeBirthDateToIso,
+  SyncedDailyChakraEntry,
+  syncTodayChakraForProfile,
+} from '@/src/features/astrology/utils/widgetDailyChakraSync';
 
 if (Platform.OS !== 'web') {
   try {
@@ -679,6 +687,56 @@ const computeWidgetBirthProfile = (
   };
 };
 
+const applySyncedDailyChakraToProfile = (
+  profile: WidgetBirthProfile,
+  synced: SyncedDailyChakraEntry | null
+): WidgetBirthProfile => {
+  if (!synced) return profile;
+
+  if (synced.isNaturalRestDay) {
+    const firstPreset = CHAKRA_FREQ_PRESETS[3];
+    return {
+      ...profile,
+      isNaturalRestDay: true,
+      recommendedChakraId: firstPreset.id,
+      recommendedChakraName: '🌿 Doğal Akış & Dinlenme Günü (Özel Çakra Şart Değil)',
+      recommendedChakraShort: 'Doğal Akış (Özel Çakra Gerekmez)',
+      recommendedHz: 432,
+      recommendedColor: '#34D399',
+      recommendedReason: synced.headline || synced.explanation,
+      recommendedAffirmation: synced.affirmation,
+      secondaryChakra: null,
+      recommendedChakras: [firstPreset],
+    };
+  }
+
+  const presets = synced.chakraIds
+    .map((id) => CHAKRA_FREQ_PRESETS.find((p) => p.id === id))
+    .filter((p): p is QuickChakraFreqPreset => Boolean(p));
+  if (presets.length === 0) return profile;
+
+  const first = presets[0];
+  const second = presets.length > 1 ? presets[1] : null;
+  const chakraName =
+    presets.length === 1
+      ? first.fullName
+      : presets.map((p) => `${p.shortName} (${p.hz} Hz)`).join(' • ');
+
+  return {
+    ...profile,
+    isNaturalRestDay: false,
+    recommendedChakraId: first.id,
+    recommendedChakraName: chakraName,
+    recommendedChakraShort: synced.shortSummary,
+    recommendedHz: first.hz,
+    recommendedColor: first.color,
+    recommendedReason: synced.affirmation || synced.headline,
+    recommendedAffirmation: synced.affirmation,
+    secondaryChakra: second,
+    recommendedChakras: presets,
+  };
+};
+
 const QuickFrequencyPlayerWidget = ({
   visible = true,
   birthProfile,
@@ -786,8 +844,8 @@ const QuickFrequencyPlayerWidget = ({
               {birthProfile
                 ? birthProfile.isNaturalRestDay
                   ? '🌿 Doğal Akış & Dinlenme Günü'
-                  : birthProfile.secondaryChakra
-                  ? `⚡ Bugün 2 Çakra Odağınız Var • ${targetPreset.hz} & ${birthProfile.secondaryChakra.hz} Hz`
+                  : birthProfile.recommendedChakras.length > 1
+                  ? `⚡ Bugün ${birthProfile.recommendedChakras.length} Aktif Çakra Devreniz Var • ${birthProfile.recommendedChakras.map((c) => c.hz).join(' / ')} Hz`
                   : `🎯 Bugün 1 Çakra Odağınız Var • ${targetPreset.hz} Hz`
                 : `🎵 Günün Çakra Frekansı • ${targetPreset.hz} Hz`}
             </Text>
@@ -846,9 +904,9 @@ const QuickFrequencyPlayerWidget = ({
         </TouchableOpacity>
       </View>
 
-      {/* 2 Çakra Çıktığı Günlerde Yan Yana Hızlı Çalma Butonları */}
+      {/* Çoklu Çakra Çıktığı Günlerde Yan Yana / Sarılan Hızlı Çalma Butonları */}
       {birthProfile && birthProfile.recommendedChakras && birthProfile.recommendedChakras.length > 1 && (
-        <View style={{ flexDirection: 'row', gap: 8, marginTop: 8 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
           {birthProfile.recommendedChakras.map((chk, idx) => {
             const active = isPlaying && selectedHz === chk.hz;
             return (
@@ -857,7 +915,8 @@ const QuickFrequencyPlayerWidget = ({
                 onPress={() => togglePlayHz(chk.hz, chk.shortName, chk.color)}
                 activeOpacity={0.8}
                 style={{
-                  flex: 1,
+                  minWidth: '47%',
+                  flexGrow: 1,
                   flexDirection: 'row',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -1438,7 +1497,9 @@ export default function DashboardScreen() {
           if (savedBTime) setWidgetBirthTime(savedBTime);
           const computed = computeWidgetBirthProfile(savedBDate, savedBTime || '', activeMode);
           if (computed) {
-            setSavedBirthProfile(computed);
+            const birthIso = normalizeBirthDateToIso(savedBDate);
+            const cachedSynced = await loadSyncedDailyChakraEntry(getLocalDateStr(), birthIso);
+            setSavedBirthProfile(applySyncedDailyChakraToProfile(computed, cachedSynced));
             if (Platform.OS === 'android' && NativeModules.CosmicWidgetModule?.saveBirthProfile) {
               NativeModules.CosmicWidgetModule.saveBirthProfile(
                 computed.birthDate,
@@ -1452,6 +1513,20 @@ export default function DashboardScreen() {
                 computed.soulElement,
                 computed.soulRulingPlanet
               ).catch(() => {});
+            }
+            if (!cachedSynced) {
+              syncTodayChakraForProfile({
+                birthDateStr: savedBDate,
+                birthTimeStr: savedBTime || '',
+              })
+                .then((freshSynced) => {
+                  if (freshSynced) {
+                    setSavedBirthProfile((prev) =>
+                      prev ? applySyncedDailyChakraToProfile(prev, freshSynced) : prev
+                    );
+                  }
+                })
+                .catch(() => {});
             }
           }
         }
@@ -1502,7 +1577,9 @@ export default function DashboardScreen() {
     if (!targetDate) return;
     const computed = computeWidgetBirthProfile(targetDate, targetTime, mode);
     if (!computed) return;
-    setSavedBirthProfile(computed);
+    const birthIso = normalizeBirthDateToIso(targetDate);
+    const cachedSynced = await loadSyncedDailyChakraEntry(getLocalDateStr(), birthIso);
+    setSavedBirthProfile(applySyncedDailyChakraToProfile(computed, cachedSynced));
     if (Platform.OS === 'android' && NativeModules.CosmicWidgetModule?.saveBirthProfile) {
       await NativeModules.CosmicWidgetModule.saveBirthProfile(
         computed.birthDate,
@@ -1549,6 +1626,14 @@ export default function DashboardScreen() {
           computed.soulRulingPlanet
         );
       }
+      const syncedEntry = await syncTodayChakraForProfile({
+        birthDateStr: computed.birthDate,
+        birthTimeStr: computed.birthTime,
+        forceRefresh: true,
+      }).catch(() => null);
+      if (syncedEntry) {
+        setSavedBirthProfile(applySyncedDailyChakraToProfile(computed, syncedEntry));
+      }
       if (widgetPrefs.lockScreenNotif) {
         await syncLockScreenCosmicWidget(true);
       }
@@ -1576,6 +1661,7 @@ export default function DashboardScreen() {
       setWidgetBirthDate('');
       setWidgetBirthTime('');
       setSavedBirthProfile(null);
+      await clearSyncedDailyChakraSnapshot();
       if (Platform.OS === 'android' && NativeModules.CosmicWidgetModule?.clearBirthProfile) {
         await NativeModules.CosmicWidgetModule.clearBirthProfile();
       }
@@ -1678,7 +1764,10 @@ export default function DashboardScreen() {
       const cModeRaw = await AsyncStorage.getItem('@widget_chart_mode');
       const cMode: WidgetChartMode =
         cModeRaw === 'body' || cModeRaw === 'soul' || cModeRaw === 'synthesis' ? cModeRaw : 'soul';
-      const bProfile = bDate ? computeWidgetBirthProfile(bDate, bTime || '', cMode) : null;
+      const baseProfile = bDate ? computeWidgetBirthProfile(bDate, bTime || '', cMode) : null;
+      const bIso = bDate ? normalizeBirthDateToIso(bDate) : null;
+      const syncedToday = bDate ? await loadSyncedDailyChakraEntry(getLocalDateStr(), bIso) : null;
+      const bProfile = baseProfile ? applySyncedDailyChakraToProfile(baseProfile, syncedToday) : null;
 
       const activeSignLabel = bProfile
         ? bProfile.chartMode === 'soul'
@@ -1688,15 +1777,19 @@ export default function DashboardScreen() {
           : `🌍 Beden: ${bProfile.zodiacSymbol} ${bProfile.zodiacSign}`
         : '';
 
+      const lockBody = bProfile
+        ? syncedToday && !syncedToday.isNaturalRestDay
+          ? `⚡ ${syncedToday.shortSummary} (${syncedToday.hzList.join('/')} Hz) | ${moon.icon} ${moon.name} (%${moon.illumination})`
+          : `${bProfile.personalDo} | ${moon.icon} ${moon.name} (%${moon.illumination})`
+        : `${moon.icon} ${moon.name} (%${moon.illumination}) • ${dayInfo.name}: ${dayInfo.planet}`;
+
       await Notifications.scheduleNotificationAsync({
         identifier: 'cosmic-lockscreen-widget',
         content: {
           title: bProfile
             ? `${pInfo.symbol} ${pInfo.name} (${minsLeft} dk) • ${activeSignLabel} • ☽ Ay ${bProfile.transitMoonSign}`
             : `${pInfo.symbol} Gezegen Saati: ${pInfo.name} (${minsLeft} dk kaldı)`,
-          body: bProfile
-            ? `${bProfile.personalDo} | ${moon.icon} ${moon.name} (%${moon.illumination})`
-            : `${moon.icon} ${moon.name} (%${moon.illumination}) • ${dayInfo.name}: ${dayInfo.planet}`,
+          body: lockBody,
           sticky: true,
           ...(Platform.OS === 'android' ? { channelId: 'cosmic-widget-channel' } : {}),
         },
@@ -1722,6 +1815,43 @@ export default function DashboardScreen() {
       // ignore
     }
   };
+
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      (async () => {
+        try {
+          const [bDate, bTime, cModeRaw] = await Promise.all([
+            AsyncStorage.getItem('@widget_birth_date'),
+            AsyncStorage.getItem('@widget_birth_time'),
+            AsyncStorage.getItem('@widget_chart_mode'),
+          ]);
+          if (!active || !bDate) return;
+          const mode: WidgetChartMode =
+            cModeRaw === 'body' || cModeRaw === 'soul' || cModeRaw === 'synthesis' ? cModeRaw : 'soul';
+          const computed = computeWidgetBirthProfile(bDate, bTime || '', mode);
+          if (!computed) return;
+          const birthIso = normalizeBirthDateToIso(bDate);
+          const todayStr = getLocalDateStr();
+          let entry = await loadSyncedDailyChakraEntry(todayStr, birthIso);
+          if (!entry) {
+            entry = await syncTodayChakraForProfile({
+              birthDateStr: bDate,
+              birthTimeStr: bTime || '',
+            }).catch(() => null);
+          }
+          if (active) {
+            setSavedBirthProfile(applySyncedDailyChakraToProfile(computed, entry));
+          }
+        } catch {
+          // ignore
+        }
+      })();
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   // Ana sayfadayken geri tuşuna basıldığında boşluğa düşme uyarısı vermeden güvenle çık
   useFocusEffect(

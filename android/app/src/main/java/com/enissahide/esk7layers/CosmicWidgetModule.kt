@@ -105,11 +105,46 @@ class CosmicWidgetModule(reactContext: ReactApplicationContext) :
                 .remove("soulZodiacSign")
                 .remove("soulElement")
                 .remove("soulRulingPlanet")
+                .remove("dailyChakraSnapshotJson")
                 .apply()
             CosmicWidgetHelper.refreshAllWidgets(reactApplicationContext)
             promise.resolve(true)
         } catch (e: Exception) {
             promise.reject("WIDGET_CLEAR_ERROR", e.message, e)
+        }
+    }
+
+    @ReactMethod
+    fun saveDailyChakraSnapshot(snapshotJson: String, promise: Promise) {
+        try {
+            val prefs = reactApplicationContext.getSharedPreferences(
+                CosmicWidgetHelper.PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
+            prefs.edit()
+                .putString("dailyChakraSnapshotJson", snapshotJson)
+                .apply()
+            CosmicWidgetHelper.refreshAllWidgets(reactApplicationContext)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.reject("WIDGET_DAILY_CHAKRA_ERROR", e.message, e)
+        }
+    }
+
+    @ReactMethod
+    fun clearDailyChakraSnapshot(promise: Promise) {
+        try {
+            val prefs = reactApplicationContext.getSharedPreferences(
+                CosmicWidgetHelper.PREFS_NAME,
+                Context.MODE_PRIVATE
+            )
+            prefs.edit()
+                .remove("dailyChakraSnapshotJson")
+                .apply()
+            CosmicWidgetHelper.refreshAllWidgets(reactApplicationContext)
+            promise.resolve(true)
+        } catch (e: Exception) {
+            promise.reject("WIDGET_DAILY_CHAKRA_CLEAR_ERROR", e.message, e)
         }
     }
 
