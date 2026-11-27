@@ -25,6 +25,7 @@ import {
   generate7LayersDailyGuide,
   SevenLayersDailyGuideReport,
   GuidePlanetaryHourSlot,
+  ConsciousnessPracticeMode,
 } from '@/src/features/astrology/engine/DailyRitualGuideEngine';
 import {
   scanActiveChartScheduleRange,
@@ -173,6 +174,7 @@ export default function GunlukRehberScreen() {
   const [scheduleFilter, setScheduleFilter] = useState<
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
+  const [consciousnessMode, setConsciousnessMode] = useState<ConsciousnessPracticeMode>('AUTO');
 
   // Canlı Frekans Çalar
   const freqWebViewRef = useRef<WebView>(null);
@@ -463,8 +465,9 @@ export default function GunlukRehberScreen() {
       lon: activeCity?.lon ?? activeCity?.longitude ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
       natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
+      consciousnessMode,
     });
-  }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData, natalDateStr, natalTimeStr]);
+  }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData, natalDateStr, natalTimeStr, consciousnessMode]);
 
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];
@@ -1138,6 +1141,58 @@ export default function GunlukRehberScreen() {
                     </Text>
                   </TouchableOpacity>
                 </View>
+              </View>
+
+              {/* KABALİSTİK KAP (KELİ) & BİLİNÇ SEVİYESİ ADAPTASYON SEÇİCİSİ */}
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.65)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.12)',
+                  borderRadius: 12,
+                  padding: 10,
+                  marginBottom: 10,
+                }}
+              >
+                <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#D4AF37', marginBottom: 4 }}>
+                  🎚️ ŞU ANKİ BİLİNÇ & FREKANS DURUMUNUZA GÖRE REÇETE MODU
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                  {[
+                    { key: 'AUTO', label: '⚖️ Doğal Mod' },
+                    { key: 'GROUNDING_SHIELD', label: '🛡️ 1. Beden & Duygu Dengeleme (Stres Kalkanı)' },
+                    { key: 'QUANTUM_ASCENSION', label: '⚡ 2. Üst Bilinç & Sıçrama (3./4. Harita)' },
+                  ].map((mBtn) => {
+                    const isAct = consciousnessMode === mBtn.key;
+                    return (
+                      <TouchableOpacity
+                        key={mBtn.key}
+                        onPress={() => setConsciousnessMode(mBtn.key as ConsciousnessPracticeMode)}
+                        style={{
+                          paddingHorizontal: 9,
+                          paddingVertical: 5,
+                          borderRadius: 8,
+                          borderWidth: 1,
+                          backgroundColor: isAct ? '#D4AF37' : 'rgba(255,255,255,0.06)',
+                          borderColor: isAct ? '#D4AF37' : 'rgba(255,255,255,0.15)',
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 10,
+                            fontWeight: '900',
+                            color: isAct ? '#000' : '#E5E7EB',
+                          }}
+                        >
+                          {mBtn.label}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+                <Text style={{ fontSize: 11, color: '#FDE68A', lineHeight: 16 }}>
+                  {dailyGuide.fivePillarSummary.frequencySafetyAlert}
+                </Text>
               </View>
 
               {showSchedulePanel && (
