@@ -171,7 +171,7 @@ export default function GunlukRehberScreen() {
   const [scheduleYear, setScheduleYear] = useState<number>(() => today.getFullYear());
   const [scheduleMonth0, setScheduleMonth0] = useState<number>(() => today.getMonth());
   const [scheduleFilter, setScheduleFilter] = useState<
-    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST'
+    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
 
   // Canlı Frekans Çalar
@@ -462,8 +462,9 @@ export default function GunlukRehberScreen() {
       lat: activeCity?.lat ?? activeCity?.latitude ?? 41.0082,
       lon: activeCity?.lon ?? activeCity?.longitude ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
+      natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
     });
-  }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData]);
+  }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData, natalDateStr, natalTimeStr]);
 
   const scheduleItems: ActiveChartScheduleDayItem[] = useMemo(() => {
     if (!transitData || !showSchedulePanel) return [];
@@ -480,24 +481,27 @@ export default function GunlukRehberScreen() {
       transitData.natalChart.houses,
       scheduleYear,
       startM,
-      daysCount
+      daysCount,
+      `${natalDateStr}T${natalTimeStr || '12:00'}:00`
     );
-  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0]);
+  }, [transitData, showSchedulePanel, scheduleMode, scheduleYear, scheduleMonth0, natalDateStr, natalTimeStr]);
 
   const scheduleCounts = useMemo(() => {
     let assiah = 0;
     let yetzirah = 0;
     let beriyah = 0;
+    let atziluth = 0;
     let both = 0;
     let rest = 0;
     for (const it of scheduleItems) {
       if (it.worldCode === 'ASSIAH') assiah++;
       else if (it.worldCode === 'YETZIRAH') yetzirah++;
       else if (it.worldCode === 'BERIYAH') beriyah++;
+      else if (it.worldCode === 'ATZILUTH') atziluth++;
       else if (it.worldCode === 'BOTH') both++;
       else rest++;
     }
-    return { assiah, yetzirah, beriyah, both, rest, total: scheduleItems.length };
+    return { assiah, yetzirah, beriyah, atziluth, both, rest, total: scheduleItems.length };
   }, [scheduleItems]);
 
   const filteredScheduleItems = useMemo(() => {
@@ -1319,12 +1323,12 @@ export default function GunlukRehberScreen() {
                       { key: 'ALL', label: `Tümü (${scheduleCounts.total})` },
                       {
                         key: 'ACTIVE_ONLY',
-                        label: `⚡ Aktif Günler (${
-                          scheduleCounts.assiah +
+                        label: `⚡ Aktif Günler (${scheduleCounts.assiah +
                           scheduleCounts.yetzirah +
                           scheduleCounts.beriyah +
+                          scheduleCounts.atziluth +
                           scheduleCounts.both
-                        })`,
+                          })`,
                       },
                       {
                         key: 'ASSIAH',
@@ -1337,6 +1341,10 @@ export default function GunlukRehberScreen() {
                       {
                         key: 'BERIYAH',
                         label: `3. Zihin (Beriyah): ${scheduleCounts.beriyah}`,
+                      },
+                      {
+                        key: 'ATZILUTH',
+                        label: `4. Kudret (Atziluth): ${scheduleCounts.atziluth}`,
                       },
                       {
                         key: 'BOTH',
@@ -1383,12 +1391,14 @@ export default function GunlukRehberScreen() {
                         item.worldCode === 'ASSIAH'
                           ? '#FBBF24'
                           : item.worldCode === 'YETZIRAH'
-                          ? '#C084FC'
-                          : item.worldCode === 'BERIYAH'
-                          ? '#818CF8'
-                          : item.worldCode === 'BOTH'
-                          ? '#38BDF8'
-                          : '#34D399';
+                            ? '#C084FC'
+                            : item.worldCode === 'BERIYAH'
+                              ? '#818CF8'
+                              : item.worldCode === 'ATZILUTH'
+                                ? '#FB7185'
+                                : item.worldCode === 'BOTH'
+                                  ? '#38BDF8'
+                                  : '#34D399';
 
                       return (
                         <TouchableOpacity
@@ -2038,9 +2048,8 @@ export default function GunlukRehberScreen() {
                   >
                     {isBreathingActive && playingChakraHz !== null
                       ? '⏹ Bütünsel Seansı (Ses + Nefes) Durdur'
-                      : `🧘 Bütünsel Seans (${
-                          dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
-                        } Hz + Nefes) Başlat`}
+                      : `🧘 Bütünsel Seans (${dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
+                      } Hz + Nefes) Başlat`}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -2335,10 +2344,10 @@ export default function GunlukRehberScreen() {
                 }}
               >
                 <Text style={{ fontSize: 12, fontWeight: '900', color: '#C084FC', marginBottom: 4 }}>
-                  2. Kabalistik 3 Âlem Harita Taraması (Beden • Ruh • Zihin)
+                  2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
                 </Text>
                 <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
-                  Sistem her gün eşzamanlı olarak 1. Beden Haritanızı (Assiah / Tropikal), enkarnasyon kontratınızı taşıyan 2. Ruh Haritanızı (Yetzirah / Drakonik) ve yüksek bilinç planınızı temsil eden 3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa) tarar. Fiziksel haritada açı yokken bile ruh veya zihin haritanızda çalışan derin kontratları yakalar.
+                  Sistem her gün eşzamanlı olarak 1. Beden Haritanızı (Assiah / Tropikal), enkarnasyon kontratınızı taşıyan 2. Ruh Haritanızı (Yetzirah / Drakonik), yüksek bilinç planınızı temsil eden 3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa) ve merkezinde Güneş&apos;in yer aldığı 4. Kudret Haritanızı (Atziluth / Heliosentrik) tarar. Fiziksel haritada açı yokken bile üst âlemlerde çalışan derin sıçrama kapılarını yakalar.
                 </Text>
               </View>
 

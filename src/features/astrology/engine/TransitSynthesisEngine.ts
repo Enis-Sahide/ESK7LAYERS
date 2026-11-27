@@ -1,4 +1,4 @@
-import { Body, GeoVector, Ecliptic, SunPosition, EclipticGeoMoon } from 'astronomy-engine';
+import { Body, GeoVector, HelioVector, Ecliptic, SunPosition, EclipticGeoMoon } from 'astronomy-engine';
 import { AstroPoint, TransitAspect, AstroCity } from './AstrologyConstants';
 import {
   MAJOR_PLANET_SIGN_CUSTOM_INTERPRETATIONS,
@@ -2035,6 +2035,7 @@ export interface PersonalTransitOverview {
 
 const ZIC_PLANET_BODY_MAP: Record<string, Body> = {
   'Güneş': Body.Sun,
+  'Dünya': Body.Earth,
   'Ay': Body.Moon,
   'Merkür': Body.Mercury,
   'Venüs': Body.Venus,
@@ -2057,6 +2058,71 @@ function getZicEclipticLonAt(planetTr: string, date: Date): number | null {
   } catch {
     return null;
   }
+}
+
+function getHelioEclipticLonAt(planetTr: string, date: Date): number | null {
+  try {
+    const body = ZIC_PLANET_BODY_MAP[planetTr];
+    if (!body) return null;
+    const vec = HelioVector(body, date);
+    return ((Ecliptic(vec).elon % 360) + 360) % 360;
+  } catch {
+    return null;
+  }
+}
+
+export function computeNatalAtziluthPlanets(birthDateInput?: Date | string, fallbackNatalPlanets?: AstroPoint[]): AstroPoint[] {
+  const HELIO_NAMES = ['Dünya', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn', 'Uranüs', 'Neptün', 'Plüton'];
+  let bDate: Date | null = null;
+  if (birthDateInput instanceof Date && !isNaN(birthDateInput.getTime())) {
+    bDate = birthDateInput;
+  } else if (typeof birthDateInput === 'string' && birthDateInput.trim().length >= 8) {
+    const parsed = new Date(birthDateInput.includes('T') ? birthDateInput : `${birthDateInput}T12:00:00Z`);
+    if (!isNaN(parsed.getTime())) bDate = parsed;
+  }
+
+  if (!bDate && fallbackNatalPlanets && fallbackNatalPlanets.length > 0) {
+    const nSun = fallbackNatalPlanets.find((p) => p.name === 'Güneş');
+    const earthLon = nSun ? ((nSun.longitude + 180) % 360 + 360) % 360 : 0;
+    const earthSign = getSignFromLon(earthLon) as any;
+    const out: AstroPoint[] = [
+      {
+        name: 'Dünya',
+        longitude: earthLon,
+        sign: earthSign,
+        degreeInSign: Math.floor(earthLon % 30),
+        minutes: 0,
+        house: 1,
+      },
+    ];
+    for (const p of fallbackNatalPlanets) {
+      if (['Jüpiter', 'Satürn', 'Uranüs', 'Neptün', 'Plüton'].includes(p.name)) {
+        out.push({ ...p });
+      }
+    }
+    return out;
+  }
+
+  if (!bDate) return [];
+
+  const out: AstroPoint[] = [];
+  for (const hName of HELIO_NAMES) {
+    const lon = getHelioEclipticLonAt(hName, bDate);
+    if (lon === null) continue;
+    const sign = getSignFromLon(lon) as any;
+    const dec = lon % 30;
+    const deg = Math.floor(dec);
+    const mins = Math.floor((dec - deg) * 60);
+    out.push({
+      name: hName,
+      longitude: lon,
+      sign,
+      degreeInSign: deg,
+      minutes: mins,
+      house: Math.floor(lon / 30) + 1,
+    });
+  }
+  return out;
 }
 
 function wrapSigned180(deg: number): number {
@@ -2145,7 +2211,8 @@ export function generatePersonalTransitOverview(
   allTransitAspect: TransitAspect[],
   natalPlanets: AstroPoint[],
   natalHouses: AstroPoint[],
-  targetDate: Date = new Date()
+  targetDate: Date = new Date(),
+  natalBirthDate?: Date | string
 ): PersonalTransitOverview | null {
   if (!transitPlanets || transitPlanets.length === 0 || !natalPlanets || natalPlanets.length === 0) {
     return null;
@@ -2398,6 +2465,9 @@ export function generatePersonalTransitOverview(
     longitude: shiftBeriyah(h.longitude),
   }));
 
+  // 4. Harita: Kudret / Saf Ruh Alemi (Atziluth - Heliosentrik / Güneş Merkezli Harita)
+  const atziluthPlanets: AstroPoint[] = computeNatalAtziluthPlanets(natalBirthDate, natalPlanets);
+
   // Kraliyet & Ezoterik Sabit Yıldızları (Aldebaran, Regulus, Antares, Fomalhaut, Sirius, Spica, Alcyone - 2026 Presesyonlu Boylamlar)
   const ESOTERIC_FIXED_STARS: Array<{
     name: string;
@@ -2469,6 +2539,7 @@ export function generatePersonalTransitOverview(
   let assiahActive = false;
   let yetzirahActive = false;
   let beriyahActive = false;
+  let atziluthActive = false;
   let primaryChartBadgeLabel = '';
   const triggeredPlanetsSet = new Set<string>();
   const triggeredHousesSet = new Set<number>();
@@ -2563,7 +2634,7 @@ export function generatePersonalTransitOverview(
   ]);
 
   interface EsotericExactHit {
-    chartWorld: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH';
+    chartWorld: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH';
     chartWorldLabel: string;
     tPlanet: AstroPoint;
     nPlanet: AstroPoint;
@@ -2727,6 +2798,49 @@ export function generatePersonalTransitOverview(
       }
     }
 
+    // C3) 4. Harita: Kudret / Saf Ruh Alemi (Atziluth - Heliosentrik / Güneş Merkezli Harita)
+    const helioTransitName = tName === 'Güneş' ? 'Dünya' : tName;
+    for (const aObj of atziluthPlanets) {
+      for (const aDef of zicAspectDefs) {
+        if (aDef.angle !== 0 && aDef.angle !== 180) continue;
+        const checkAtz = checkExactCulminationOnDay(
+          (d) => getHelioEclipticLonAt(helioTransitName, d),
+          () => aObj.longitude,
+          aDef.angle,
+          dayStart,
+          dayNoon,
+          dayEnd,
+          prevNoon,
+          nextNoon
+        );
+        if (checkAtz.culminates) {
+          const hLonNow = getHelioEclipticLonAt(helioTransitName, dayNoon) ?? tObj.longitude;
+          const hSignNow = getSignFromLon(hLonNow) as any;
+          const tHouse = getHouseFromLongitude(hLonNow, natalHouses);
+          const aHouse = getHouseFromLongitude(aObj.longitude, natalHouses);
+          exactHits.push({
+            chartWorld: 'ATZILUTH',
+            chartWorldLabel: '4. Kudret Haritası (Atziluth / Heliosentrik)',
+            tPlanet: {
+              ...tObj,
+              name: helioTransitName === 'Dünya' ? 'Dünya (Yerküre ⊕)' : `Helio ${helioTransitName}`,
+              longitude: hLonNow,
+              sign: hSignNow,
+            },
+            nPlanet: {
+              ...aObj,
+              name: aObj.name === 'Dünya' ? 'Atziluth Dünya (Yerküre ⊕)' : `Atziluth ${aObj.name}`,
+            },
+            tHouse,
+            nHouse: aHouse,
+            aspectType: aDef.type,
+            isHarmonious: aDef.angle === 0,
+            minOrb: checkAtz.minOrb,
+          });
+        }
+      }
+    }
+
     // D) Kraliyet & Ezoterik Sabit Yıldız Tam Derece (0°00') Kavuşumları (Yalnızca o gün tam sıfır geçişi yaptığında)
     if (isPersonalTransit) {
       for (const star of ESOTERIC_FIXED_STARS) {
@@ -2882,6 +2996,10 @@ export function generatePersonalTransitOverview(
     if (hit.chartWorld === 'YETZIRAH') yetzirahActive = true;
     if (hit.chartWorld === 'BERIYAH') {
       beriyahActive = true;
+      hasHighSpiritualVoltage = true;
+    }
+    if (hit.chartWorld === 'ATZILUTH') {
+      atziluthActive = true;
       hasHighSpiritualVoltage = true;
     }
     if (!primaryChartBadgeLabel) {
@@ -3053,6 +3171,7 @@ export function generatePersonalTransitOverview(
     if (assiahActive) activeWorldParts.push('1. Beden (Assiah)');
     if (yetzirahActive) activeWorldParts.push('2. Ruh (Drakonik)');
     if (beriyahActive) activeWorldParts.push('3. Zihin (Beriyah)');
+    if (atziluthActive) activeWorldParts.push('4. Kudret (Atziluth)');
 
     const baseWorldLabel = isLunationDay
       ? primaryChartBadgeLabel || '1. Beden & 2. Ruh Haritası'
@@ -3063,7 +3182,9 @@ export function generatePersonalTransitOverview(
           ? '1. Beden Haritası (Assiah)'
           : yetzirahActive
           ? '2. Ruh Haritası (Drakonik / Yetzirah)'
-          : '3. Zihin Haritası (Beriyah / 9. Harmonik)');
+          : beriyahActive
+          ? '3. Zihin Haritası (Beriyah / 9. Harmonik)'
+          : '4. Kudret Haritası (Atziluth / Heliosentrik)');
 
     const activeWorldsLabel =
       fixedStarSummaryBadge && !baseWorldLabel.includes('Sabit Yıldız')
@@ -3259,7 +3380,7 @@ export interface ActiveChartScheduleDayItem {
   monthIndex: number;
   year: number;
   weekdayTr: string;
-  worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST';
+  worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST';
   worldBadgeLabel: string;
   triggerSummary: string;
   activeChakrasText: string;
@@ -3282,12 +3403,14 @@ export function scanActiveChartScheduleRange(
   natalHouses: AstroPoint[],
   startYear: number,
   startMonth0: number,
-  totalDays: number
+  totalDays: number,
+  natalBirthDate?: Date | string
 ): ActiveChartScheduleDayItem[] {
   if (!natalPlanets || natalPlanets.length === 0) return [];
 
   const nonLunarTransits = ['Güneş', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn', 'Uranüs', 'Neptün', 'Plüton'];
   const allSampleBodies = [...nonLunarTransits, 'Ay'];
+  const helioBodies = ['Dünya', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn', 'Uranüs', 'Neptün', 'Plüton'];
 
   const totalSamples = totalDays * 2 + 5;
   const sampleDates: Date[] = new Array(totalSamples);
@@ -3305,6 +3428,16 @@ export function scanActiveChartScheduleRange(
       arr[k] = val ?? 0;
     }
     lonTable[pName] = arr;
+  }
+
+  const helioLonTable: Record<string, Float64Array> = {};
+  for (const hName of helioBodies) {
+    const arr = new Float64Array(totalSamples);
+    for (let k = 0; k < totalSamples; k++) {
+      const val = getHelioEclipticLonAt(hName, sampleDates[k]);
+      arr[k] = val ?? 0;
+    }
+    helioLonTable[hName] = arr;
   }
 
   const checkFastCulmination = (
@@ -3363,6 +3496,8 @@ export function scanActiveChartScheduleRange(
     longitude: shiftBeriyah(p.longitude),
   }));
 
+  const atziluthPlanets: AstroPoint[] = computeNatalAtziluthPlanets(natalBirthDate, natalPlanets);
+
   const allowedNatalTargets = new Set([
     'Güneş', 'Ay', 'Merkür', 'Venüs', 'Mars', 'Jüpiter', 'Satürn',
     'Uranüs', 'Neptün', 'Plüton', 'Kiron', 'Lilith', 'Vertex (Vx)',
@@ -3406,9 +3541,10 @@ export function scanActiveChartScheduleRange(
     let assiahActive = false;
     let yetzirahActive = false;
     let beriyahActive = false;
+    let atziluthActive = false;
     let isLunationDay = false;
     let primaryBadge = '';
-    const triggers: Array<{ orb: number; label: string; world: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH'; chakras: string[] }> = [];
+    const triggers: Array<{ orb: number; label: string; world: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH'; chakras: string[] }> = [];
 
     const moonArr = lonTable['Ay'];
     const sunArr = lonTable['Güneş'];
@@ -3533,6 +3669,35 @@ export function scanActiveChartScheduleRange(
         }
       }
 
+      const hTransitName = tName === 'Güneş' ? 'Dünya' : tName;
+      const hArr = helioLonTable[hTransitName];
+      if (hArr) {
+        const hPrev = hArr[idxPrev];
+        const hStart = hArr[idxStart];
+        const hNoon = hArr[idxNoon];
+        const hEnd = hArr[idxEnd];
+        const hNext = hArr[idxNext];
+        for (const aObj of atziluthPlanets) {
+          const aLon = aObj.longitude;
+          for (const aDef of zicAspectDefs) {
+            if (aDef.angle !== 0 && aDef.angle !== 180) continue;
+            const chkA = checkFastCulmination(hPrev, hStart, hNoon, hEnd, hNext, aLon, aLon, aLon, aLon, aLon, aDef.angle);
+            if (chkA.culminates) {
+              atziluthActive = true;
+              if (!primaryBadge) primaryBadge = '4. Kudret Haritası (Atziluth / Heliosentrik)';
+              const aChk = resolveChakraForPlanetOrSign(aObj.name === 'Dünya' ? 'Uranüs' : aObj.name, getSignFromLon(aLon));
+              const tChk = resolveChakraForPlanetOrSign(hTransitName === 'Dünya' ? 'Güneş' : hTransitName, getSignFromLon(hNoon));
+              triggers.push({
+                orb: chkA.minOrb,
+                label: `⚡ Helio ${hTransitName} ${aDef.symbol} Atziluth ${aObj.name} (4. Kudret)`,
+                world: 'ATZILUTH',
+                chakras: Array.from(new Set([aChk.shortName.replace(/^\d+\.\s*/, ''), tChk.shortName.replace(/^\d+\.\s*/, '')])),
+              });
+            }
+          }
+        }
+      }
+
       if (isPersonalTransit) {
         const windowDays =
           tName === 'Satürn'
@@ -3590,12 +3755,13 @@ export function scanActiveChartScheduleRange(
 
     triggers.sort((a, b) => a.orb - b.orb);
 
-    let worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST' = 'REST';
+    let worldCode: 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST' = 'REST';
     let worldBadgeLabel = '🌿 Doğal Akış (Sushumna)';
     const activeParts: string[] = [];
     if (assiahActive) activeParts.push('1. Beden');
     if (yetzirahActive) activeParts.push('2. Ruh');
     if (beriyahActive) activeParts.push('3. Zihin');
+    if (atziluthActive) activeParts.push('4. Kudret');
 
     if (activeParts.length > 1) {
       worldCode = 'BOTH';
@@ -3609,6 +3775,9 @@ export function scanActiveChartScheduleRange(
     } else if (beriyahActive) {
       worldCode = 'BERIYAH';
       worldBadgeLabel = primaryBadge || '3. Zihin Haritası (Beriyah / 9. Harmonik)';
+    } else if (atziluthActive) {
+      worldCode = 'ATZILUTH';
+      worldBadgeLabel = primaryBadge || '4. Kudret Haritası (Atziluth / Heliosentrik)';
     }
 
     const allChakras = Array.from(new Set(triggers.flatMap((t) => t.chakras))).slice(0, 3);
