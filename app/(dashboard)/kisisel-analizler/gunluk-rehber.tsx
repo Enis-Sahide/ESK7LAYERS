@@ -176,7 +176,7 @@ export default function GunlukRehberScreen() {
   const [scheduleYear, setScheduleYear] = useState<number>(() => today.getFullYear());
   const [scheduleMonth0, setScheduleMonth0] = useState<number>(() => today.getMonth());
   const [scheduleFilter, setScheduleFilter] = useState<
-    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BOTH' | 'REST'
+    'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'BOTH' | 'REST'
   >('ALL');
 
   // Canlı Frekans Çalar
@@ -510,15 +510,17 @@ export default function GunlukRehberScreen() {
   const scheduleCounts = useMemo(() => {
     let assiah = 0;
     let yetzirah = 0;
+    let beriyah = 0;
     let both = 0;
     let rest = 0;
     for (const it of scheduleItems) {
       if (it.worldCode === 'ASSIAH') assiah++;
       else if (it.worldCode === 'YETZIRAH') yetzirah++;
+      else if (it.worldCode === 'BERIYAH') beriyah++;
       else if (it.worldCode === 'BOTH') both++;
       else rest++;
     }
-    return { assiah, yetzirah, both, rest, total: scheduleItems.length };
+    return { assiah, yetzirah, beriyah, both, rest, total: scheduleItems.length };
   }, [scheduleItems]);
 
   const filteredScheduleItems = useMemo(() => {
@@ -565,6 +567,23 @@ export default function GunlukRehberScreen() {
     if (isBreathingActive) {
       setIsBreathingActive(false);
       return;
+    }
+    setBreathPhase('INHALE');
+    setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
+    setBreathRound(1);
+    setIsBreathingActive(true);
+  };
+
+  const toggleHolisticSession = () => {
+    if (!dailyGuide) return;
+    const primaryHz = dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528;
+    if (isBreathingActive && playingChakraHz !== null) {
+      setIsBreathingActive(false);
+      stopChakraFrequency();
+      return;
+    }
+    if (playingChakraHz !== primaryHz) {
+      toggleChakraFrequency(primaryHz);
     }
     setBreathPhase('INHALE');
     setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
@@ -1091,7 +1110,7 @@ export default function GunlukRehberScreen() {
                 }}
               >
                 <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FDE68A' }}>
-                  ✨ GÜNÜN 5&apos;Lİ EZOTERİK REÇETESİ ({appliedDateStr})
+                  ✨ GÜNÜN 8&apos;Lİ EZOTERİK REÇETESİ ({appliedDateStr})
                 </Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6 }}>
                   <View
@@ -1324,7 +1343,10 @@ export default function GunlukRehberScreen() {
                       {
                         key: 'ACTIVE_ONLY',
                         label: `⚡ Aktif Günler (${
-                          scheduleCounts.assiah + scheduleCounts.yetzirah + scheduleCounts.both
+                          scheduleCounts.assiah +
+                          scheduleCounts.yetzirah +
+                          scheduleCounts.beriyah +
+                          scheduleCounts.both
                         })`,
                       },
                       {
@@ -1336,8 +1358,12 @@ export default function GunlukRehberScreen() {
                         label: `2. Ruh (Drakonik): ${scheduleCounts.yetzirah}`,
                       },
                       {
+                        key: 'BERIYAH',
+                        label: `3. Zihin (Beriyah): ${scheduleCounts.beriyah}`,
+                      },
+                      {
                         key: 'BOTH',
-                        label: `Beden & Ruh: ${scheduleCounts.both}`,
+                        label: `Çoklu Harita: ${scheduleCounts.both}`,
                       },
                       {
                         key: 'REST',
@@ -1381,6 +1407,8 @@ export default function GunlukRehberScreen() {
                           ? '#FBBF24'
                           : item.worldCode === 'YETZIRAH'
                           ? '#C084FC'
+                          : item.worldCode === 'BERIYAH'
+                          ? '#818CF8'
                           : item.worldCode === 'BOTH'
                           ? '#38BDF8'
                           : '#34D399';
@@ -1540,7 +1568,8 @@ export default function GunlukRehberScreen() {
 
                 <View
                   style={{
-                    width: '100%',
+                    flex: 1,
+                    minWidth: '47%',
                     backgroundColor: 'rgba(0,0,0,0.55)',
                     borderWidth: 1,
                     borderColor: 'rgba(244,63,94,0.4)',
@@ -1551,24 +1580,81 @@ export default function GunlukRehberScreen() {
                     justifyContent: 'space-between',
                   }}
                 >
-                  <View>
+                  <View style={{ flex: 1, marginRight: 6 }}>
                     <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FB7185' }}>
                       5. GÜNÜN RENK REZONANSI
                     </Text>
-                    <Text style={{ fontSize: 12, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                    <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
                       {dailyGuide.fivePillarSummary.colorSummary}
                     </Text>
                   </View>
                   <View
                     style={{
-                      width: 22,
-                      height: 22,
-                      borderRadius: 11,
+                      width: 18,
+                      height: 18,
+                      borderRadius: 9,
                       backgroundColor: dailyGuide.fivePillarSummary.colorHex,
                       borderWidth: 1.5,
                       borderColor: '#FFF',
                     }}
                   />
+                </View>
+
+                <View
+                  style={{
+                    flex: 1,
+                    minWidth: '47%',
+                    backgroundColor: 'rgba(0,0,0,0.55)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(20,184,166,0.4)',
+                    borderRadius: 12,
+                    padding: 9,
+                  }}
+                >
+                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#2DD4BF' }}>
+                    6. MEDİTASYON YÖNÜ & GEOMETRİ
+                  </Text>
+                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                    🧭 {dailyGuide.fivePillarSummary.directionGeometrySummary}
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    flex: 1,
+                    minWidth: '47%',
+                    backgroundColor: 'rgba(0,0,0,0.55)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(168,85,247,0.4)',
+                    borderRadius: 12,
+                    padding: 9,
+                  }}
+                >
+                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#C084FC' }}>
+                    7. MUDRA & BİJA MANTRA
+                  </Text>
+                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                    🤲 {dailyGuide.fivePillarSummary.mudraMantraSummary}
+                  </Text>
+                </View>
+
+                <View
+                  style={{
+                    flex: 1,
+                    minWidth: '47%',
+                    backgroundColor: 'rgba(0,0,0,0.55)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(99,102,241,0.4)',
+                    borderRadius: 12,
+                    padding: 9,
+                  }}
+                >
+                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#818CF8' }}>
+                    8. DOĞAL TAŞ & TÜTSÜ
+                  </Text>
+                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                    💎 {dailyGuide.fivePillarSummary.crystalAromaSummary}
+                  </Text>
                 </View>
               </View>
 
@@ -1932,6 +2018,7 @@ export default function GunlukRehberScreen() {
                     borderRadius: 12,
                     width: '100%',
                     alignItems: 'center',
+                    marginBottom: 8,
                   }}
                 >
                   <Text
@@ -1943,7 +2030,40 @@ export default function GunlukRehberScreen() {
                   >
                     {isBreathingActive
                       ? '⏹ Nefes Sayacını Durdur'
-                      : '▶ Canlı Nefes Sayacını Başlat'}
+                      : '▶ Sadece Nefes Sayacını Başlat'}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={toggleHolisticSession}
+                  style={{
+                    backgroundColor:
+                      isBreathingActive && playingChakraHz !== null
+                        ? 'rgba(239,68,68,0.22)'
+                        : 'rgba(212,175,55,0.22)',
+                    borderWidth: 1,
+                    borderColor:
+                      isBreathingActive && playingChakraHz !== null ? '#EF4444' : '#D4AF37',
+                    paddingHorizontal: 14,
+                    paddingVertical: 10,
+                    borderRadius: 12,
+                    width: '100%',
+                    alignItems: 'center',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '900',
+                      color:
+                        isBreathingActive && playingChakraHz !== null ? '#FCA5A5' : '#FDE68A',
+                    }}
+                  >
+                    {isBreathingActive && playingChakraHz !== null
+                      ? '⏹ Bütünsel Seansı (Ses + Nefes) Durdur'
+                      : `🧘 Bütünsel Seans (${
+                          dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
+                        } Hz + Nefes) Başlat`}
                   </Text>
                 </TouchableOpacity>
               </View>
