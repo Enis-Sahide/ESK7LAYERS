@@ -379,7 +379,151 @@ export default function GunlukRehberScreen() {
     }
   };
 
-  // Load saved context on mount
+  const renderMethodologySeal = () => (
+    <View
+      style={[
+        styles.layerCard,
+        {
+          borderColor: 'rgba(212,175,55,0.45)',
+          backgroundColor: 'rgba(15,18,30,0.94)',
+          marginTop: 12,
+        },
+      ]}
+    >
+      <View
+        style={{
+          borderBottomWidth: 1,
+          borderBottomColor: 'rgba(255,255,255,0.1)',
+          paddingBottom: 10,
+          marginBottom: 10,
+        }}
+      >
+        <Text
+          style={{
+            fontSize: 10.5,
+            fontWeight: '900',
+            color: '#D4AF37',
+            letterSpacing: 0.6,
+          }}
+        >
+          ✨ KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+        </Text>
+        <Text
+          style={{
+            fontSize: 15,
+            fontWeight: '900',
+            color: '#FFF',
+            marginTop: 3,
+          }}
+        >
+          Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+        </Text>
+      </View>
+
+      <Text
+        style={{
+          fontSize: 12,
+          color: '#D1D5DB',
+          lineHeight: 18,
+          marginBottom: 10,
+        }}
+      >
+        7Layers Günlük Meditasyon Rehberi, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Gökyüzündeki gerçek astronomik veriyi alıp kişiye özel uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 5 temel kadim yasaya dayanır:
+      </Text>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(0,0,0,0.45)',
+          borderRadius: 12,
+          padding: 11,
+          marginBottom: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(212,175,55,0.25)',
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A', marginBottom: 4 }}>
+          1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+          Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı 24 saat içinde tam 0°00&apos; sıfır noktasında kestiği gündür. Tam zirve açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi 🌿 Doğal Akış (Sushumna) dinlenmesine alır.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(0,0,0,0.45)',
+          borderRadius: 12,
+          padding: 11,
+          marginBottom: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(192,132,252,0.25)',
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#C084FC', marginBottom: 4 }}>
+          2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+          Sistem her gün eşzamanlı olarak 1. Beden Haritanızı (Assiah / Tropikal), enkarnasyon kontratınızı taşıyan 2. Ruh Haritanızı (Yetzirah / Drakonik), yüksek bilinç planınızı temsil eden 3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa) ve merkezinde Güneş&apos;in yer aldığı 4. Kudret Haritanızı (Atziluth / Heliosentrik) tarar. Fiziksel haritada açı yokken bile üst âlemlerde çalışan derin sıçrama kapılarını yakalar.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(0,0,0,0.45)',
+          borderRadius: 12,
+          padding: 11,
+          marginBottom: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(251,191,36,0.25)',
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#FBBF24', marginBottom: 4 }}>
+          3. Astronomik Keldani Gezegen Saatleri (Hora) &amp; Kraliyet Yıldızları
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+          Bulunduğunuz şehrin koordinatlarına göre o günkü gerçek Güneş doğuş ve batış saatini hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren Altın Meditasyon Saatini çıkarır.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(0,0,0,0.45)',
+          borderRadius: 12,
+          padding: 11,
+          marginBottom: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(56,189,248,0.25)',
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#38BDF8', marginBottom: 4 }}>
+          4. Çoklu Çakra Devresi, Swara Yoga Nefesi &amp; Sinir Sistemi Kilidi
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
+          Sert 3. boyut açılarında sempatik sinir sistemini soğutan 4-4-8 İda Nadi nefesi, üst harita ve sabit yıldız günlerinde epifizi açan 4-4-6 Pranayama nefesi; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde 3 boyutlu bir simya kilidi oluşturur.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(127, 29, 29, 0.35)',
+          borderRadius: 12,
+          padding: 11,
+          borderWidth: 1,
+          borderColor: 'rgba(248, 113, 113, 0.4)',
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#FCA5A5', marginBottom: 4 }}>
+          5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim Güvenlik Yasası)
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#F3F4F6', lineHeight: 17, marginBottom: 6 }}>
+          • ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah): Korku, öfke, yorgunluk veya nefes tutma süresinin 25 saniyenin altında olduğu sempatik sinir sistemi yükünde kesinlikle 852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi, uzun nefes tutma (Kumbhaka) ve soyut 4. Kudret sıçrama çalışmaları yapılmamalıdır (baş ağrısı, baş dönmesi ve anksiyete / Şevirat Ha-Kelim yaratır). Önce 🛡️ 1. Beden &amp; Duygu Dengeleme Modu (396/528 Hz, 4-2-8 nefes ve 20+ dk topraklanma) uygulanmalıdır.
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#E0E7FF', lineHeight: 17 }}>
+          • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth): Zihnin dingin, çift burun kanalının (Sushumna) dengeli ve nefes tutma kapasitesinin 40+ saniye olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç &amp; Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
+        </Text>
+      </View>
+    </View>
+  );
   useEffect(() => {
     const loadSavedContext = async () => {
       try {
@@ -702,42 +846,46 @@ export default function GunlukRehberScreen() {
             <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
         ) : !isAdmin ? (
-          <BlurView intensity={25} tint="dark" style={styles.formCard}>
-            <View style={{ alignItems: 'center', paddingVertical: 16 }}>
-              <Ionicons name="lock-closed" size={38} color={COLORS.primary} />
-              <Text
-                style={{
-                  fontSize: 16,
-                  fontWeight: '900',
-                  color: '#FFF',
-                  textAlign: 'center',
-                  marginTop: 12,
-                  marginBottom: 8,
-                }}
-              >
-                Bu Modül Şu An Yalnızca Yönetici (Admin) Erişimine Açıktır
-              </Text>
-              <Text
-                style={{
-                  fontSize: 12.5,
-                  color: '#D1D5DB',
-                  textAlign: 'center',
-                  lineHeight: 18,
-                  marginBottom: 16,
-                }}
-              >
-                Günlük Meditasyon Rehberi modülü kalibrasyon aşamasında olduğu için şu anda yalnızca Admin yetkisine sahip hesaplarla görüntülenebilir.
-              </Text>
-              <TouchableOpacity
-                style={[styles.calcBtn, { paddingHorizontal: 24 }]}
-                onPress={() => router.back()}
-              >
-                <Text style={styles.calcBtnText}>Geri Dön</Text>
-              </TouchableOpacity>
-            </View>
-          </BlurView>
+          <View>
+            <BlurView intensity={25} tint="dark" style={styles.formCard}>
+              <View style={{ alignItems: 'center', paddingVertical: 16 }}>
+                <Ionicons name="lock-closed" size={38} color={COLORS.primary} />
+                <Text
+                  style={{
+                    fontSize: 16,
+                    fontWeight: '900',
+                    color: '#FFF',
+                    textAlign: 'center',
+                    marginTop: 12,
+                    marginBottom: 8,
+                  }}
+                >
+                  Günlük Meditasyon Rehberi Şu An Kullanıcılara Kilitlidir
+                </Text>
+                <Text
+                  style={{
+                    fontSize: 12.5,
+                    color: '#D1D5DB',
+                    textAlign: 'center',
+                    lineHeight: 18,
+                    marginBottom: 16,
+                  }}
+                >
+                  Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz İletişim bölümünden &ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo; talebinde bulunabilir; aşağıdan bu analizin Kadim Bilgelik &amp; Metodoloji Mührünü inceleyebilirsiniz.
+                </Text>
+                <TouchableOpacity
+                  style={[styles.calcBtn, { paddingHorizontal: 24 }]}
+                  onPress={() => router.back()}
+                >
+                  <Text style={styles.calcBtnText}>Geri Dön</Text>
+                </TouchableOpacity>
+              </View>
+            </BlurView>
+            {renderMethodologySeal()}
+          </View>
         ) : !dailyGuide ? (
-          <BlurView intensity={25} tint="dark" style={styles.formCard}>
+          <View>
+            <BlurView intensity={25} tint="dark" style={styles.formCard}>
             <Text style={styles.sectionHeader}>1. Doğum Bilgileriniz (Natal)</Text>
 
             <Text style={styles.label}>Doğum Tarihi (YYYY-AA-GG)</Text>
@@ -898,6 +1046,8 @@ export default function GunlukRehberScreen() {
               )}
             </TouchableOpacity>
           </BlurView>
+          {renderMethodologySeal()}
+          </View>
         ) : (
           <View style={{ gap: 14 }}>
             {/* İleri / Geri Tarih Gezgini & Harita Değiştir Barı */}
@@ -2400,117 +2550,7 @@ export default function GunlukRehberScreen() {
             </View>
 
             {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
-            <View
-              style={[
-                styles.layerCard,
-                {
-                  borderColor: 'rgba(212,175,55,0.5)',
-                  backgroundColor: 'rgba(12,16,28,0.95)',
-                },
-              ]}
-            >
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#D4AF37', marginBottom: 3 }}>
-                🏛️ KADİM BİLGELİK & METODOLOJİ MÜHRÜ
-              </Text>
-              <Text style={{ fontSize: 15.5, fontWeight: '900', color: '#FFF', marginBottom: 8 }}>
-                Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
-              </Text>
-              <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 18, marginBottom: 12 }}>
-                7Layers Günlük Meditasyon Rehberi, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Gökyüzündeki gerçek astronomik veriyi alıp kişiye özel uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 4 temel kadim yasaya dayanır:
-              </Text>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  borderRadius: 12,
-                  padding: 11,
-                  marginBottom: 8,
-                  borderWidth: 1,
-                  borderColor: 'rgba(212,175,55,0.25)',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A', marginBottom: 4 }}>
-                  1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
-                  Klasik İslam ve Helenistik astroloji geleneğinde (Bîrûnî, İbn Arabî) bir transit açının enerji bedeninde kapı açtığı tek gerçek gün, gezegenin o açıyı 24 saat içinde tam 0°00&apos; sıfır noktasında kestiği gündür. Tam zirve açı olmayan günlerde sistem gereksiz çakra yüklemesi yaptırmaz ve enerji bedeninizi 🌿 Doğal Akış (Sushumna) dinlenmesine alır.
-                </Text>
-              </View>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  borderRadius: 12,
-                  padding: 11,
-                  marginBottom: 8,
-                  borderWidth: 1,
-                  borderColor: 'rgba(192,132,252,0.25)',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#C084FC', marginBottom: 4 }}>
-                  2. Kabalistik 4 Âlem Harita Taraması (Beden • Ruh • Zihin • Kudret)
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
-                  Sistem her gün eşzamanlı olarak 1. Beden Haritanızı (Assiah / Tropikal), enkarnasyon kontratınızı taşıyan 2. Ruh Haritanızı (Yetzirah / Drakonik), yüksek bilinç planınızı temsil eden 3. Zihin Haritanızı (Beriyah / 9. Harmonik Navamsa) ve merkezinde Güneş&apos;in yer aldığı 4. Kudret Haritanızı (Atziluth / Heliosentrik) tarar. Fiziksel haritada açı yokken bile üst âlemlerde çalışan derin sıçrama kapılarını yakalar.
-                </Text>
-              </View>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  borderRadius: 12,
-                  padding: 11,
-                  marginBottom: 8,
-                  borderWidth: 1,
-                  borderColor: 'rgba(251,191,36,0.25)',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FBBF24', marginBottom: 4 }}>
-                  3. Astronomik Keldani Gezegen Saatleri (Hora) & Kraliyet Yıldızları
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
-                  Bulunduğunuz şehrin koordinatlarına göre o günkü gerçek Güneş doğuş ve batış saatini hesaplayıp gündüzü 12, geceyi 12 Keldani gezegen saatine böler ve aktif çakra devrenizle tam rezonansa giren Altın Meditasyon Saatini çıkarır.
-                </Text>
-              </View>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  borderRadius: 12,
-                  padding: 11,
-                  marginBottom: 8,
-                  borderWidth: 1,
-                  borderColor: 'rgba(56,189,248,0.25)',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#38BDF8', marginBottom: 4 }}>
-                  4. Çoklu Çakra Devresi, Swara Yoga Nefesi & Sinir Sistemi Kilidi
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
-                  Sert 3. boyut açılarında sempatik sinir sistemini soğutan 4-4-8 İda Nadi nefesi, üst harita ve sabit yıldız günlerinde epifizi açan 4-4-6 Pranayama nefesi; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde 3 boyutlu bir simya kilidi oluşturur.
-                </Text>
-              </View>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(127, 29, 29, 0.35)',
-                  borderRadius: 12,
-                  padding: 11,
-                  borderWidth: 1,
-                  borderColor: 'rgba(248, 113, 113, 0.4)',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FCA5A5', marginBottom: 4 }}>
-                  5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim Güvenlik Yasası)
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#F3F4F6', lineHeight: 17, marginBottom: 6 }}>
-                  • ⛔ Düşük / Stresli Frekansta (1. Assiah & 2. Yetzirah): Korku, öfke, yorgunluk veya nefes tutma süresinin 25 saniyenin altında olduğu sempatik sinir sistemi yükünde kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi, uzun nefes tutma (Kumbhaka) ve soyut 4. Kudret sıçrama çalışmaları yapılmamalıdır (baş ağrısı, baş dönmesi ve anksiyete / Şevirat Ha-Kelim yaratır). Önce 🛡️ 1. Beden & Duygu Dengeleme Modu (396/528 Hz, 4-2-8 nefes ve 20+ dk topraklanma) uygulanmalıdır.
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#E0E7FF', lineHeight: 17 }}>
-                  • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah & 4. Atziluth): Zihnin dingin, çift burun kanalının (Sushumna) dengeli ve nefes tutma kapasitesinin 40+ saniye olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç & Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
-                </Text>
-              </View>
-            </View>
+            {renderMethodologySeal()}
           </View>
         )}
 

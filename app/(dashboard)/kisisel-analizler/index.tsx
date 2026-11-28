@@ -331,12 +331,83 @@ export default function AnalysisHubScreen() {
                   </Text>{' '}
                   talebinde bulunabilirsiniz.
                 </Text>
-                <View style={{ flexDirection: 'row', gap: 10, width: '100%' }}>
+
+                {/* HERKESE AÇIK KADİM BİLGELİK & METODOLOJİ MÜHRÜ TANITIM VİTRİNİ */}
+                <ScrollView
+                  style={{
+                    maxHeight: 280,
+                    width: '100%',
+                    backgroundColor: 'rgba(212,175,55,0.08)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(212,175,55,0.35)',
+                    borderRadius: 14,
+                    padding: 12,
+                    marginBottom: 14,
+                  }}
+                  showsVerticalScrollIndicator={true}
+                >
+                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37', marginBottom: 2 }}>
+                    ✨ KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+                  </Text>
+                  <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF', marginBottom: 6 }}>
+                    Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+                  </Text>
+                  <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 16, marginBottom: 8 }}>
+                    7Layers Günlük Meditasyon Rehberi genel burç yorumu üretmez; gerçek astronomik veriyi kişiye özel 8 sütunlu bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 5 kadim disipline dayanır:
+                  </Text>
+
+                  <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A', marginBottom: 2 }}>
+                      1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
+                      Gezegenlerin 24 saat içinde tam 0°00&apos; sıfır noktasında kesiştiği gerçek zirve günlerini yakalar. Tam açı olmayan günlerde gereksiz yükleme yaptırmaz ve bedeni 🌿 Doğal Akış (Sushumna) dinlenmesine alır.
+                    </Text>
+                  </View>
+
+                  <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#C084FC', marginBottom: 2 }}>
+                      2. Kabalistik 4 Âlem Harita Taraması (Aylık &amp; Yıllık Takvim)
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
+                      1. Beden (Assiah / Tropikal), 2. Ruh (Yetzirah / Drakonik), 3. Zihin (Beriyah / 9. Harmonik) ve 4. Kudret (Atziluth / Güneş Merkezli Heliosentrik) haritalarınızı tarar; yılın hangi günü hangi haritanızın çalıştığını listeler.
+                    </Text>
+                  </View>
+
+                  <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#FBBF24', marginBottom: 2 }}>
+                      3. Astronomik Gezegen Saatleri (Hora) &amp; 7 Kraliyet Yıldızı
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
+                      Bulunduğunuz şehrin Güneş doğuş ve batış saatine göre 24 Keldani gezegen saatini hesaplar ve aktif çakranızla rezonansa giren Altın Meditasyon Saatini çıkarır.
+                    </Text>
+                  </View>
+
+                  <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#38BDF8', marginBottom: 2 }}>
+                      4. 8 Sütunlu Simya Kilidi &amp; Canlı Seans Modu
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
+                      Canlı Solfeggio Çakra Hz Ses Sentezleyicisi, Swara Yoga Nefes Sayacı, Topraklanma süresi, Mudra, Bija Mantra, Pusula Yönü, Kutsal Geometri, Doğal Taş ve Tütsü reçetesini birleştirir.
+                    </Text>
+                  </View>
+
+                  <View style={{ backgroundColor: 'rgba(127,29,29,0.35)', borderRadius: 10, padding: 9, marginBottom: 4 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#FCA5A5', marginBottom: 2 }}>
+                      5. Bilinç Seviyesine Göre Güvenlik Yasası (Şevirat Ha-Kelim)
+                    </Text>
+                    <Text style={{ fontSize: 10.5, color: '#F3F4F6', lineHeight: 15 }}>
+                      Stresli/düşük frekansta (&lt; 25 sn nefes) sinir sistemini yoracak 852/963 Hz üst çakra yüklemesini filtreleyip 🛡️ Beden &amp; Duygu Dengeleme Kalkanına alır; yüksek gözlemci bilincinde (40+ sn nefes) ise ⚡ Üst Bilinç &amp; Sıçrama Modunu açar.
+                    </Text>
+                  </View>
+                </ScrollView>
+
+                <View style={{ flexDirection: 'row', gap: 8, width: '100%' }}>
                   <TouchableOpacity
                     style={[
                       styles.modalCloseBtn,
                       {
-                        flex: 1,
+                        flex: 0.9,
                         backgroundColor: 'rgba(255,255,255,0.08)',
                         borderWidth: 1,
                         borderColor: 'rgba(255,255,255,0.15)',
@@ -348,7 +419,27 @@ export default function AnalysisHubScreen() {
                     <Text style={[styles.modalCloseBtnText, { color: '#E5E7EB' }]}>Kapat</Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.modalCloseBtn, { flex: 1.3 }]}
+                    style={[
+                      styles.modalCloseBtn,
+                      {
+                        flex: 1.2,
+                        backgroundColor: 'rgba(212,175,55,0.18)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(212,175,55,0.45)',
+                      },
+                    ]}
+                    onPress={() => {
+                      setShowDailyGuideLockModal(false);
+                      router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any);
+                    }}
+                    activeOpacity={0.85}
+                  >
+                    <Text style={[styles.modalCloseBtnText, { color: '#FDE68A', fontSize: 11.5 }]}>
+                      Metodolojiyi Gör
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.modalCloseBtn, { flex: 1.2 }]}
                     onPress={() => setShowContactFormInModal(true)}
                     activeOpacity={0.85}
                   >
