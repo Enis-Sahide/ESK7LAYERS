@@ -1373,7 +1373,7 @@ export default function GunlukRehberScreen() {
                   ) : (
                     <Text style={{ fontSize: 10.5, color: '#E0F2FE', lineHeight: 15, marginBottom: 6 }}>
                       <Text style={{ fontWeight: '900', color: '#38BDF8' }}>🪞 Bilinç Seviyenizden Emin Değil misiniz? </Text>
-                      4 Âlem tepki aynası ve canlı Vagus / Kumbhaka nefes tutma testi ile gerçek bilinç katmanınızı %100 doğrulukla ölçün.
+                      5 eksenli kör kalibrasyon ve canlı Vagus / Kumbhaka nefes tutma testi ile aktif bilinç katmanınızı %100&apos;e yakın doğrulukla ölçün.
                     </Text>
                   )}
                   <TouchableOpacity

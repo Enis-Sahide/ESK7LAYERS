@@ -56,14 +56,14 @@ export default function FrekansAynasiScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [activeConsciousness, setActiveConsciousness] = useState<any>(null);
 
-  // Interactive Consciousness & Nervous System Calibration State (4-Axis Cross-Verification)
-  const [selectedWorldReaction, setSelectedWorldReaction] = useState<WorldKey>('yetzirah');
+  // Interactive Consciousness & Nervous System Calibration State (Blind 5-Axis Cross-Verification)
+  const [selectedWorldReaction, setSelectedWorldReaction] = useState<WorldKey | null>(null);
   const [selectedNostril, setSelectedNostril] = useState<NostrilKey>('IDA');
-  const [kumbhakaSeconds, setKumbhakaSeconds] = useState<number>(28);
+  const [kumbhakaSeconds, setKumbhakaSeconds] = useState<number>(26);
   const [lungProfile, setLungProfile] = useState<LungProfileKey>('STANDARD');
   const [breathRecovery, setBreathRecovery] = useState<BreathRecoveryKey>('CALM');
   const [somaticState, setSomaticState] = useState<SomaticStateKey>('RELAXED');
-  const [shadowCheck, setShadowCheck] = useState<ShadowCheckKey>('SURRENDER');
+  const [shadowCheck, setShadowCheck] = useState<ShadowCheckKey | null>(null);
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
   const [timerElapsed, setTimerElapsed] = useState<number>(0);
   const [calibrationResult, setCalibrationResult] = useState<CalibratedConsciousnessRecord | null>(null);
@@ -116,6 +116,11 @@ export default function FrekansAynasiScreen() {
   };
 
   const computeAndSaveCalibration = async () => {
+    if (!selectedWorldReaction || !shadowCheck) {
+      Alert.alert('Eksik Yanıt', 'Lütfen 1. Eksendeki içsel tepki sorusunu ve 5. Eksendeki kriz sorusunu yanıtlayınız.');
+      return;
+    }
+
     const psychMap: Record<WorldKey, 1 | 2 | 3 | 4> = {
       assiah: 1,
       yetzirah: 2,
@@ -144,50 +149,64 @@ export default function FrekansAynasiScreen() {
       );
     }
 
-    let bioMaxLevel: 1 | 2 | 3 | 4 = 1;
+    let bioScore: 1 | 2 | 3 | 4 = 1;
     if (effectiveSec < 20) {
-      bioMaxLevel = 1;
-    } else if (effectiveSec < 38) {
-      bioMaxLevel = 2;
-    } else if (effectiveSec < 52) {
-      bioMaxLevel = 3;
+      bioScore = 1;
+    } else if (effectiveSec < 36) {
+      bioScore = 2;
+    } else if (effectiveSec < 50) {
+      bioScore = 3;
     } else {
-      bioMaxLevel = selectedNostril === 'SUSHUMNA' ? 4 : 3;
+      bioScore = selectedNostril === 'SUSHUMNA' ? 4 : 3;
     }
 
+    const nostrilScore = selectedNostril === 'SUSHUMNA' ? 4 : selectedNostril === 'IDA' ? 2.5 : 1.5;
     if (selectedNostril === 'PINGALA' && effectiveSec < 25) {
-      bioMaxLevel = 1;
+      bioScore = 1;
       filterReasons.push(
         'Sağ burun kanalınız (Pingala / Sempatik sinir sistemi) baskın ve Vagus nefes eşiğiniz düşük olduğu için sinir sisteminiz 1. Assiah yükünde.'
       );
     }
 
-    if (somaticState === 'TENSE' && bioMaxLevel > 2) {
-      bioMaxLevel = 2;
+    const somaticScore = somaticState === 'RELAXED' ? 3.5 : 1.5;
+    let bioCeiling: 1 | 2 | 3 | 4 = bioScore;
+    if (somaticState === 'TENSE' && bioCeiling > 2) {
+      bioCeiling = 2;
       filterReasons.push(
         'Nefes süreniz yüksek olsa da çene, omuz veya mide çukurunuzda somatik beden gerilimi bulunduğu için sinir sisteminizin savunmada olduğu tespit edildi (Maksimum 2. Yetzirah).'
       );
     }
 
-    let shadowMaxLevel: 1 | 2 | 3 | 4 = 4;
+    let shadowScore = 4;
+    let shadowCeiling: 1 | 2 | 3 | 4 = 4;
     if (shadowCheck === 'CONTROL') {
-      shadowMaxLevel = 1;
+      shadowScore = 1;
+      shadowCeiling = 1;
       if (psychLevel > 1) {
         filterReasons.push(
-          'Ters köşe kriz sorusunda kontrol/öfke/mücadele tepkisi seçildiği için 1. Assiah (Reaktif Madde) haritasının aktif olduğu doğrulandı.'
+          'Kriz sorusunda kontrol/mücadele tepkisi seçildiği için 1. Assiah (Reaktif Madde) haritasının aktif olduğu doğrulandı.'
         );
       }
     } else if (shadowCheck === 'SPIRITUAL_EGO') {
-      shadowMaxLevel = 2;
+      shadowScore = 2;
+      shadowCeiling = 2;
       if (psychLevel >= 3) {
         filterReasons.push(
-          'Ters köşe sorusunda "İlahi adalet/karma onlara dersini verir, ben daha üst bilinçteyim" (Kabalistik Klipot / Ruhsal Ego) şıkkı seçildiği için sahte üst bilinç yanılsaması filtrelendi (2. Yetzirah düzeyi).'
+          'Kriz sorusunda "İlahi adalet/karma onlara dersini verir" (Kabalistik Klipot / Bastırılmış Kırgınlık) şıkkı seçildiği için 2. Yetzirah düzeyi tespit edildi.'
         );
       }
     }
 
-    const verifiedLevelNum = Math.min(psychLevel, bioMaxLevel, shadowMaxLevel) as 1 | 2 | 3 | 4;
-    const egoFilterTriggered = verifiedLevelNum < psychLevel;
+    const weightedRaw =
+      psychLevel * 0.25 +
+      shadowScore * 0.25 +
+      bioScore * 0.25 +
+      nostrilScore * 0.15 +
+      somaticScore * 0.10;
+    const weightedRounded = Math.max(1, Math.min(4, Math.round(weightedRaw))) as 1 | 2 | 3 | 4;
+
+    const verifiedLevelNum = Math.min(weightedRounded, bioCeiling, shadowCeiling) as 1 | 2 | 3 | 4;
+    const egoFilterTriggered = verifiedLevelNum < psychLevel || filterReasons.length > 0;
 
     const levelToWorld: Record<1 | 2 | 3 | 4, WorldKey> = {
       1: 'assiah',
@@ -213,8 +232,8 @@ export default function FrekansAynasiScreen() {
     }
 
     const diagnosisSummary = egoFilterTriggered
-      ? `İlk adımda ${psychLevel}. Âlem tepkisini seçtiniz; ancak 4'lü Çapraz Doğrulama Matrisi (Dengelenmiş BOLT Nefes: ${effectiveSec} sn, Somatik Beden Tarayıcısı ve Ters Köşe Gölge Testi) şu an gerçekte ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) frekansında olduğunuzu ortaya çıkardı. ${filterReasons.join(' ')}`
-      : `4'lü Çapraz Doğrulama Matrisinin tüm eksenleri (Kondisyon ayarlı Vagus/BOLT nefes eşiğiniz: ${effectiveSec} sn, Swara burun açıklığınız, gevşemiş somatik bedeniniz ve egosuz teslimiyet bilinciniz) birbiriyle tam uyum içinde! Şu an gerçekten ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
+      ? `5 Eksenli Kör Kalibrasyon Analizi (Dengelenmiş BOLT Nefes: ${effectiveSec} sn, Swara Nadi, Somatik Beden Tarayıcısı ve Kriz Gölge Testi) sonucunda şu an %100'e yakın doğrulukla ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) frekansında olduğunuz tespit edildi. ${filterReasons.join(' ')}`
+      : `5 Eksenli Kör Kalibrasyon Matrisinin tüm eksenleri (Kondisyon ayarlı Vagus/BOLT nefes eşiğiniz: ${effectiveSec} sn, Swara burun açıklığınız, gevşemiş somatik bedeniniz ve egosuz teslimiyet bilinciniz) birbiriyle tam uyum içinde! Şu an %100'e yakın doğrulukla ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
 
     const whatNotToDoMap: Record<1 | 2 | 3 | 4, string> = {
       1: 'YAPILMAMASI GEREKENLER (1. ASSİAH UYARISI): Bugün kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi yapmayın, uzun nefes tutma (Kumbhaka) zorlamalarından ve 4. Kudret (Heliosentrik) soyut sıçrama pratiklerinden uzak durun. Sinir sisteminiz sempatik yükteyken üst çakra zorlaması baş ağrısı, baş dönmesi, uykusuzluk ve anksiyete (Şevirat Ha-Kelim) yaratır. Sadece 396 Hz / 528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk çıplak ayak topraklanma uygulayın.',
@@ -551,29 +570,22 @@ export default function FrekansAynasiScreen() {
                   </View>
                 </View>
 
-                {/* Frekans Aynası 4 Alem & 1. Adım İnteraktif Seçim */}
+                {/* Frekans Aynası 4 Alem (Referans Aynası - Test Sonucunda Otomatik Parlar) */}
                 {activeConsciousness.spectrum && (
                   <View style={styles.acSpectrumContainer}>
-                    <View style={{ backgroundColor: 'rgba(14,165,233,0.12)', borderRadius: 12, padding: 12, borderWidth: 1, borderColor: 'rgba(14,165,233,0.35)', marginBottom: 12 }}>
-                      <Text style={{ fontSize: 10, fontWeight: '900', color: '#0EA5E9', marginBottom: 2 }}>
-                        🧪 %100 DOĞRULAMALI CANLI BİLİNÇ & FREKANS KALİBRASYON TESTİ (3 ADIM)
-                      </Text>
-                      <Text style={styles.acSpectrumHeading}>1. Adım: Sınav Karşısındaki İçsel Tepkinizi Seçin</Text>
-                      <Text style={[styles.acSpectrumSub, { marginBottom: 0 }]}>
-                        Aşağıdaki 4 âlem kartından şu anki gerçek içsel tutumunuza en yakın olanın üzerine dokunun (2. adımda biyolojik sinir sistemi doğrulaması ile egosal yanılsama filtrelenecektir):
-                      </Text>
-                    </View>
+                    <Text style={styles.acSpectrumHeading}>🪞 4 Âlem Frekans Aynası: Bilinç Spektrumunuz</Text>
+                    <Text style={styles.acSpectrumSub}>
+                      Bu gökyüzü sınavının 4 farklı bilinç boyutundaki yansıması aşağıdadır. Şu an gerçekte hangi haritayı çalıştırdığınızı öğrenmek için alttaki Kör Kalibrasyon Testini tamamlayın; sistemin tespit ettiği harita burada otomatik olarak işaretlenecektir:
+                    </Text>
 
                     {/* 1. Assiah */}
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => setSelectedWorldReaction('assiah')}
+                    <View
                       style={[
                         styles.acSpectrumCard,
                         {
-                          borderColor: selectedWorldReaction === 'assiah' ? '#EF4444' : 'rgba(239, 68, 68, 0.4)',
-                          borderWidth: selectedWorldReaction === 'assiah' ? 2 : 1,
-                          backgroundColor: selectedWorldReaction === 'assiah' ? 'rgba(239, 68, 68, 0.2)' : 'rgba(239, 68, 68, 0.08)',
+                          borderColor: calibrationResult?.verifiedWorld === 'assiah' ? '#EF4444' : 'rgba(239, 68, 68, 0.4)',
+                          borderWidth: calibrationResult?.verifiedWorld === 'assiah' ? 2 : 1,
+                          backgroundColor: calibrationResult?.verifiedWorld === 'assiah' ? 'rgba(239, 68, 68, 0.22)' : 'rgba(239, 68, 68, 0.08)',
                         },
                       ]}
                     >
@@ -583,12 +595,12 @@ export default function FrekansAynasiScreen() {
                           style={[
                             styles.acLevelTag,
                             {
-                              color: selectedWorldReaction === 'assiah' ? '#000' : '#F87171',
-                              backgroundColor: selectedWorldReaction === 'assiah' ? '#EF4444' : 'rgba(239, 68, 68, 0.2)',
+                              color: calibrationResult?.verifiedWorld === 'assiah' ? '#000' : '#F87171',
+                              backgroundColor: calibrationResult?.verifiedWorld === 'assiah' ? '#EF4444' : 'rgba(239, 68, 68, 0.2)',
                             },
                           ]}
                         >
-                          {selectedWorldReaction === 'assiah' ? '✓ SEÇİLDİ' : 'BU TEPKİYİ SEÇ'}
+                          {calibrationResult?.verifiedWorld === 'assiah' ? '🎯 AKTİF HARİTANIZ' : 'REAKTİF DÜZEY'}
                         </Text>
                       </View>
                       <Text style={styles.acLevelHeading}>{activeConsciousness.spectrum.assiah.title}</Text>
@@ -599,18 +611,16 @@ export default function FrekansAynasiScreen() {
                           {activeConsciousness.spectrum.assiah.diagnosis}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </View>
 
                     {/* 2. Yetzirah */}
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => setSelectedWorldReaction('yetzirah')}
+                    <View
                       style={[
                         styles.acSpectrumCard,
                         {
-                          borderColor: selectedWorldReaction === 'yetzirah' ? '#38BDF8' : 'rgba(14, 165, 233, 0.4)',
-                          borderWidth: selectedWorldReaction === 'yetzirah' ? 2 : 1,
-                          backgroundColor: selectedWorldReaction === 'yetzirah' ? 'rgba(14, 165, 233, 0.2)' : 'rgba(14, 165, 233, 0.08)',
+                          borderColor: calibrationResult?.verifiedWorld === 'yetzirah' ? '#38BDF8' : 'rgba(14, 165, 233, 0.4)',
+                          borderWidth: calibrationResult?.verifiedWorld === 'yetzirah' ? 2 : 1,
+                          backgroundColor: calibrationResult?.verifiedWorld === 'yetzirah' ? 'rgba(14, 165, 233, 0.22)' : 'rgba(14, 165, 233, 0.08)',
                         },
                       ]}
                     >
@@ -620,12 +630,12 @@ export default function FrekansAynasiScreen() {
                           style={[
                             styles.acLevelTag,
                             {
-                              color: selectedWorldReaction === 'yetzirah' ? '#000' : '#38BDF8',
-                              backgroundColor: selectedWorldReaction === 'yetzirah' ? '#38BDF8' : 'rgba(14, 165, 233, 0.2)',
+                              color: calibrationResult?.verifiedWorld === 'yetzirah' ? '#000' : '#38BDF8',
+                              backgroundColor: calibrationResult?.verifiedWorld === 'yetzirah' ? '#38BDF8' : 'rgba(14, 165, 233, 0.2)',
                             },
                           ]}
                         >
-                          {selectedWorldReaction === 'yetzirah' ? '✓ SEÇİLDİ' : 'BU TEPKİYİ SEÇ'}
+                          {calibrationResult?.verifiedWorld === 'yetzirah' ? '🎯 AKTİF HARİTANIZ' : 'DUYGUSAL ŞİFA'}
                         </Text>
                       </View>
                       <Text style={styles.acLevelHeading}>{activeConsciousness.spectrum.yetzirah.title}</Text>
@@ -636,18 +646,16 @@ export default function FrekansAynasiScreen() {
                           {activeConsciousness.spectrum.yetzirah.diagnosis}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </View>
 
                     {/* 3. Beriyah */}
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => setSelectedWorldReaction('beriyah')}
+                    <View
                       style={[
                         styles.acSpectrumCard,
                         {
-                          borderColor: selectedWorldReaction === 'beriyah' ? '#FBBF24' : 'rgba(245, 158, 11, 0.4)',
-                          borderWidth: selectedWorldReaction === 'beriyah' ? 2 : 1,
-                          backgroundColor: selectedWorldReaction === 'beriyah' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(245, 158, 11, 0.08)',
+                          borderColor: calibrationResult?.verifiedWorld === 'beriyah' ? '#FBBF24' : 'rgba(245, 158, 11, 0.4)',
+                          borderWidth: calibrationResult?.verifiedWorld === 'beriyah' ? 2 : 1,
+                          backgroundColor: calibrationResult?.verifiedWorld === 'beriyah' ? 'rgba(245, 158, 11, 0.22)' : 'rgba(245, 158, 11, 0.08)',
                         },
                       ]}
                     >
@@ -657,12 +665,12 @@ export default function FrekansAynasiScreen() {
                           style={[
                             styles.acLevelTag,
                             {
-                              color: selectedWorldReaction === 'beriyah' ? '#000' : '#FBBF24',
-                              backgroundColor: selectedWorldReaction === 'beriyah' ? '#FBBF24' : 'rgba(245, 158, 11, 0.2)',
+                              color: calibrationResult?.verifiedWorld === 'beriyah' ? '#000' : '#FBBF24',
+                              backgroundColor: calibrationResult?.verifiedWorld === 'beriyah' ? '#FBBF24' : 'rgba(245, 158, 11, 0.2)',
                             },
                           ]}
                         >
-                          {selectedWorldReaction === 'beriyah' ? '✓ SEÇİLDİ' : 'BU TEPKİYİ SEÇ'}
+                          {calibrationResult?.verifiedWorld === 'beriyah' ? '🎯 AKTİF HARİTANIZ' : 'BİLGE İRADE'}
                         </Text>
                       </View>
                       <Text style={styles.acLevelHeading}>{activeConsciousness.spectrum.beriyah.title}</Text>
@@ -673,18 +681,16 @@ export default function FrekansAynasiScreen() {
                           {activeConsciousness.spectrum.beriyah.diagnosis}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </View>
 
                     {/* 4. Atzilut */}
-                    <TouchableOpacity
-                      activeOpacity={0.85}
-                      onPress={() => setSelectedWorldReaction('atzilut')}
+                    <View
                       style={[
                         styles.acSpectrumCard,
                         {
-                          borderColor: selectedWorldReaction === 'atzilut' ? '#C084FC' : 'rgba(168, 85, 247, 0.4)',
-                          borderWidth: selectedWorldReaction === 'atzilut' ? 2 : 1,
-                          backgroundColor: selectedWorldReaction === 'atzilut' ? 'rgba(168, 85, 247, 0.2)' : 'rgba(168, 85, 247, 0.08)',
+                          borderColor: calibrationResult?.verifiedWorld === 'atzilut' ? '#C084FC' : 'rgba(168, 85, 247, 0.4)',
+                          borderWidth: calibrationResult?.verifiedWorld === 'atzilut' ? 2 : 1,
+                          backgroundColor: calibrationResult?.verifiedWorld === 'atzilut' ? 'rgba(168, 85, 247, 0.22)' : 'rgba(168, 85, 247, 0.08)',
                         },
                       ]}
                     >
@@ -694,12 +700,12 @@ export default function FrekansAynasiScreen() {
                           style={[
                             styles.acLevelTag,
                             {
-                              color: selectedWorldReaction === 'atzilut' ? '#000' : '#C084FC',
-                              backgroundColor: selectedWorldReaction === 'atzilut' ? '#C084FC' : 'rgba(168, 85, 247, 0.2)',
+                              color: calibrationResult?.verifiedWorld === 'atzilut' ? '#000' : '#C084FC',
+                              backgroundColor: calibrationResult?.verifiedWorld === 'atzilut' ? '#C084FC' : 'rgba(168, 85, 247, 0.2)',
                             },
                           ]}
                         >
-                          {selectedWorldReaction === 'atzilut' ? '✓ SEÇİLDİ' : 'BU TEPKİYİ SEÇ'}
+                          {calibrationResult?.verifiedWorld === 'atzilut' ? '🎯 AKTİF HARİTANIZ' : 'KOZMİK BİRLİK'}
                         </Text>
                       </View>
                       <Text style={styles.acLevelHeading}>{activeConsciousness.spectrum.atzilut.title}</Text>
@@ -710,31 +716,65 @@ export default function FrekansAynasiScreen() {
                           {activeConsciousness.spectrum.atzilut.diagnosis}
                         </Text>
                       </View>
-                    </TouchableOpacity>
+                    </View>
                   </View>
                 )}
 
-                {/* 2. ADIM: BİYOLOJİK SİNİR SİSTEMİ & VAGUS DOĞRULAMA PANELİ */}
+                {/* KÖR BİLİNÇ & SİNİR SİSTEMİ KALİBRASYON TESTİ (%100'E YAKIN 5 EKSENLİ ÇAPRAZ DOĞRULAMA) */}
                 <View style={{ backgroundColor: 'rgba(0,0,0,0.6)', borderRadius: 14, padding: 14, borderWidth: 1, borderColor: 'rgba(212,175,55,0.4)', marginTop: 8 }}>
                   <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37', marginBottom: 2 }}>
-                    2. ADIM: BİYOLOJİK SİNİR SİSTEMİ & VAGUS DOĞRULAMASI (EGO FİLTRESİ)
+                    🧪 %100&apos;E YAKIN ÇAPRAZ DOĞRULAMALI KÖR BİLİNÇ KALİBRASYON TESTİ
                   </Text>
                   <Text style={{ fontSize: 14, fontWeight: '900', color: '#FFF', marginBottom: 4 }}>
-                    Bedeniniz Seçtiğiniz Bilinç Âlemini Onaylıyor mu?
+                    Şu An Gerçekte Hangi Haritanızı Çalıştırdığınızı Ölçün
                   </Text>
                   <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 16, marginBottom: 10 }}>
-                    Zihin kendini yüksek bilinçte sanabilir; ancak aktif burun kanalınız (Swara Nadi) ve nefes tutma (Kumbhaka) kapasiteniz sinir sisteminizin gerçekte hangi âlemde çalıştığını %100 doğrulukla ölçer:
+                    Önyargısız (kör) ölçüm için aşağıdaki şıklarda hangi cevabın hangi haritaya ait olduğu gizlenmiştir. 5 bağımsız ekseni yanıtlayın; sistem gerçek aktif haritanızı hesaplasın:
                   </Text>
 
-                  {/* 2A: Swara Nadi */}
+                  {/* 1. Eksen: Kör İçsel Tepki Seçimi */}
+                  {activeConsciousness.spectrum && (
+                    <View style={{ marginBottom: 12 }}>
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#38BDF8', marginBottom: 6 }}>
+                        1. Eksen: Bugünkü Sınavınız Karşısında İçinize En Yakın Gelen Düşünce Hangisi? (Kör Seçim)
+                      </Text>
+                      <View style={{ gap: 6 }}>
+                        {[
+                          { key: 'beriyah' as WorldKey, code: 'Seçenek A', text: activeConsciousness.spectrum.beriyah.reaction },
+                          { key: 'assiah' as WorldKey, code: 'Seçenek B', text: activeConsciousness.spectrum.assiah.reaction },
+                          { key: 'atzilut' as WorldKey, code: 'Seçenek C', text: activeConsciousness.spectrum.atzilut.reaction },
+                          { key: 'yetzirah' as WorldKey, code: 'Seçenek D', text: activeConsciousness.spectrum.yetzirah.reaction },
+                        ].map((opt) => (
+                          <TouchableOpacity
+                            key={opt.key}
+                            onPress={() => setSelectedWorldReaction(opt.key)}
+                            style={{
+                              padding: 10,
+                              borderRadius: 10,
+                              borderWidth: 1,
+                              borderColor: selectedWorldReaction === opt.key ? '#38BDF8' : 'rgba(255,255,255,0.12)',
+                              backgroundColor: selectedWorldReaction === opt.key ? 'rgba(14,165,233,0.22)' : 'rgba(255,255,255,0.05)',
+                            }}
+                          >
+                            <Text style={{ fontSize: 11, fontWeight: '900', color: '#38BDF8', marginBottom: 2 }}>
+                              {opt.code} {selectedWorldReaction === opt.key ? '• ✓ SEÇİLDİ' : ''}
+                            </Text>
+                            <Text style={{ fontSize: 11, color: '#E5E7EB', lineHeight: 15 }}>{opt.text}</Text>
+                          </TouchableOpacity>
+                        ))}
+                      </View>
+                    </View>
+                  )}
+
+                  {/* 2. Eksen: Swara Nadi */}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#FDE68A', marginBottom: 6 }}>
-                    2A. Şu An Hangi Burun Deliğiniz Daha Açık?
+                    2. Eksen: Şu An Hangi Burun Deliğiniz Daha Açık?
                   </Text>
                   <View style={{ gap: 6, marginBottom: 12 }}>
                     {[
-                      { key: 'PINGALA' as NostrilKey, title: '🔥 Sağ Burun Daha Açık (Pingala)', sub: 'Sempatik Sistem • Eylem & Stres' },
-                      { key: 'IDA' as NostrilKey, title: '🌙 Sol Burun Daha Açık (İda)', sub: 'Parasempatik Sistem • Duygusal & Alıcı' },
-                      { key: 'SUSHUMNA' as NostrilKey, title: '⚖️ İkisi Eşit ve Dengeli (Sushumna)', sub: 'Sıfır Noktası • Üst Bilinç Kapısı Açık' },
+                      { key: 'PINGALA' as NostrilKey, title: '🔥 Sağ Burun Daha Açık (Pingala)', sub: 'Sempatik Sinir Sistemi' },
+                      { key: 'IDA' as NostrilKey, title: '🌙 Sol Burun Daha Açık (İda)', sub: 'Parasempatik Sistem' },
+                      { key: 'SUSHUMNA' as NostrilKey, title: '⚖️ İkisi Eşit ve Dengeli (Sushumna)', sub: 'Merkez Kanal' },
                     ].map((nOpt) => (
                       <TouchableOpacity
                         key={nOpt.key}
@@ -753,9 +793,9 @@ export default function FrekansAynasiScreen() {
                     ))}
                   </View>
 
-                  {/* 2B: Kumbhaka Kronometresi */}
+                  {/* 3. Eksen: Kumbhaka Kronometresi (Etiketsiz Saniye) */}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#38BDF8', marginBottom: 4 }}>
-                    2B. Prana / Kumbhaka (Zorlanmadan Nefes Tutma) Sürenizi Ölçün
+                    3. Eksen: Prana / Kumbhaka (Zorlanmadan Nefes Tutma) Sürenizi Ölçün
                   </Text>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
                     <TouchableOpacity
@@ -785,10 +825,10 @@ export default function FrekansAynasiScreen() {
 
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 12 }}>
                     {[
-                      { sec: 15, label: '< 20 sn (1. Assiah)' },
-                      { sec: 28, label: '20-39 sn (2. Yetzirah)' },
-                      { sec: 45, label: '40-54 sn (3. Beriyah)' },
-                      { sec: 62, label: '55+ sn (4. Atziluth)' },
+                      { sec: 15, label: '20 sn Altı' },
+                      { sec: 26, label: '20 - 35 sn' },
+                      { sec: 43, label: '36 - 49 sn' },
+                      { sec: 56, label: '50+ sn' },
                     ].map((bOpt) => (
                       <TouchableOpacity
                         key={bOpt.sec}
@@ -801,8 +841,8 @@ export default function FrekansAynasiScreen() {
                           paddingVertical: 6,
                           borderRadius: 8,
                           borderWidth: 1,
-                          borderColor: Math.abs(kumbhakaSeconds - bOpt.sec) <= 6 ? '#38BDF8' : 'rgba(255,255,255,0.12)',
-                          backgroundColor: Math.abs(kumbhakaSeconds - bOpt.sec) <= 6 ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.05)',
+                          borderColor: Math.abs(kumbhakaSeconds - bOpt.sec) <= 5 ? '#38BDF8' : 'rgba(255,255,255,0.12)',
+                          backgroundColor: Math.abs(kumbhakaSeconds - bOpt.sec) <= 5 ? 'rgba(56,189,248,0.2)' : 'rgba(255,255,255,0.05)',
                         }}
                       >
                         <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#FFF' }}>{bOpt.label}</Text>
@@ -810,15 +850,15 @@ export default function FrekansAynasiScreen() {
                     ))}
                   </View>
 
-                  {/* 2C: Fiziksel Akciğer & Kondisyon Bazal Filtresi */}
+                  {/* 4A: Fiziksel Akciğer & Kondisyon Bazal Filtresi */}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#34D399', marginBottom: 6 }}>
-                    2C. Fiziksel Akciğer &amp; Kondisyon Bazalınız (Adalet Filtresi)
+                    4A. Fiziksel Akciğer &amp; Kondisyon Durumunuz
                   </Text>
                   <View style={{ gap: 6, marginBottom: 12 }}>
                     {[
                       { key: 'STANDARD' as LungProfileKey, title: '⚖️ Standart Akciğer Kapasitesi', sub: 'Standart Vagus / BOLT eşikleri uygulanır' },
-                      { key: 'SENSITIVE' as LungProfileKey, title: '🫁 Solunum Hassasiyeti / Sigara / Astım / 55+ Yaş', sub: 'Fiziksel kısıt nedeniyle +14 sn adalet toleransı eklenir' },
-                      { key: 'ATHLETE' as LungProfileKey, title: '🏊 Sporcu / Yüzücü / Nefes Antrenmanlı', sub: 'Kondisyonun bilinci yapay şişirmemesi için -10 sn düzeltilir' },
+                      { key: 'SENSITIVE' as LungProfileKey, title: '🫁 Solunum Hassasiyeti / Sigara / Astım / 55+ Yaş', sub: 'Fiziksel kısıt nedeniyle adalet toleransı eklenir' },
+                      { key: 'ATHLETE' as LungProfileKey, title: '🏊 Sporcu / Yüzücü / Nefes Antrenmanlı', sub: 'Fiziksel kondisyon farkı dengelenir' },
                     ].map((lp) => (
                       <TouchableOpacity
                         key={lp.key}
@@ -837,9 +877,9 @@ export default function FrekansAynasiScreen() {
                     ))}
                   </View>
 
-                  {/* 2D: Kurtarma Nefesi & Somatik Beden Zırhı */}
+                  {/* 4B: Kurtarma Nefesi & Somatik Beden Zırhı */}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#FBBF24', marginBottom: 6 }}>
-                    2D. Kurtarma Nefesi &amp; Somatik Beden Zırhı Kontrolü
+                    4B. Nefes Sonu &amp; Beden Kasları Kontrolü
                   </Text>
                   <View style={{ gap: 6, marginBottom: 12 }}>
                     <TouchableOpacity
@@ -858,7 +898,7 @@ export default function FrekansAynasiScreen() {
                           : '⚠️ Nefesi Bırakınca Derin "Oh" Çektim / Son Saniyeleri Zorla Tuttum'}
                       </Text>
                       <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }}>
-                        Değiştirmek için dokunun (Zorlama varsa ego filtresi süreyi %35 düşürür)
+                        Değiştirmek için dokunun
                       </Text>
                     </TouchableOpacity>
 
@@ -878,34 +918,31 @@ export default function FrekansAynasiScreen() {
                           : '⚠️ Dişlerimde/Çenemde, Omuzlarımda veya Midemde Hafif Sıkılık Var'}
                       </Text>
                       <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }}>
-                        Değiştirmek için dokunun (Bedensel zırh varsa sinir sistemi savunmadadır)
+                        Değiştirmek için dokunun
                       </Text>
                     </TouchableOpacity>
                   </View>
 
-                  {/* 2E: Ters Köşe Ruhsal Ego / Klipot Sorusu */}
+                  {/* 5. Eksen: Kör Kriz Sorusu (Etiketsiz) */}
                   <Text style={{ fontSize: 11, fontWeight: '800', color: '#C084FC', marginBottom: 4 }}>
-                    2E. Ters Köşe Gölge Doğrulaması (Ruhsal Ego / Klipot Filtresi)
-                  </Text>
-                  <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 15, marginBottom: 6 }}>
-                    Bu sınav hiç sizin istediğiniz gibi çözülmezse ve karşı taraf/şartlar kazanırsa içinizden geçen en dürüst ilk his hangisi olur?
+                    5. Eksen: Bu Konu Hiç Sizin İstediğiniz Gibi Çözülmezse İçinizden Geçen En Dürüst İlk His Hangisi Olur? (Kör Seçim)
                   </Text>
                   <View style={{ gap: 6, marginBottom: 12 }}>
                     {[
                       {
-                        key: 'CONTROL' as ShadowCheckKey,
-                        title: '🔥 Mücadele & Hak Arama',
-                        desc: '"Haksızlığa tahammül edemem; öfkelenirim veya kendi planımı kabul ettirmek için zorlarım."',
+                        key: 'SPIRITUAL_EGO' as ShadowCheckKey,
+                        code: '1. Yanıt',
+                        desc: '"Ben zaten elimden geleni yaptım ve onlardan daha olgunum; ilahi adalet veya karma yakında herkese hak ettiği dersi verir diye düşünürüm."',
                       },
                       {
-                        key: 'SPIRITUAL_EGO' as ShadowCheckKey,
-                        title: '🎭 İlahi Ceza / Üstünlük Beklentisi',
-                        desc: '"Ben zaten onlardan daha yüksek bilinçteyim; karma/ilahi adalet yakında onlara dersini verir diye rahatlarım."',
+                        key: 'CONTROL' as ShadowCheckKey,
+                        code: '2. Yanıt',
+                        desc: '"Haksızlığa veya işlerin sarpa sarmasına kolay kolay razı olamam; içimde stres/öfke uyanır ve sonucu değiştirmek için sonuna kadar zorlarım."',
                       },
                       {
                         key: 'SURRENDER' as ShadowCheckKey,
-                        title: '🕊️ Sıfır Noktası Teslimiyeti',
-                        desc: '"Kimsenin ders almasını beklemem; planımın bozulmasında bile göremediğim yüksek bir hayır olduğunu kabul ederim."',
+                        code: '3. Yanıt',
+                        desc: '"Kimsenin ders almasını beklemem; kendi planımın bozulmasında bile şu an göremediğim daha yüksek bir hayır olduğunu kabul edip iç huzurumu korurum."',
                       },
                     ].map((sOpt) => (
                       <TouchableOpacity
@@ -919,8 +956,10 @@ export default function FrekansAynasiScreen() {
                           backgroundColor: shadowCheck === sOpt.key ? 'rgba(168,85,247,0.22)' : 'rgba(255,255,255,0.05)',
                         }}
                       >
-                        <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF', marginBottom: 2 }}>{sOpt.title}</Text>
-                        <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 14.5 }}>{sOpt.desc}</Text>
+                        <Text style={{ fontSize: 11, fontWeight: '900', color: '#C084FC', marginBottom: 2 }}>
+                          {sOpt.code} {shadowCheck === sOpt.key ? '• ✓ SEÇİLDİ' : ''}
+                        </Text>
+                        <Text style={{ fontSize: 10.5, color: '#E5E7EB', lineHeight: 14.5 }}>{sOpt.desc}</Text>
                       </TouchableOpacity>
                     ))}
                   </View>
@@ -940,7 +979,7 @@ export default function FrekansAynasiScreen() {
                   >
                     <Ionicons name="pulse" size={16} color="#000" />
                     <Text style={{ fontSize: 12, fontWeight: '900', color: '#000', textAlign: 'center' }}>
-                      3. ADIM: 4&apos;LÜ ÇAPRAZ DOĞRULAMA İLE BİLİNCİMİ MÜHÜRLE
+                      5 EKSENLİ KÖR KALİBRASYON İLE AKTİF HARİTAMI HESAPLA
                     </Text>
                   </TouchableOpacity>
                 </View>
@@ -954,7 +993,7 @@ export default function FrekansAynasiScreen() {
                       </Text>
                       <View style={{ backgroundColor: calibrationResult.egoFilterTriggered ? 'rgba(245,158,11,0.25)' : 'rgba(16,185,129,0.25)', paddingHorizontal: 8, paddingVertical: 2, borderRadius: 8 }}>
                         <Text style={{ fontSize: 9.5, fontWeight: '900', color: calibrationResult.egoFilterTriggered ? '#FDE68A' : '#A7F3D0' }}>
-                          {calibrationResult.egoFilterTriggered ? '🛡️ Biyolojik Keli Koruması Devrede' : '✓ %100 Zihin & Sinir Sistemi Uyumu'}
+                          {calibrationResult.egoFilterTriggered ? '🛡️ Çapraz Biyolojik & Gölge Koruması' : '✓ %100\'e Yakın Çok Eksenli Uyum'}
                         </Text>
                       </View>
                     </View>
