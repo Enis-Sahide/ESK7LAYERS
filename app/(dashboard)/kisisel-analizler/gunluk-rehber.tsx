@@ -175,6 +175,7 @@ export default function GunlukRehberScreen() {
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
   const [consciousnessMode, setConsciousnessMode] = useState<ConsciousnessPracticeMode>('AUTO');
+  const [calibratedConsciousness, setCalibratedConsciousness] = useState<any>(null);
 
   // Canlı Frekans Çalar
   const freqWebViewRef = useRef<WebView>(null);
@@ -382,6 +383,14 @@ export default function GunlukRehberScreen() {
   useEffect(() => {
     const loadSavedContext = async () => {
       try {
+        const savedCalRaw = await AsyncStorage.getItem('7layers_calibrated_consciousness_v1');
+        if (savedCalRaw) {
+          const parsedCal = JSON.parse(savedCalRaw);
+          setCalibratedConsciousness(parsedCal);
+          if (parsedCal?.recommendedMode) {
+            setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
+          }
+        }
         const raw = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -1190,6 +1199,46 @@ export default function GunlukRehberScreen() {
                     );
                   })}
                 </View>
+
+                {/* FREKANS AYNASI KALİBRASYON ROZETİ & TEST YÖNLENDİRME BUTONU */}
+                <View
+                  style={{
+                    backgroundColor: 'rgba(14, 165, 233, 0.12)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(14, 165, 233, 0.35)',
+                    borderRadius: 10,
+                    padding: 9,
+                    marginBottom: 8,
+                  }}
+                >
+                  {calibratedConsciousness ? (
+                    <Text style={{ fontSize: 10.5, color: '#E0F2FE', lineHeight: 15, marginBottom: 6 }}>
+                      <Text style={{ fontWeight: '900', color: '#6EE7B7' }}>✓ Frekans Aynası Kalibrasyonunuz Aktif: </Text>
+                      {calibratedConsciousness.verifiedWorldLabel} (Nefes: {calibratedConsciousness.kumbhakaSeconds} sn) •{' '}
+                      <Text style={{ fontWeight: '800', color: '#FDE68A' }}>{calibratedConsciousness.recommendedModeLabel}</Text>
+                    </Text>
+                  ) : (
+                    <Text style={{ fontSize: 10.5, color: '#E0F2FE', lineHeight: 15, marginBottom: 6 }}>
+                      <Text style={{ fontWeight: '900', color: '#38BDF8' }}>🪞 Bilinç Seviyenizden Emin Değil misiniz? </Text>
+                      4 Âlem tepki aynası ve canlı Vagus / Kumbhaka nefes tutma testi ile gerçek bilinç katmanınızı %100 doğrulukla ölçün.
+                    </Text>
+                  )}
+                  <TouchableOpacity
+                    onPress={() => router.push('/(dashboard)/kisisel-analizler/frekans-aynasi' as any)}
+                    style={{
+                      backgroundColor: '#0EA5E9',
+                      borderRadius: 8,
+                      paddingVertical: 7,
+                      paddingHorizontal: 10,
+                      alignSelf: 'flex-start',
+                    }}
+                  >
+                    <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#000' }}>
+                      🪞 {calibratedConsciousness ? 'Frekans Aynası Testini Yenile →' : 'Frekans Aynası Analizinde Test Et →'}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
                 <Text style={{ fontSize: 11, color: '#FDE68A', lineHeight: 16 }}>
                   {dailyGuide.fivePillarSummary.frequencySafetyAlert}
                 </Text>
@@ -2429,6 +2478,7 @@ export default function GunlukRehberScreen() {
                   backgroundColor: 'rgba(0,0,0,0.45)',
                   borderRadius: 12,
                   padding: 11,
+                  marginBottom: 8,
                   borderWidth: 1,
                   borderColor: 'rgba(56,189,248,0.25)',
                 }}
@@ -2438,6 +2488,26 @@ export default function GunlukRehberScreen() {
                 </Text>
                 <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>
                   Sert 3. boyut açılarında sempatik sinir sistemini soğutan 4-4-8 İda Nadi nefesi, üst harita ve sabit yıldız günlerinde epifizi açan 4-4-6 Pranayama nefesi; canlı Hz ses frekansı, parmak mührü (Mudra), tohum ses (Bija Mantra), pusula yönü (Dig-Shuddhi) ve kutsal geometri (Tattva) ile birleşerek enerji bedeninizde 3 boyutlu bir simya kilidi oluşturur.
+                </Text>
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(127, 29, 29, 0.35)',
+                  borderRadius: 12,
+                  padding: 11,
+                  borderWidth: 1,
+                  borderColor: 'rgba(248, 113, 113, 0.4)',
+                }}
+              >
+                <Text style={{ fontSize: 12, fontWeight: '900', color: '#FCA5A5', marginBottom: 4 }}>
+                  5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim Güvenlik Yasası)
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#F3F4F6', lineHeight: 17, marginBottom: 6 }}>
+                  • ⛔ Düşük / Stresli Frekansta (1. Assiah & 2. Yetzirah): Korku, öfke, yorgunluk veya nefes tutma süresinin 25 saniyenin altında olduğu sempatik sinir sistemi yükünde kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi, uzun nefes tutma (Kumbhaka) ve soyut 4. Kudret sıçrama çalışmaları yapılmamalıdır (baş ağrısı, baş dönmesi ve anksiyete / Şevirat Ha-Kelim yaratır). Önce 🛡️ 1. Beden & Duygu Dengeleme Modu (396/528 Hz, 4-2-8 nefes ve 20+ dk topraklanma) uygulanmalıdır.
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#E0E7FF', lineHeight: 17 }}>
+                  • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah & 4. Atziluth): Zihnin dingin, çift burun kanalının (Sushumna) dengeli ve nefes tutma kapasitesinin 40+ saniye olduğu saf gözlemci bilincinde; meditasyonu yalnızca maddi kaygı veya egosal kontrol hırsıyla sınırlamak yüksek Merkaba kapısını nötrler. Bu seviyede ⚡ 2. Üst Bilinç & Sıçrama Modu seçilmeli ve işlem sonrası 15 dk topraklanma mühürlemesi asla atlanmamalıdır.
                 </Text>
               </View>
             </View>
