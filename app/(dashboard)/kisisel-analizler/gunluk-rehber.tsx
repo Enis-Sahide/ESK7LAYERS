@@ -513,13 +513,16 @@ export default function GunlukRehberScreen() {
         }}
       >
         <Text style={{ fontSize: 12, fontWeight: '900', color: '#FCA5A5', marginBottom: 4 }}>
-          5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (Şevirat Ha-Kelim Güvenlik Yasası)
+          5. Bilinç Seviyesine Göre Yapılmaması Gerekenler (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim)
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 16.5, marginBottom: 6 }}>
+          Sistem yalnızca nefes saniyesine bakmaz; 1) Akciğer/Kondisyon Adalet Filtresi (sporcu veya solunum hassasiyeti düzeltmesi), 2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği, 3) Somatik Beden Zırhı (çene/omuz/mide gerilimi) ve 4) Ters Köşe Ruhsal Ego (Klipot) Testi ile gerçek bilinç katmanınızı doğrular:
         </Text>
         <Text style={{ fontSize: 11.5, color: '#F3F4F6', lineHeight: 17, marginBottom: 6 }}>
-          • ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah): Korku, öfke, yorgunluk veya nefes tutma süresinin 25 saniyenin altında olduğu sempatik sinir sistemi yükünde kesinlikle 852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi, uzun nefes tutma (Kumbhaka) ve soyut 4. Kudret sıçrama çalışmaları yapılmamalıdır (baş ağrısı, baş dönmesi ve anksiyete / Şevirat Ha-Kelim yaratır). Önce 🛡️ 1. Beden &amp; Duygu Dengeleme Modu (396/528 Hz, 4-2-8 nefes ve 20+ dk topraklanma) uygulanmalıdır.
+          • ⛔ Düşük / Stresli Frekansta (1. Assiah &amp; 2. Yetzirah): Korku, öfke, bedensel gerilim veya kondisyon ayarlı Vagus/BOLT nefes eşiğinin 25 saniyenin altında olduğu sempatik sinir sistemi yükünde kesinlikle 852 Hz / 963 Hz üst çakra (Alın &amp; Tepe) yüklemesi, uzun nefes tutma (Kumbhaka) ve soyut 4. Kudret sıçrama çalışmaları yapılmamalıdır (baş ağrısı, baş dönmesi ve anksiyete / Şevirat Ha-Kelim yaratır). Önce 🛡️ 1. Beden &amp; Duygu Dengeleme Modu (396/528 Hz, 4-2-8 nefes ve 20+ dk topraklanma) uygulanmalıdır.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E0E7FF', lineHeight: 17 }}>
-          • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth): Zihnin dingin, çift burun kanalının (Sushumna) dengeli ve nefes tutma kapasitesinin 40+ saniye olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç &amp; Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
+          • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth): Somatik bedenin tamamen gevşek, çift burun kanalının (Sushumna) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin 40+ saniye ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç &amp; Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
         </Text>
       </View>
     </View>

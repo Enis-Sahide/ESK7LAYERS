@@ -15,6 +15,10 @@ const CALIBRATED_CONSCIOUSNESS_KEY = '7layers_calibrated_consciousness_v1';
 
 type WorldKey = 'assiah' | 'yetzirah' | 'beriyah' | 'atzilut';
 type NostrilKey = 'PINGALA' | 'IDA' | 'SUSHUMNA';
+type LungProfileKey = 'STANDARD' | 'SENSITIVE' | 'ATHLETE';
+type BreathRecoveryKey = 'CALM' | 'GASPED';
+type SomaticStateKey = 'RELAXED' | 'TENSE';
+type ShadowCheckKey = 'SURRENDER' | 'SPIRITUAL_EGO' | 'CONTROL';
 type RecommendedGuideMode = 'AUTO' | 'GROUNDING_SHIELD' | 'QUANTUM_ASCENSION';
 
 export interface CalibratedConsciousnessRecord {
@@ -24,8 +28,10 @@ export interface CalibratedConsciousnessRecord {
   verifiedLevelNum: 1 | 2 | 3 | 4;
   verifiedWorldLabel: string;
   kumbhakaSeconds: number;
+  effectiveKumbhakaSeconds: number;
   nostril: NostrilKey;
   egoFilterTriggered: boolean;
+  filterReasons: string[];
   recommendedMode: RecommendedGuideMode;
   recommendedModeLabel: string;
   diagnosisSummary: string;
@@ -50,10 +56,14 @@ export default function FrekansAynasiScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [activeConsciousness, setActiveConsciousness] = useState<any>(null);
 
-  // Interactive Consciousness & Nervous System Calibration State
+  // Interactive Consciousness & Nervous System Calibration State (4-Axis Cross-Verification)
   const [selectedWorldReaction, setSelectedWorldReaction] = useState<WorldKey>('yetzirah');
   const [selectedNostril, setSelectedNostril] = useState<NostrilKey>('IDA');
   const [kumbhakaSeconds, setKumbhakaSeconds] = useState<number>(28);
+  const [lungProfile, setLungProfile] = useState<LungProfileKey>('STANDARD');
+  const [breathRecovery, setBreathRecovery] = useState<BreathRecoveryKey>('CALM');
+  const [somaticState, setSomaticState] = useState<SomaticStateKey>('RELAXED');
+  const [shadowCheck, setShadowCheck] = useState<ShadowCheckKey>('SURRENDER');
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
   const [timerElapsed, setTimerElapsed] = useState<number>(0);
   const [calibrationResult, setCalibrationResult] = useState<CalibratedConsciousnessRecord | null>(null);
@@ -113,24 +123,71 @@ export default function FrekansAynasiScreen() {
       atzilut: 4,
     };
     const psychLevel = psychMap[selectedWorldReaction];
+    const filterReasons: string[] = [];
+
+    let effectiveSec = kumbhakaSeconds;
+    if (breathRecovery === 'GASPED') {
+      effectiveSec = Math.round(effectiveSec * 0.65);
+      filterReasons.push(
+        `Nefes sonunda hızlı soluma/zorlama tespit edildiği için ham nefes süreniz (${kumbhakaSeconds} sn) gerçek Vagus BOLT eşiği olan ${effectiveSec} saniyeye indirildi.`
+      );
+    }
+    if (lungProfile === 'SENSITIVE') {
+      effectiveSec += 14;
+      filterReasons.push(
+        `Solunum hassasiyeti / sigara / yaş faktörü nedeniyle fiziksel akciğer kısıtınız haksız yere frekansınızı düşürmesin diye +14 sn Vagus toleransı eklendi (Dengelenmiş BOLT: ${effectiveSec} sn).`
+      );
+    } else if (lungProfile === 'ATHLETE') {
+      effectiveSec = Math.max(12, effectiveSec - 10);
+      filterReasons.push(
+        `Sporcu / nefes antrenmanı geçmişiniz nedeniyle fiziksel akciğer kapasitenizin ruhsal bilinci yapay olarak yüksek göstermemesi için -10 sn bazal kondisyon düzeltmesi uygulandı.`
+      );
+    }
 
     let bioMaxLevel: 1 | 2 | 3 | 4 = 1;
-    if (kumbhakaSeconds < 20) {
+    if (effectiveSec < 20) {
       bioMaxLevel = 1;
-    } else if (kumbhakaSeconds < 40) {
+    } else if (effectiveSec < 38) {
       bioMaxLevel = 2;
-    } else if (kumbhakaSeconds < 55) {
+    } else if (effectiveSec < 52) {
       bioMaxLevel = 3;
     } else {
       bioMaxLevel = selectedNostril === 'SUSHUMNA' ? 4 : 3;
     }
 
-    if (selectedNostril === 'PINGALA' && kumbhakaSeconds < 25) {
+    if (selectedNostril === 'PINGALA' && effectiveSec < 25) {
       bioMaxLevel = 1;
+      filterReasons.push(
+        'Sağ burun kanalınız (Pingala / Sempatik sinir sistemi) baskın ve Vagus nefes eşiğiniz düşük olduğu için sinir sisteminiz 1. Assiah yükünde.'
+      );
     }
 
-    const verifiedLevelNum = Math.min(psychLevel, bioMaxLevel) as 1 | 2 | 3 | 4;
-    const egoFilterTriggered = psychLevel > bioMaxLevel;
+    if (somaticState === 'TENSE' && bioMaxLevel > 2) {
+      bioMaxLevel = 2;
+      filterReasons.push(
+        'Nefes süreniz yüksek olsa da çene, omuz veya mide çukurunuzda somatik beden gerilimi bulunduğu için sinir sisteminizin savunmada olduğu tespit edildi (Maksimum 2. Yetzirah).'
+      );
+    }
+
+    let shadowMaxLevel: 1 | 2 | 3 | 4 = 4;
+    if (shadowCheck === 'CONTROL') {
+      shadowMaxLevel = 1;
+      if (psychLevel > 1) {
+        filterReasons.push(
+          'Ters köşe kriz sorusunda kontrol/öfke/mücadele tepkisi seçildiği için 1. Assiah (Reaktif Madde) haritasının aktif olduğu doğrulandı.'
+        );
+      }
+    } else if (shadowCheck === 'SPIRITUAL_EGO') {
+      shadowMaxLevel = 2;
+      if (psychLevel >= 3) {
+        filterReasons.push(
+          'Ters köşe sorusunda "İlahi adalet/karma onlara dersini verir, ben daha üst bilinçteyim" (Kabalistik Klipot / Ruhsal Ego) şıkkı seçildiği için sahte üst bilinç yanılsaması filtrelendi (2. Yetzirah düzeyi).'
+        );
+      }
+    }
+
+    const verifiedLevelNum = Math.min(psychLevel, bioMaxLevel, shadowMaxLevel) as 1 | 2 | 3 | 4;
+    const egoFilterTriggered = verifiedLevelNum < psychLevel;
 
     const levelToWorld: Record<1 | 2 | 3 | 4, WorldKey> = {
       1: 'assiah',
@@ -147,17 +204,17 @@ export default function FrekansAynasiScreen() {
 
     let recommendedMode: RecommendedGuideMode = 'AUTO';
     let recommendedModeLabel = '⚖️ Haritanın Doğal Modu';
-    if (verifiedLevelNum === 1 || (verifiedLevelNum === 2 && kumbhakaSeconds < 26)) {
+    if (verifiedLevelNum === 1 || (verifiedLevelNum === 2 && (effectiveSec < 26 || somaticState === 'TENSE'))) {
       recommendedMode = 'GROUNDING_SHIELD';
       recommendedModeLabel = '🛡️ 1. Beden & Duygu Dengeleme (Stres / Yorgunluk Kalkanı)';
-    } else if (verifiedLevelNum >= 3 && kumbhakaSeconds >= 40) {
+    } else if (verifiedLevelNum >= 3 && effectiveSec >= 38 && somaticState === 'RELAXED' && shadowCheck === 'SURRENDER') {
       recommendedMode = 'QUANTUM_ASCENSION';
       recommendedModeLabel = '⚡ 2. Üst Bilinç & Sıçrama (3. Zihin / 4. Kudret Haritası)';
     }
 
     const diagnosisSummary = egoFilterTriggered
-      ? `Zihinsel olarak ${psychLevel}. Âlem tepkisini seçtiniz; ancak biyolojik Vagus / Kumbhaka nefes tutma süreniz (${kumbhakaSeconds} sn) ve burun kanalı akışınız sinir sisteminizin şu an ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) kapasitesinde çalıştığını kanıtlıyor. Kabalistik Şevirat Ha-Kelim (Kapların Kırılması) yasası gereği ego/zihin zorlaması filtrelendi ve gerçek biyolojik frekansınız mühürlendi.`
-      : `Psikolojik sınav tepkiniz ile biyolojik Vagus sinir sistemi kapasiteniz (${kumbhakaSeconds} sn nefes tutma) %100 uyum içinde! Şu an aktif olarak ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
+      ? `İlk adımda ${psychLevel}. Âlem tepkisini seçtiniz; ancak 4'lü Çapraz Doğrulama Matrisi (Dengelenmiş BOLT Nefes: ${effectiveSec} sn, Somatik Beden Tarayıcısı ve Ters Köşe Gölge Testi) şu an gerçekte ${verifiedLevelNum}. Âlem (${worldLabels[verifiedLevelNum]}) frekansında olduğunuzu ortaya çıkardı. ${filterReasons.join(' ')}`
+      : `4'lü Çapraz Doğrulama Matrisinin tüm eksenleri (Kondisyon ayarlı Vagus/BOLT nefes eşiğiniz: ${effectiveSec} sn, Swara burun açıklığınız, gevşemiş somatik bedeniniz ve egosuz teslimiyet bilinciniz) birbiriyle tam uyum içinde! Şu an gerçekten ${worldLabels[verifiedLevelNum]} frekansını çalıştırıyorsunuz.`;
 
     const whatNotToDoMap: Record<1 | 2 | 3 | 4, string> = {
       1: 'YAPILMAMASI GEREKENLER (1. ASSİAH UYARISI): Bugün kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi yapmayın, uzun nefes tutma (Kumbhaka) zorlamalarından ve 4. Kudret (Heliosentrik) soyut sıçrama pratiklerinden uzak durun. Sinir sisteminiz sempatik yükteyken üst çakra zorlaması baş ağrısı, baş dönmesi, uykusuzluk ve anksiyete (Şevirat Ha-Kelim) yaratır. Sadece 396 Hz / 528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk çıplak ayak topraklanma uygulayın.',
@@ -173,8 +230,10 @@ export default function FrekansAynasiScreen() {
       verifiedLevelNum,
       verifiedWorldLabel: worldLabels[verifiedLevelNum],
       kumbhakaSeconds,
+      effectiveKumbhakaSeconds: effectiveSec,
       nostril: selectedNostril,
       egoFilterTriggered,
+      filterReasons,
       recommendedMode,
       recommendedModeLabel,
       diagnosisSummary,
@@ -751,6 +810,121 @@ export default function FrekansAynasiScreen() {
                     ))}
                   </View>
 
+                  {/* 2C: Fiziksel Akciğer & Kondisyon Bazal Filtresi */}
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#34D399', marginBottom: 6 }}>
+                    2C. Fiziksel Akciğer &amp; Kondisyon Bazalınız (Adalet Filtresi)
+                  </Text>
+                  <View style={{ gap: 6, marginBottom: 12 }}>
+                    {[
+                      { key: 'STANDARD' as LungProfileKey, title: '⚖️ Standart Akciğer Kapasitesi', sub: 'Standart Vagus / BOLT eşikleri uygulanır' },
+                      { key: 'SENSITIVE' as LungProfileKey, title: '🫁 Solunum Hassasiyeti / Sigara / Astım / 55+ Yaş', sub: 'Fiziksel kısıt nedeniyle +14 sn adalet toleransı eklenir' },
+                      { key: 'ATHLETE' as LungProfileKey, title: '🏊 Sporcu / Yüzücü / Nefes Antrenmanlı', sub: 'Kondisyonun bilinci yapay şişirmemesi için -10 sn düzeltilir' },
+                    ].map((lp) => (
+                      <TouchableOpacity
+                        key={lp.key}
+                        onPress={() => setLungProfile(lp.key)}
+                        style={{
+                          padding: 9,
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderColor: lungProfile === lp.key ? '#34D399' : 'rgba(255,255,255,0.12)',
+                          backgroundColor: lungProfile === lp.key ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.05)',
+                        }}
+                      >
+                        <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF' }}>{lp.title}</Text>
+                        <Text style={{ fontSize: 10, color: '#9CA3AF', marginTop: 1 }}>{lp.sub}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  {/* 2D: Kurtarma Nefesi & Somatik Beden Zırhı */}
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#FBBF24', marginBottom: 6 }}>
+                    2D. Kurtarma Nefesi &amp; Somatik Beden Zırhı Kontrolü
+                  </Text>
+                  <View style={{ gap: 6, marginBottom: 12 }}>
+                    <TouchableOpacity
+                      onPress={() => setBreathRecovery(breathRecovery === 'CALM' ? 'GASPED' : 'CALM')}
+                      style={{
+                        padding: 9,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: breathRecovery === 'CALM' ? '#38BDF8' : '#F87171',
+                        backgroundColor: breathRecovery === 'CALM' ? 'rgba(14,165,233,0.15)' : 'rgba(239,68,68,0.2)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF' }}>
+                        {breathRecovery === 'CALM'
+                          ? '✓ Nefesi Bırakınca Sessiz ve Normal Nefes Aldım (Zorlamadım)'
+                          : '⚠️ Nefesi Bırakınca Derin "Oh" Çektim / Son Saniyeleri Zorla Tuttum'}
+                      </Text>
+                      <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }}>
+                        Değiştirmek için dokunun (Zorlama varsa ego filtresi süreyi %35 düşürür)
+                      </Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity
+                      onPress={() => setSomaticState(somaticState === 'RELAXED' ? 'TENSE' : 'RELAXED')}
+                      style={{
+                        padding: 9,
+                        borderRadius: 10,
+                        borderWidth: 1,
+                        borderColor: somaticState === 'RELAXED' ? '#34D399' : '#FBBF24',
+                        backgroundColor: somaticState === 'RELAXED' ? 'rgba(16,185,129,0.15)' : 'rgba(245,158,11,0.2)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF' }}>
+                        {somaticState === 'RELAXED'
+                          ? '✓ Çenem, Omuzlarım ve Mide Çukurum Tamamen Gevşek'
+                          : '⚠️ Dişlerimde/Çenemde, Omuzlarımda veya Midemde Hafif Sıkılık Var'}
+                      </Text>
+                      <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }}>
+                        Değiştirmek için dokunun (Bedensel zırh varsa sinir sistemi savunmadadır)
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+
+                  {/* 2E: Ters Köşe Ruhsal Ego / Klipot Sorusu */}
+                  <Text style={{ fontSize: 11, fontWeight: '800', color: '#C084FC', marginBottom: 4 }}>
+                    2E. Ters Köşe Gölge Doğrulaması (Ruhsal Ego / Klipot Filtresi)
+                  </Text>
+                  <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 15, marginBottom: 6 }}>
+                    Bu sınav hiç sizin istediğiniz gibi çözülmezse ve karşı taraf/şartlar kazanırsa içinizden geçen en dürüst ilk his hangisi olur?
+                  </Text>
+                  <View style={{ gap: 6, marginBottom: 12 }}>
+                    {[
+                      {
+                        key: 'CONTROL' as ShadowCheckKey,
+                        title: '🔥 Mücadele & Hak Arama',
+                        desc: '"Haksızlığa tahammül edemem; öfkelenirim veya kendi planımı kabul ettirmek için zorlarım."',
+                      },
+                      {
+                        key: 'SPIRITUAL_EGO' as ShadowCheckKey,
+                        title: '🎭 İlahi Ceza / Üstünlük Beklentisi',
+                        desc: '"Ben zaten onlardan daha yüksek bilinçteyim; karma/ilahi adalet yakında onlara dersini verir diye rahatlarım."',
+                      },
+                      {
+                        key: 'SURRENDER' as ShadowCheckKey,
+                        title: '🕊️ Sıfır Noktası Teslimiyeti',
+                        desc: '"Kimsenin ders almasını beklemem; planımın bozulmasında bile göremediğim yüksek bir hayır olduğunu kabul ederim."',
+                      },
+                    ].map((sOpt) => (
+                      <TouchableOpacity
+                        key={sOpt.key}
+                        onPress={() => setShadowCheck(sOpt.key)}
+                        style={{
+                          padding: 10,
+                          borderRadius: 10,
+                          borderWidth: 1,
+                          borderColor: shadowCheck === sOpt.key ? '#C084FC' : 'rgba(255,255,255,0.12)',
+                          backgroundColor: shadowCheck === sOpt.key ? 'rgba(168,85,247,0.22)' : 'rgba(255,255,255,0.05)',
+                        }}
+                      >
+                        <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF', marginBottom: 2 }}>{sOpt.title}</Text>
+                        <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 14.5 }}>{sOpt.desc}</Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
                   <TouchableOpacity
                     onPress={() => void computeAndSaveCalibration()}
                     style={{
@@ -766,7 +940,7 @@ export default function FrekansAynasiScreen() {
                   >
                     <Ionicons name="pulse" size={16} color="#000" />
                     <Text style={{ fontSize: 12, fontWeight: '900', color: '#000', textAlign: 'center' }}>
-                      3. ADIM: GERÇEK BİLİNÇ SEVİYEMİ DOĞRULA & MÜHÜRLE
+                      3. ADIM: 4&apos;LÜ ÇAPRAZ DOĞRULAMA İLE BİLİNCİMİ MÜHÜRLE
                     </Text>
                   </TouchableOpacity>
                 </View>

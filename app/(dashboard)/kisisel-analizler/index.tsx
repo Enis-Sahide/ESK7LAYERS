@@ -394,10 +394,10 @@ export default function AnalysisHubScreen() {
 
                   <View style={{ backgroundColor: 'rgba(127,29,29,0.35)', borderRadius: 10, padding: 9, marginBottom: 4 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#FCA5A5', marginBottom: 2 }}>
-                      5. Bilinç Seviyesine Göre Güvenlik Yasası (Şevirat Ha-Kelim)
+                      5. Bilinç Seviyesine Göre Güvenlik Yasası (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim)
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#F3F4F6', lineHeight: 15 }}>
-                      Stresli/düşük frekansta (&lt; 25 sn nefes) sinir sistemini yoracak 852/963 Hz üst çakra yüklemesini filtreleyip 🛡️ Beden &amp; Duygu Dengeleme Kalkanına alır; yüksek gözlemci bilincinde (40+ sn nefes) ise ⚡ Üst Bilinç &amp; Sıçrama Modunu açar.
+                      Yalnızca nefes saniyesine bakmaz; 1) Akciğer/Kondisyon Adalet Filtresi (sporcu veya solunum hassasiyeti düzeltmesi), 2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği, 3) Somatik Beden Zırhı (çene/mide gerilimi) ve 4) Ters Köşe Ruhsal Ego (Klipot) Testi ile gerçek bilinç katmanınızı doğrular. Stres yükündeyken 852/963 Hz üst çakra yüklemesini filtreleyip 🛡️ Beden &amp; Duygu Dengeleme Kalkanına alır; doğrulanmış saf gözlemci bilincinde ise ⚡ Üst Bilinç &amp; Sıçrama Modunu açar.
                     </Text>
                   </View>
                 </ScrollView>
