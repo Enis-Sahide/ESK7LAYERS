@@ -162,8 +162,8 @@ export default function FrekansAynasiScreen() {
     const whatNotToDoMap: Record<1 | 2 | 3 | 4, string> = {
       1: 'YAPILMAMASI GEREKENLER (1. ASSİAH UYARISI): Bugün kesinlikle 852 Hz / 963 Hz üst çakra (Alın & Tepe) yüklemesi yapmayın, uzun nefes tutma (Kumbhaka) zorlamalarından ve 4. Kudret (Heliosentrik) soyut sıçrama pratiklerinden uzak durun. Sinir sisteminiz sempatik yükteyken üst çakra zorlaması baş ağrısı, baş dönmesi, uykusuzluk ve anksiyete (Şevirat Ha-Kelim) yaratır. Sadece 396 Hz / 528 Hz, 4-2-8 yavaş nefes verme ve 20+ dk çıplak ayak topraklanma uygulayın.',
       2: 'YAPILMAMASI GEREKENLER (2. YETZİRAH UYARISI): Duygusal dalgalanma devam ederken agresif ateş nefesleri (Kapalabhati / Bhastrika) veya sert 963 Hz Tepe çakrası yüklemesi yapmayın. Önce Kalp (639 Hz) ve Kök/Sakral dengesini kurun.',
-      3: 'YAPILMAMASI GEREKENLER (3. BERİYAH UYARISI): Zihniniz 9. Harmonik gözlemci frekansında açıkken, meditasyonu yalnızca maddi korku, öfke veya gündelik çıkar niyetiyle (1. Assiah reaksiyonuyla) sınırlamayın.',
-      4: 'YAPILMAMASI GEREKENLER (4. ATZİLUTH UYARISI): Sushumna kanalınız ve yüksek Prana kapasiteniz açıkken egosal kontrol hırsıyla ("benim dediğim olsun" dayatmasıyla) niyet kodlamayın; işlem sonrası en az 15 dk topraklanmayı (Assiah mühürlemesini) asla atlamayın.',
+      3: 'YAPILMAMASI GEREKENLER (3. BERİYAH UYARISI): Zihniniz 9. Harmonik yüksek gözlemci frekansında açıkken, meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, "bana zarar gelmesin" korkusuna veya şikâyet/kurban bilincine odaklamayın. Dünyevi korku niyetleri açılan 3. Göz (852 Hz) sezgi ve ilham akışını anında kapatır.',
+      4: 'YAPILMAMASI GEREKENLER (4. ATZİLUTH UYARISI): Sushumna kanalınız ve yüksek Prana kapasiteniz açıkken "illa benim kafamdaki plan, benim istediğim şekilde olsun" inadı ve kontrol hırsıyla niyet etmeyin. 4. Kudret haritası yalnızca tam teslimiyette çalışır; ayrıca meditasyon sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için en az 15 dk topraklanmayı asla atlamayın.',
     };
 
     const record: CalibratedConsciousnessRecord = {
