@@ -87,10 +87,6 @@ export default function FrekansAynasiScreen() {
             setSearchQuery(parsed.selectedCityData.name || '');
           }
         }
-        const savedCal = await AsyncStorage.getItem(CALIBRATED_CONSCIOUSNESS_KEY);
-        if (savedCal) {
-          setCalibrationResult(JSON.parse(savedCal));
-        }
       } catch { }
     };
     void loadSavedInfo();
@@ -361,6 +357,9 @@ export default function FrekansAynasiScreen() {
     }
 
     setIsLoading(true);
+    setCalibrationResult(null);
+    setSelectedWorldReaction(null);
+    setShadowCheck(null);
     try {
       const data = await apiFetch('/api/astrology/kabbalah', {
         method: 'POST',
