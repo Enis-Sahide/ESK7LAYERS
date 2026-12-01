@@ -48,6 +48,7 @@ interface ChatMessage {
   senderName: string;
   senderRole: string;
   senderRoleTitle: string;
+  isBot?: boolean;
   content: string;
   replyToId: string | null;
   replyPreviewName: string | null;
@@ -71,6 +72,7 @@ const ROLE_COLORS: Record<string, { bg: string; border: string; text: string }> 
   apprentice: { bg: 'rgba(245,158,11,0.15)', border: 'rgba(245,158,11,0.45)', text: '#FCD34D' },
   journeyman: { bg: 'rgba(14,165,233,0.15)', border: 'rgba(14,165,233,0.45)', text: '#7DD3FC' },
   master: { bg: 'rgba(168,85,247,0.18)', border: 'rgba(168,85,247,0.50)', text: '#E9D5FF' },
+  bot: { bg: 'rgba(20,184,166,0.16)', border: 'rgba(45,212,191,0.45)', text: '#99F6E4' },
   admin: { bg: 'rgba(212,175,55,0.22)', border: '#D4AF37', text: '#FDE68A' },
 };
 
@@ -439,6 +441,29 @@ export default function MobileEsotericCouncilScreen() {
           </View>
         )}
 
+        {/* AI Guide Transparency Notice */}
+        <View
+          style={{
+            marginHorizontal: 14,
+            marginBottom: 8,
+            paddingHorizontal: 11,
+            paddingVertical: 7,
+            borderRadius: 10,
+            backgroundColor: 'rgba(13, 148, 136, 0.12)',
+            borderWidth: 1,
+            borderColor: 'rgba(45, 212, 191, 0.25)',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 7,
+          }}
+        >
+          <Ionicons name="sparkles-outline" size={13} color="#5EEAD4" />
+          <Text style={{ flex: 1, fontSize: 10.5, color: 'rgba(204,251,241,0.85)', lineHeight: 14.5 }}>
+            Odalarda gerçek üyelerin yanında günlük akışı sürdüren{' '}
+            <Text style={{ fontWeight: '800', color: '#99F6E4' }}>AI Rehber</Text> hesapları bulunur. 30 günü geçen otomatik rehber mesajları temizlenir; üye mesajları kalıcıdır.
+          </Text>
+        </View>
+
         {/* Messages Feed */}
         <ScrollView
           ref={scrollRef}
@@ -486,6 +511,8 @@ export default function MobileEsotericCouncilScreen() {
                             styles.senderName,
                             msg.senderRole === 'admin'
                               ? { color: '#FDE68A' }
+                              : msg.isBot || msg.senderRole === 'bot'
+                              ? { color: '#5EEAD4' }
                               : msg.isOwn
                               ? { color: '#FCD34D' }
                               : { color: '#7DD3FC' },
@@ -503,7 +530,7 @@ export default function MobileEsotericCouncilScreen() {
                           ]}
                         >
                           <Text style={[styles.roleBadgeText, { color: rolePalette.text }]}>
-                            {msg.senderRoleTitle}
+                            {(msg.isBot || msg.senderRole === 'bot') ? `✦ ${msg.senderRoleTitle}` : msg.senderRoleTitle}
                           </Text>
                         </View>
                       </View>
