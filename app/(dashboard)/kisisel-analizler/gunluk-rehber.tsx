@@ -601,13 +601,13 @@ export default function GunlukRehberScreen() {
           6. 🗝️ Günün Hermetik Mührü &amp; ✦ 3 Saniyelik Rezonans Aynası
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
-          • Kabala (Sefer Yetzirah): Aktif gezegen kanalından Sefira (Binah–Yesod) + 7 Çift Harf ve Ay&apos;ın burç geçişinden 12 Basit Harf yolu eşleştirilir.
+          • Kabala (Sefer Yetzirah): Haritanızda tetiklenen gezegen kanalından Sefira (Binah–Yesod) + Ay&apos;ın kişisel Natal Evinizdeki yolu eşleştirilir.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
-          • Golden Dawn 36 Dekan Tarot: Rastgele çekim yoktur; Ay&apos;ın günlük 10° ekliptik dekanı (ve 10 günlük Güneş dekanı) Book T çarkından otomatik hesaplanır.
+          • Golden Dawn 36 Dekan Tarot: Aktif günde tetiklenen Natal Gezegeninizin 10° Book T dekanı; Doğal Akışta Transit Ay dekanı × Natal Eviniz ve Doğum Güneş Dekanınız gösterilir.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
-          • 24 Elder Futhark Rune: 0° Yengeç (ᚠ Fehu) başlangıçlı 15° ekliptik çarktan günlük Ay Runesi ve dönem Güneş Runesi belirlenir.
+          • 24 Elder Futhark Rune &amp; 3 Aett: Geleneksel 15° Güneş Runik Takviminden (0° Yengeç = ᚠ Fehu) 15 günlük Mevsim Runesi × Doğum Runeniz ve 3 Aett ailesi etkileşimi sunulur.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 17 }}>
           • ✦ 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydeder; yıl bazlı geçmiş, en güçlü Sefira ve Âlem örüntünüzle kişisel doğruluğu kendiniz gözlemlersiniz.
