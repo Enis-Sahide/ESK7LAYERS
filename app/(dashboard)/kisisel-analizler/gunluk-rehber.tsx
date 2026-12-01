@@ -10,6 +10,7 @@ import {
   Alert,
   Keyboard,
   ActivityIndicator,
+  Linking,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
@@ -126,7 +127,10 @@ const GUIDE_FREQ_WEBVIEW_HTML = `
 export default function GunlukRehberScreen() {
   const router = useRouter();
   const [isAdminChecking, setIsAdminChecking] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
+  const [hasAccess, setHasAccess] = useState(false);
+  const [userEmail, setUserEmail] = useState('');
+  const [accessPlanLabel, setAccessPlanLabel] = useState<string | null>(null);
+  const [accessExpiresAt, setAccessExpiresAt] = useState<string | null>(null);
   const today = new Date();
   const defaultTDate = today.toISOString().split('T')[0];
   const defaultTTime = today.toTimeString().slice(0, 5);
@@ -135,9 +139,21 @@ export default function GunlukRehberScreen() {
     (async () => {
       try {
         const me: any = await getMe();
-        setIsAdmin(me?.role === 'admin');
+        if (me?.user?.email) setUserEmail(me.user.email);
+        if (me?.role === 'admin' || me?.role === 'master') {
+          setHasAccess(true);
+          setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
+        } else {
+          const res = await apiFetch('/api/user/unlocked-analyses');
+          const data = await res.json();
+          const types: string[] = data?.unlockedTypes || [];
+          const unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
+          setHasAccess(unlocked);
+          if (data?.dailyGuidePlanLabel) setAccessPlanLabel(data.dailyGuidePlanLabel);
+          if (data?.dailyGuideExpiresAt) setAccessExpiresAt(data.dailyGuideExpiresAt);
+        }
       } catch {
-        setIsAdmin(false);
+        setHasAccess(false);
       } finally {
         setIsAdminChecking(false);
       }
@@ -835,6 +851,13 @@ export default function GunlukRehberScreen() {
           <Text style={styles.headerSubtitle}>
             Çakra • Gezegen Saati • Nefes • Mudra • Yön • Taş
           </Text>
+          {hasAccess && accessPlanLabel && (
+            <View style={{ marginTop: 4, backgroundColor: 'rgba(16,185,129,0.18)', borderWidth: 1, borderColor: 'rgba(52,211,153,0.45)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 2 }}>
+              <Text style={{ fontSize: 10, fontWeight: '800', color: '#A7F3D0' }}>
+                ✓ {accessPlanLabel}{accessExpiresAt ? ` • Bitiş: ${new Date(accessExpiresAt).toLocaleDateString('tr-TR')}` : ''}
+              </Text>
+            </View>
+          )}
         </View>
         <View style={{ width: 32 }} />
       </View>
@@ -848,39 +871,84 @@ export default function GunlukRehberScreen() {
           <View style={{ paddingVertical: 60, alignItems: 'center' }}>
             <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
-        ) : !isAdmin ? (
+        ) : !hasAccess ? (
           <View>
             <BlurView intensity={25} tint="dark" style={styles.formCard}>
-              <View style={{ alignItems: 'center', paddingVertical: 16 }}>
-                <Ionicons name="lock-closed" size={38} color={COLORS.primary} />
+              <View style={{ alignItems: 'center', paddingVertical: 10 }}>
+                <View style={{ backgroundColor: 'rgba(245,158,11,0.2)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.5)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 8 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#FDE68A' }}>
+                    🔥 KURUCU ÜYE LANSMAN FIRSATI • İLK 100 KİŞİYE %30 İNDİRİM
+                  </Text>
+                </View>
                 <Text
                   style={{
-                    fontSize: 16,
+                    fontSize: 17,
                     fontWeight: '900',
                     color: '#FFF',
                     textAlign: 'center',
-                    marginTop: 12,
-                    marginBottom: 8,
+                    marginBottom: 6,
                   }}
                 >
-                  Günlük Meditasyon Rehberi Şu An Kullanıcılara Kilitlidir
+                  Günlük Meditasyon Rehberi &amp; 365 Günlük Takvim
                 </Text>
                 <Text
                   style={{
-                    fontSize: 12.5,
+                    fontSize: 12,
                     color: '#D1D5DB',
                     textAlign: 'center',
-                    lineHeight: 18,
-                    marginBottom: 16,
+                    lineHeight: 17,
+                    marginBottom: 14,
                   }}
                 >
-                  Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz İletişim bölümünden &ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo; talebinde bulunabilir; aşağıdan bu analizin Kadim Bilgelik &amp; Metodoloji Mührünü inceleyebilirsiniz.
+                  4 Âlem (0°00&apos;) aktif harita takviminizi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatlerinizi lansmana özel fiyatlarla hemen açın:
                 </Text>
+
+                <View style={{ width: '100%', gap: 8, marginBottom: 12 }}>
+                  {[
+                    { id: 'daily-guide-1m', title: '1 Aylık Lansman (30 Gün)', oldPrice: '528 TL', price: '369 TL', sub: 'Kurucu üye %30 indirimli', featured: false },
+                    { id: 'daily-guide-3m', title: '3 Aylık Mevsimlik (90 Gün)', oldPrice: '1.584 TL', price: '1.050 TL', sub: 'Aylık 350 TL • 1 Mevsim Döngüsü', featured: false },
+                    { id: 'daily-guide-12m', title: '⭐ Yıllık 365 Günlük Takvim', oldPrice: '3.960 TL', price: '2.999 TL', sub: 'Aylık 249 TL • 4 Ay Hediye', featured: true },
+                  ].map((p) => (
+                    <TouchableOpacity
+                      key={p.id}
+                      onPress={() => {
+                        const emailParam = userEmail ? `&email=${encodeURIComponent(userEmail)}` : '';
+                        void Linking.openURL(`https://www.7layers.tr/checkout/guest?type=${p.id}${emailParam}`);
+                      }}
+                      style={{
+                        flexDirection: 'row',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        padding: 12,
+                        borderRadius: 12,
+                        borderWidth: p.featured ? 1.5 : 1,
+                        borderColor: p.featured ? '#D4AF37' : 'rgba(255,255,255,0.16)',
+                        backgroundColor: p.featured ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.06)',
+                      }}
+                    >
+                      <View style={{ flex: 1 }}>
+                        <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF' }}>{p.title}</Text>
+                        <Text style={{ fontSize: 10.5, color: '#6EE7B7', fontWeight: '700', marginTop: 2 }}>{p.sub}</Text>
+                      </View>
+                      <View style={{ alignItems: 'flex-end' }}>
+                        <Text style={{ fontSize: 10, color: '#9CA3AF', textDecorationLine: 'line-through' }}>{p.oldPrice}</Text>
+                        <Text style={{ fontSize: 15, fontWeight: '900', color: '#FDE68A' }}>{p.price}</Text>
+                      </View>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <View style={{ width: '100%', backgroundColor: 'rgba(88,28,135,0.35)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.45)', borderRadius: 12, padding: 10, marginBottom: 12 }}>
+                  <Text style={{ fontSize: 11, color: '#E9D5FF', textAlign: 'center', lineHeight: 16 }}>
+                    👑 <Text style={{ fontWeight: '900' }}>Usta Seviyesi (999 TL / Ay)</Text> üyelerine Günlük Meditasyon Rehberi ve tüm 4 boyutlu analizler ücretsiz dahildir.
+                  </Text>
+                </View>
+
                 <TouchableOpacity
-                  style={[styles.calcBtn, { paddingHorizontal: 24 }]}
+                  style={[styles.calcBtn, { paddingHorizontal: 24, backgroundColor: 'rgba(255,255,255,0.12)' }]}
                   onPress={() => router.back()}
                 >
-                  <Text style={styles.calcBtnText}>Geri Dön</Text>
+                  <Text style={[styles.calcBtnText, { color: '#FFF' }]}>Geri Dön</Text>
                 </TouchableOpacity>
               </View>
             </BlurView>

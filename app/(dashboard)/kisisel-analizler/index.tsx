@@ -1,6 +1,6 @@
 import SacredBackground from '@/components/SacredBackground';
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, ActivityIndicator, Alert, Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SIZES } from '@/src/theme';
@@ -181,6 +181,8 @@ export default function AnalysisHubScreen() {
   const router = useRouter();
   const [selectedWebTool, setSelectedWebTool] = useState<AnalysisTool | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [hasDailyGuideAccess, setHasDailyGuideAccess] = useState(false);
+  const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
   const [showContactFormInModal, setShowContactFormInModal] = useState(false);
   const [reqName, setReqName] = useState('');
@@ -194,18 +196,31 @@ export default function AnalysisHubScreen() {
     (async () => {
       try {
         const me: any = await getMe();
+        const isMasterOrAdmin = me?.role === 'admin' || me?.role === 'master';
         setIsAdmin(me?.role === 'admin');
         if (me?.user?.fullName) setReqName(me.user.fullName);
         if (me?.user?.email) setReqEmail(me.user.email);
+        if (isMasterOrAdmin) {
+          setHasDailyGuideAccess(true);
+        } else {
+          try {
+            const unlocked: any = await apiFetch('/api/user/unlocked-analyses');
+            const types: string[] = unlocked?.unlockedTypes || [];
+            setHasDailyGuideAccess(!!unlocked?.isAllUnlocked || types.includes('daily-guide'));
+          } catch {
+            setHasDailyGuideAccess(false);
+          }
+        }
       } catch {
         setIsAdmin(false);
+        setHasDailyGuideAccess(false);
       }
     })();
   }, []);
 
   const handlePress = (tool: AnalysisTool) => {
     if (!tool.isAvailable) return;
-    if (tool.isAdminOnly && !isAdmin) {
+    if (tool.isAdminOnly && !hasDailyGuideAccess) {
       setShowContactFormInModal(false);
       setShowDailyGuideLockModal(true);
       return;
@@ -261,7 +276,7 @@ export default function AnalysisHubScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {ANALYSIS_TOOLS.map((tool) => {
-          const isLockedForUser = Boolean(tool.isAdminOnly && !isAdmin);
+          const isLockedForUser = Boolean(tool.isAdminOnly && !hasDailyGuideAccess);
           return (
           <TouchableOpacity
             key={tool.id}
@@ -279,7 +294,7 @@ export default function AnalysisHubScreen() {
                 {isLockedForUser && (
                   <View style={styles.webBadge}>
                     <Ionicons name="lock-closed" size={10} color="#FDE68A" />
-                    <Text style={styles.webBadgeText}>Özel Analiz</Text>
+                    <Text style={styles.webBadgeText}>Lansman • 369 TL+</Text>
                   </View>
                 )}
                 {tool.isWebExclusive && (
@@ -323,14 +338,50 @@ export default function AnalysisHubScreen() {
             <Text style={styles.modalTitle}>Günlük Meditasyon Rehberi</Text>
             {!showContactFormInModal ? (
               <>
-                <Text style={styles.modalDesc}>
-                  Bu analiz şu anda kullanıcılara kilitlidir. İsterseniz{' '}
-                  <Text style={{ color: '#FDE68A', fontWeight: '700' }}>İletişim</Text> bölümünden{' '}
-                  <Text style={{ color: '#FFFFFF', fontWeight: '700' }}>
-                    &ldquo;Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum&rdquo;
-                  </Text>{' '}
-                  talebinde bulunabilirsiniz.
-                </Text>
+                <View style={{ backgroundColor: 'rgba(245,158,11,0.18)', borderWidth: 1, borderColor: 'rgba(251,191,36,0.45)', borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4, marginBottom: 8 }}>
+                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FDE68A', textAlign: 'center' }}>
+                    🔥 KURUCU ÜYE LANSMAN FIRSATI • %30 İNDİRİM
+                  </Text>
+                </View>
+
+                {/* 3'LÜ LANSMAN PAKET SEÇİMİ (SEÇENEK A) */}
+                <View style={{ width: '100%', gap: 6, marginBottom: 10 }}>
+                  {[
+                    { id: 'daily-guide-1m' as const, title: '1 Aylık Lansman (30 Gün)', oldPrice: '528 TL', price: '369 TL', sub: 'Kurucu üye %30 indirimli', featured: false },
+                    { id: 'daily-guide-3m' as const, title: '3 Aylık Mevsimlik (90 Gün)', oldPrice: '1.584 TL', price: '1.050 TL', sub: 'Aylık 350 TL • 1 Mevsim', featured: false },
+                    { id: 'daily-guide-12m' as const, title: '⭐ Yıllık 365 Günlük Takvim', oldPrice: '3.960 TL', price: '2.999 TL', sub: 'Aylık 249 TL • 4 Ay Hediye', featured: true },
+                  ].map((p) => {
+                    const isSel = selectedDailyGuidePlan === p.id;
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        onPress={() => setSelectedDailyGuidePlan(p.id)}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: 9,
+                          borderRadius: 10,
+                          borderWidth: isSel ? 1.5 : 1,
+                          borderColor: isSel ? '#D4AF37' : p.featured ? 'rgba(212,175,55,0.45)' : 'rgba(255,255,255,0.12)',
+                          backgroundColor: isSel ? 'rgba(212,175,55,0.2)' : 'rgba(255,255,255,0.04)',
+                        }}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF' }}>{p.title}</Text>
+                          <Text style={{ fontSize: 9.5, color: '#6EE7B7', fontWeight: '700' }}>{p.sub}</Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end' }}>
+                          <Text style={{ fontSize: 9.5, color: '#9CA3AF', textDecorationLine: 'line-through' }}>{p.oldPrice}</Text>
+                          <Text style={{ fontSize: 13.5, fontWeight: '900', color: '#FDE68A' }}>{p.price}</Text>
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
+                  <Text style={{ fontSize: 10, color: '#D8B4FE', textAlign: 'center', fontWeight: '700', marginTop: 2 }}>
+                    👑 Usta Seviyesi (999 TL / Ay) üyelerine ücretsiz dahildir.
+                  </Text>
+                </View>
 
                 {/* HERKESE AÇIK KADİM BİLGELİK & METODOLOJİ MÜHRÜ TANITIM VİTRİNİ */}
                 <ScrollView
@@ -439,11 +490,17 @@ export default function AnalysisHubScreen() {
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
-                    style={[styles.modalCloseBtn, { flex: 1.2 }]}
-                    onPress={() => setShowContactFormInModal(true)}
+                    style={[styles.modalCloseBtn, { flex: 1.4 }]}
+                    onPress={() => {
+                      const emailParam = reqEmail ? `&email=${encodeURIComponent(reqEmail)}` : '';
+                      setShowDailyGuideLockModal(false);
+                      void Linking.openURL(`https://www.7layers.tr/checkout/guest?type=${selectedDailyGuidePlan}${emailParam}`);
+                    }}
                     activeOpacity={0.85}
                   >
-                    <Text style={styles.modalCloseBtnText}>Talep Gönder</Text>
+                    <Text style={[styles.modalCloseBtnText, { fontSize: 11.5 }]}>
+                      Paketi Aç ({selectedDailyGuidePlan === 'daily-guide-12m' ? '2.999 TL' : selectedDailyGuidePlan === 'daily-guide-3m' ? '1.050 TL' : '369 TL'})
+                    </Text>
                   </TouchableOpacity>
                 </View>
               </>
