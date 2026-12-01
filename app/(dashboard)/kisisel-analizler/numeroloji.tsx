@@ -1,6 +1,7 @@
 import SacredBackground from '@/components/SacredBackground';
 import WebLockedAnalysisCard from '@/components/WebLockedAnalysisCard';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import React, { useState, useRef, useEffect } from 'react';
 import { 
   View, 
@@ -75,6 +76,22 @@ export default function NumerolojiKisiselAnalizScreen() {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (birthProfile.birthDate && !year) {
+      const parts = birthProfile.birthDate.split('-');
+      if (parts.length === 3) {
+        setYear(parts[0]);
+        setMonth(parts[1]);
+        setDay(parts[2]);
+      }
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   // Auth State
   const [isLoggedIn, setIsLoggedIn] = useState(false);

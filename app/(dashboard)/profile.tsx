@@ -1,8 +1,10 @@
 import SacredBackground from '@/components/SacredBackground';
 import React, { useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, ActivityIndicator, Alert, Keyboard } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
+// @ts-ignore
+import tzlookup from 'tz-lookup';
 import { getMe, updateProfile, changePassword, logout as apiLogout, deleteAccount } from '@/src/core/api/client';
 import { COLORS, SIZES } from '@/src/theme';
 import { useProgress } from '@/src/context/ProgressContext';
@@ -44,6 +46,19 @@ export default function ProfileScreen() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
 
+  // Analizler İçin İsteğe Bağlı Doğum Bilgileri
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('');
+  const [birthCity, setBirthCity] = useState<any>(null);
+  const [birthCityQuery, setBirthCityQuery] = useState('');
+  const [birthCitySuggestions, setBirthCitySuggestions] = useState<any[]>([]);
+  const [showBirthCityDropdown, setShowBirthCityDropdown] = useState(false);
+
+  const [currentCity, setCurrentCity] = useState<any>(null);
+  const [currentCityQuery, setCurrentCityQuery] = useState('');
+  const [currentCitySuggestions, setCurrentCitySuggestions] = useState<any[]>([]);
+  const [showCurrentCityDropdown, setShowCurrentCityDropdown] = useState(false);
+
   // Password change states
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -55,11 +70,96 @@ export default function ProfileScreen() {
     fetchProfile();
   }, []);
 
+  const searchCityList = async (q: string): Promise<any[]> => {
+    const trimmed = q.trim();
+    if (trimmed.length < 2) return [];
+    try {
+      const res = await fetch(
+        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(trimmed)}&count=6&language=tr&format=json`
+      );
+      const data = await res.json();
+      if (!Array.isArray(data?.results)) return [];
+      return data.results.map((item: any) => {
+        const lat = Number(item.latitude);
+        const lon = Number(item.longitude);
+        let tz = item.timezone || 'Europe/Istanbul';
+        try {
+          tz = tzlookup(lat, lon) || tz;
+        } catch { }
+        return {
+          name: item.name,
+          country: item.country || '',
+          admin1: item.admin1 || '',
+          lat,
+          lon,
+          tz,
+          latitude: lat,
+          longitude: lon,
+          timezone: tz,
+        };
+      });
+    } catch {
+      return [];
+    }
+  };
+
+  useEffect(() => {
+    if (!showBirthCityDropdown || birthCityQuery.trim().length < 2) {
+      setBirthCitySuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setBirthCitySuggestions(await searchCityList(birthCityQuery));
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [birthCityQuery, showBirthCityDropdown]);
+
+  useEffect(() => {
+    if (!showCurrentCityDropdown || currentCityQuery.trim().length < 2) {
+      setCurrentCitySuggestions([]);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      setCurrentCitySuggestions(await searchCityList(currentCityQuery));
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [currentCityQuery, showCurrentCityDropdown]);
+
+  const formatDateInput = (text: string) => {
+    const cleaned = text.replace(/\D/g, '').slice(0, 8);
+    let out = cleaned.slice(0, 4);
+    if (cleaned.length > 4) out += '-' + cleaned.slice(4, 6);
+    if (cleaned.length > 6) out += '-' + cleaned.slice(6, 8);
+    setBirthDate(out);
+  };
+
+  const formatTimeInput = (text: string) => {
+    const cleaned = text.replace(/\D/g, '').slice(0, 4);
+    let out = cleaned.slice(0, 2);
+    if (cleaned.length > 2) out += ':' + cleaned.slice(2, 4);
+    setBirthTime(out);
+  };
+
   const fetchProfile = async () => {
     try {
       const me: any = await getMe();
       setFullName(me?.user?.fullName || '');
       setEmail(me?.user?.email || '');
+      const bp = me?.birthProfile || me?.user;
+      if (bp?.birthDate) setBirthDate(bp.birthDate);
+      if (bp?.birthTime) setBirthTime(bp.birthTime);
+      if (bp?.birthCity) {
+        setBirthCity(bp.birthCity);
+        setBirthCityQuery(
+          `${bp.birthCity.name}${bp.birthCity.country ? `, ${bp.birthCity.country}` : ''}`
+        );
+      }
+      if (bp?.currentCity) {
+        setCurrentCity(bp.currentCity);
+        setCurrentCityQuery(
+          `${bp.currentCity.name}${bp.currentCity.country ? `, ${bp.currentCity.country}` : ''}`
+        );
+      }
     } catch (error: any) {
       Alert.alert('Hata', 'Profil bilgileri alınamadı.');
     } finally {
@@ -72,12 +172,31 @@ export default function ProfileScreen() {
       Alert.alert('Uyarı', 'Lütfen adınızı giriniz.');
       return;
     }
+    if (birthDate.trim()) {
+      const m = birthDate.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      const yr = m ? Number(m[1]) : NaN;
+      const maxYear = new Date().getFullYear();
+      if (!m || !Number.isFinite(yr) || yr < 1900 || yr > maxYear) {
+        Alert.alert('Geçersiz Doğum Tarihi', `Lütfen YYYY-AA-GG formatında geçerli bir yıl girin (1900 – ${maxYear}).`);
+        return;
+      }
+    }
+    if (birthTime.trim() && !/^\d{2}:\d{2}$/.test(birthTime.trim())) {
+      Alert.alert('Geçersiz Saat', 'Lütfen doğum saatini SS:DD formatında girin (örn. 14:30).');
+      return;
+    }
 
     setSaving(true);
     try {
-      await updateProfile({ fullName: fullName.trim() });
+      await updateProfile({
+        fullName: fullName.trim(),
+        birthDate: birthDate.trim() || null,
+        birthTime: birthTime.trim() || null,
+        birthCity: birthCity || null,
+        currentCity: currentCity || null,
+      });
       await refreshProgress();
-      Alert.alert('Başarılı', 'Profiliniz başarıyla güncellendi.');
+      Alert.alert('Başarılı', 'Profiliniz ve doğum bilgileriniz başarıyla güncellendi.');
     } catch (error: any) {
       Alert.alert('Hata', error.message || 'Güncelleme başarısız.');
     } finally {
@@ -204,6 +323,131 @@ export default function ProfileScreen() {
               />
             </View>
             <Text style={styles.hintText}>E-posta adresiniz güvenlik sebebiyle değiştirilemez.</Text>
+          </View>
+
+          {/* Analizler İçin İsteğe Bağlı Doğum Bilgileri */}
+          <View style={{ backgroundColor: 'rgba(0,0,0,0.35)', borderWidth: 1, borderColor: 'rgba(212,175,55,0.28)', borderRadius: 16, padding: 14, marginBottom: 16 }}>
+            <Text style={{ fontSize: 11, fontWeight: '900', color: COLORS.primary, letterSpacing: 0.6 }}>
+              ✨ ANALİZLER İÇİN DOĞUM BİLGİLERİM (İSTEĞE BAĞLI)
+            </Text>
+            <Text style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 4, marginBottom: 12, lineHeight: 16 }}>
+              Bir kez kaydettiğinizde tüm analiz ekranlarında otomatik doldurulur.
+            </Text>
+
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>DOĞUM TARİHİ</Text>
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={[styles.input, { paddingLeft: 10 }]}
+                    value={birthDate}
+                    onChangeText={formatDateInput}
+                    placeholder="1990-05-15"
+                    placeholderTextColor={COLORS.textMuted}
+                    keyboardType="numeric"
+                    maxLength={10}
+                  />
+                </View>
+              </View>
+              <View style={{ width: 110 }}>
+                <Text style={styles.label}>DOĞUM SAATİ</Text>
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={[styles.input, { paddingLeft: 10 }]}
+                    value={birthTime}
+                    onChangeText={formatTimeInput}
+                    placeholder="14:30"
+                    placeholderTextColor={COLORS.textMuted}
+                    keyboardType="numeric"
+                    maxLength={5}
+                  />
+                </View>
+              </View>
+            </View>
+
+            <View style={{ marginBottom: 12 }}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={styles.label}>DOĞUM YERİ / ŞEHRİ</Text>
+                {birthCity && (
+                  <TouchableOpacity onPress={() => { setBirthCity(null); setBirthCityQuery(''); }}>
+                    <Text style={{ fontSize: 10.5, color: '#FCA5A5', fontWeight: '700' }}>Temizle</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <View style={styles.inputWrapper}>
+                <Ionicons name="location-outline" size={16} color={COLORS.textMuted} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={birthCityQuery}
+                  onChangeText={(t) => { setBirthCityQuery(t); setShowBirthCityDropdown(true); }}
+                  onFocus={() => setShowBirthCityDropdown(true)}
+                  placeholder="Şehir ara (örn. Antalya)..."
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </View>
+              {showBirthCityDropdown && birthCitySuggestions.length > 0 && (
+                <View style={{ backgroundColor: '#121520', borderWidth: 1, borderColor: 'rgba(212,175,55,0.35)', borderRadius: 10, marginTop: 4, overflow: 'hidden' }}>
+                  {birthCitySuggestions.map((item, idx) => (
+                    <TouchableOpacity
+                      key={`bc-${idx}`}
+                      onPress={() => {
+                        setBirthCity(item);
+                        setBirthCityQuery(`${item.name}${item.country ? `, ${item.country}` : ''}`);
+                        setShowBirthCityDropdown(false);
+                        Keyboard.dismiss();
+                      }}
+                      style={{ paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}
+                    >
+                      <Text style={{ fontSize: 12.5, color: '#FFF', fontWeight: '700' }}>
+                        {item.name}{item.admin1 ? `, ${item.admin1}` : ''}{item.country ? ` (${item.country})` : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
+
+            <View>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                <Text style={styles.label}>BULUNDUĞUNUZ ŞEHİR (OPSİYONEL)</Text>
+                {currentCity && (
+                  <TouchableOpacity onPress={() => { setCurrentCity(null); setCurrentCityQuery(''); }}>
+                    <Text style={{ fontSize: 10.5, color: '#FCA5A5', fontWeight: '700' }}>Temizle</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <View style={styles.inputWrapper}>
+                <Ionicons name="compass-outline" size={16} color={COLORS.textMuted} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={currentCityQuery}
+                  onChangeText={(t) => { setCurrentCityQuery(t); setShowCurrentCityDropdown(true); }}
+                  onFocus={() => setShowCurrentCityDropdown(true)}
+                  placeholder="Gezegen saatleri için (boşsa doğum şehri)"
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </View>
+              {showCurrentCityDropdown && currentCitySuggestions.length > 0 && (
+                <View style={{ backgroundColor: '#121520', borderWidth: 1, borderColor: 'rgba(212,175,55,0.35)', borderRadius: 10, marginTop: 4, overflow: 'hidden' }}>
+                  {currentCitySuggestions.map((item, idx) => (
+                    <TouchableOpacity
+                      key={`cc-${idx}`}
+                      onPress={() => {
+                        setCurrentCity(item);
+                        setCurrentCityQuery(`${item.name}${item.country ? `, ${item.country}` : ''}`);
+                        setShowCurrentCityDropdown(false);
+                        Keyboard.dismiss();
+                      }}
+                      style={{ paddingHorizontal: 12, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}
+                    >
+                      <Text style={{ fontSize: 12.5, color: '#FFF', fontWeight: '700' }}>
+                        {item.name}{item.admin1 ? `, ${item.admin1}` : ''}{item.country ? ` (${item.country})` : ''}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+              )}
+            </View>
           </View>
 
           {/* VIP Seviyeniz Card */}

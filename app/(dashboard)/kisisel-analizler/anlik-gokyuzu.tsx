@@ -8,6 +8,7 @@ import { useRouter } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DAILY_GUIDE_STORAGE_KEY } from './gunluk-rehber';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import moment from 'moment-timezone';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
@@ -188,6 +189,23 @@ export default function AnlikGokyuzuScreen() {
   const [showTransitSuggestions, setShowTransitSuggestions] = useState(false);
   const [transitSuggestions, setTransitSuggestions] = useState<any[]>([]);
   const [selectedTransitCityData, setSelectedTransitCityData] = useState<any>(null);
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!natalDateStr && birthProfile.birthDate) setNatalDateStr(birthProfile.birthDate);
+    if (!natalTimeStr && birthProfile.birthTime) setNatalTimeStr(birthProfile.birthTime);
+    if (!selectedCityData && birthProfile.birthCity) {
+      setSelectedCityData(birthProfile.birthCity);
+      setSearchQuery(`${birthProfile.birthCity.name}${birthProfile.birthCity.country ? `, ${birthProfile.birthCity.country}` : ''}`);
+    }
+    if (!selectedTransitCityData && birthProfile.currentCity) {
+      setSelectedTransitCityData(birthProfile.currentCity);
+      setTransitSearchQuery(`${birthProfile.currentCity.name}${birthProfile.currentCity.country ? `, ${birthProfile.currentCity.country}` : ''}`);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   // Transit Inputs
   const today = new Date();

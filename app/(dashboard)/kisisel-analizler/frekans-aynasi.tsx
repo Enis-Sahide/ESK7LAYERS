@@ -9,6 +9,7 @@ import tzlookup from 'tz-lookup';
 import { AstroCity } from '@/src/features/astrology/api/astrologyClient';
 import { apiFetch } from '@/src/core/api/client';
 import { COLORS, SIZES } from '@/src/theme';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 
 const DAILY_GUIDE_STORAGE_KEY = '7layers_daily_guide_context_v1';
 const CALIBRATED_CONSCIOUSNESS_KEY = '7layers_calibrated_consciousness_v1';
@@ -73,6 +74,19 @@ export default function FrekansAynasiScreen() {
 
   const [selectedCityData, setSelectedCityData] = useState<AstroCity | null>(null);
   const [suggestions, setSuggestions] = useState<any[]>([]);
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (!timeStr && birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!selectedCityData && birthProfile.birthCity) {
+      setSelectedCityData(birthProfile.birthCity as AstroCity);
+      setSearchQuery(birthProfile.birthCity.name || '');
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   useEffect(() => {
     const loadSavedInfo = async () => {

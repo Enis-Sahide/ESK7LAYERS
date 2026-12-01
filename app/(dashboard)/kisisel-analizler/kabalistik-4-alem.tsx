@@ -13,6 +13,7 @@ import { ASTRO_CITIES, AstroCity, ZodiacSign, NatalChartData } from '@/src/featu
 // Interpretations are fetched from the backend API.
 import { apiFetch } from '@/src/core/api/client';
 import { useAnalysisAccess, showAnalysisLockedAlert } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import { COLORS, SIZES } from '@/src/theme';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -63,6 +64,8 @@ const ASPECT_COLORS: Record<string, string> = {
 export default function KabbalahAnalysisScreen() {
   const router = useRouter();
   const { isUnlocked } = useAnalysisAccess('kabbalah');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
 
   const handleInterpClick = (interp: any) => {
     if (isUnlocked) {
@@ -91,6 +94,18 @@ export default function KabbalahAnalysisScreen() {
 
   const [selectedCityData, setSelectedCityData] = useState<AstroCity | null>(null);
   const [suggestions, setSuggestions] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (!timeStr && birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!selectedCityData && birthProfile.birthCity) {
+      setSelectedCityData(birthProfile.birthCity as AstroCity);
+      setSearchQuery(birthProfile.birthCity.name);
+      if (birthProfile.birthCity.country) setCountry(birthProfile.birthCity.country);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   // Geocoding city search
   useEffect(() => {

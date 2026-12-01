@@ -12,6 +12,7 @@ import tzlookup from 'tz-lookup';
 import { useContent } from '@/src/core/content/useContent';
 import WebLockedAnalysisCard from '@/components/WebLockedAnalysisCard';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import { API_BASE_URL } from '@/src/core/config';
 
 const COLORS = {
@@ -376,6 +377,24 @@ export default function HumanDesignScreen() {
   const [showSuggestions, setShowSuggestions] = useState(false);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [selectedCityData, setSelectedCityData] = useState<any>(null);
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (!timeStr && birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!selectedCityData && birthProfile.birthCity) {
+      setSelectedCityData({
+        ...birthProfile.birthCity,
+        latitude: birthProfile.birthCity.latitude ?? birthProfile.birthCity.lat,
+        longitude: birthProfile.birthCity.longitude ?? birthProfile.birthCity.lon,
+        timezone: birthProfile.birthCity.timezone ?? birthProfile.birthCity.tz ?? 'Europe/Istanbul',
+      });
+      setSearchQuery(birthProfile.birthCity.name);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
   
   const [chart, setChart] = useState<HumanDesignChart | null>(null);
   const [isLoading, setIsLoading] = useState(false);

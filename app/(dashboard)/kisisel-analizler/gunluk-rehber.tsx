@@ -169,6 +169,22 @@ export default function GunlukRehberScreen() {
       try {
         const me: any = await getMe();
         if (me?.user?.email) setUserEmail(me.user.email);
+        const bp = me?.birthProfile || me?.user;
+        if (bp) {
+          const savedLocal = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY).catch(() => null);
+          if (!savedLocal) {
+            if (bp.birthDate) setNatalDateStr(bp.birthDate);
+            if (bp.birthTime) setNatalTimeStr(bp.birthTime);
+            if (bp.birthCity) {
+              setSelectedCityData(bp.birthCity);
+              setSearchQuery(`${bp.birthCity.name}${bp.birthCity.country ? `, ${bp.birthCity.country}` : ''}`);
+            }
+            if (bp.currentCity) {
+              setSelectedTransitCityData(bp.currentCity);
+              setTransitSearchQuery(`${bp.currentCity.name}${bp.currentCity.country ? `, ${bp.currentCity.country}` : ''}`);
+            }
+          }
+        }
         if (me?.role === 'admin' || me?.role === 'master') {
           setHasAccess(true);
           setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');

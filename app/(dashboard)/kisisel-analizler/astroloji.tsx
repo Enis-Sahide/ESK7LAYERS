@@ -11,6 +11,7 @@ import * as moment from 'moment-timezone';
 import tzlookup from 'tz-lookup';
 import { fetchAstrologyChart, NatalChartData, ASTRO_CITIES, ZodiacSign, AstroCity } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess, showAnalysisLockedAlert } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -82,6 +83,8 @@ export default function AstrolojiAnalysisScreen() {
     autoCalculate?: string;
   }>();
   const { isUnlocked } = useAnalysisAccess('astrology');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = React.useRef(false);
 
   const handleInterpClick = (interp: any) => {
     setSelectedInterp(interp || null);
@@ -110,6 +113,18 @@ export default function AstrolojiAnalysisScreen() {
 
   const [selectedCityData, setSelectedCityData] = useState<AstroCity | null>(null);
   const [suggestions, setSuggestions] = useState<any[]>([]);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!dateStr && birthProfile.birthDate) setDateStr(birthProfile.birthDate);
+    if (!timeStr && birthProfile.birthTime) setTimeStr(birthProfile.birthTime);
+    if (!selectedCityData && birthProfile.birthCity) {
+      setSelectedCityData(birthProfile.birthCity as AstroCity);
+      setSearchQuery(birthProfile.birthCity.name);
+      if (birthProfile.birthCity.country) setCountry(birthProfile.birthCity.country);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   // Geocoding city search
   useEffect(() => {

@@ -19,6 +19,7 @@ import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess, showAnalysisLockedAlert } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 
 const COLORS = {
   primary: '#EAB308',
@@ -36,12 +37,26 @@ const COLORS = {
 export default function KariyerAnaliziScreen() {
   const router = useRouter();
   const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('career');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = React.useRef(false);
 
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('12:00');
   const [cityQuery, setCityQuery] = useState('');
   const [selectedCity, setSelectedCity] = useState<any>(null);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    if (birthTime === '12:00' && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
+    if (!selectedCity && birthProfile.birthCity) {
+      setSelectedCity(birthProfile.birthCity);
+      setCityQuery(`${birthProfile.birthCity.name}${birthProfile.birthCity.country ? `, ${birthProfile.birthCity.country}` : ''}`);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
 

@@ -235,7 +235,13 @@ export async function forgotPassword(email: string) {
   return postNoAuth('/api/auth/forgot-password', { email });
 }
 
-export async function updateProfile(patch: { fullName?: string }) {
+export async function updateProfile(patch: {
+  fullName?: string;
+  birthDate?: string | null;
+  birthTime?: string | null;
+  birthCity?: any | null;
+  currentCity?: any | null;
+}) {
   return apiFetch('/api/auth/profile', { method: 'PATCH', body: JSON.stringify(patch) });
 }
 

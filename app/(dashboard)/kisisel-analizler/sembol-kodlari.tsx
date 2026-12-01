@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import SacredBackground from '@/components/SacredBackground';
 import { COLORS } from '@/src/theme';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import {
   analyzePersonalSymbolCodes,
   SymbolCodeAnalysisResult,
@@ -23,12 +24,35 @@ export default function SymbolCodesMobileScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ name?: string; day?: string; month?: string; year?: string }>();
 
-  const [fullName] = useState(params.name || '');
+  const [fullName, setFullName] = useState(params.name || '');
   const [day, setDay] = useState(params.day || '');
   const [month, setMonth] = useState(params.month || '');
   const [year, setYear] = useState(params.year || '');
   const [birthHour, setBirthHour] = useState('');
   const [birthMinute, setBirthMinute] = useState('');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = React.useRef(false);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!year && birthProfile.birthDate) {
+      const p = birthProfile.birthDate.split('-');
+      if (p.length === 3) {
+        setYear(p[0]);
+        setMonth(p[1]);
+        setDay(p[2]);
+      }
+    }
+    if (!birthHour && birthProfile.birthTime) {
+      const t = birthProfile.birthTime.split(':');
+      if (t.length === 2) {
+        setBirthHour(t[0]);
+        setBirthMinute(t[1]);
+      }
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
 
   const [result, setResult] = useState<SymbolCodeAnalysisResult | null>(null);
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');

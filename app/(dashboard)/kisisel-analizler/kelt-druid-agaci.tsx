@@ -17,6 +17,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { COLORS, SIZES } from '@/src/theme';
 import { apiFetch } from '@/src/core/config';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 
 export interface DruidTreePeriod {
   startMonth: number;
@@ -61,11 +62,26 @@ const MONTH_NAMES = [
 
 export default function KeltDruidAgaciScreen() {
   const router = useRouter();
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = React.useRef(false);
 
   // Form State'leri (Varsayılan 1 Ocak)
   const [userName, setUserName] = useState('');
   const [selectedDay, setSelectedDay] = useState(1);
   const [selectedMonth, setSelectedMonth] = useState(1);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (!userName && birthProfile.fullName) setUserName(birthProfile.fullName);
+    if (birthProfile.birthDate) {
+      const parts = birthProfile.birthDate.split('-').map(Number);
+      if (parts.length === 3 && parts[1] >= 1 && parts[1] <= 12 && parts[2] >= 1 && parts[2] <= 31) {
+        setSelectedMonth(parts[1]);
+        setSelectedDay(parts[2]);
+      }
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
   const [analyzedData, setAnalyzedData] = useState<DruidTreeAnalysis | null>(null);
   const [analyzedName, setAnalyzedName] = useState('');
 
