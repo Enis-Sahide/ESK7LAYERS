@@ -424,7 +424,7 @@ export default function GunlukRehberScreen() {
     }
   };
 
-  const renderMethodologySeal = (collapsible = false) => {
+  const renderMethodologySeal = (collapsible = true) => {
     const isExpanded = !collapsible || showMethodology;
     return (
     <View
