@@ -593,7 +593,7 @@ export default function GunlukRehberScreen() {
         }}
       >
         <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A' }}>
-          6. 🗝️ Günün Hermetik Mührü &amp; 🪞 3 Saniyelik Rezonans Aynası
+          6. 🗝️ Günün Hermetik Mührü &amp; ✦ 3 Saniyelik Rezonans Aynası
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
           • Kabala (Sefer Yetzirah): Aktif gezegen kanalından Sefira (Binah–Yesod) + 7 Çift Harf ve Ay&apos;ın burç geçişinden 12 Basit Harf yolu eşleştirilir.
@@ -605,7 +605,7 @@ export default function GunlukRehberScreen() {
           • 24 Elder Futhark Rune: 0° Yengeç (ᚠ Fehu) başlangıçlı 15° ekliptik çarktan günlük Ay Runesi ve dönem Güneş Runesi belirlenir.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 17 }}>
-          • 🪞 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydeder, 30 günlük geçmişinizle kişisel doğruluğu kendiniz gözlemlersiniz.
+          • ✦ 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydeder, 30 günlük geçmişinizle kişisel doğruluğu kendiniz gözlemlersiniz.
         </Text>
       </View>
       </>
@@ -1551,7 +1551,7 @@ export default function GunlukRehberScreen() {
                     }}
                   >
                     <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#BAE6FD' }}>
-                      🪞 {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
+                      ✦ {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
                     </Text>
                   </TouchableOpacity>
 
@@ -2444,10 +2444,10 @@ export default function GunlukRehberScreen() {
               )}
             </View>
 
-            {/* 5. BÖLÜM: 🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI */}
+            {/* 5. BÖLÜM: 3 SANİYELİK GÜNLÜK REZONANS AYNASI */}
             <View style={[styles.layerCard, { borderColor: 'rgba(56,189,248,0.4)' }]}>
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
-                <Text style={{ fontSize: 10, fontWeight: '900', color: '#38BDF8' }}>🪞 3 SANİYELİK REZONANS AYNASI</Text>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                <Text style={{ fontSize: 10, fontWeight: '900', color: '#38BDF8' }}>✦ 3 SANİYELİK REZONANS AYNASI</Text>
                 {resonanceStats.total > 0 && (
                   <TouchableOpacity
                     onPress={() => setShowResonanceHistory((v) => !v)}
@@ -2459,9 +2459,17 @@ export default function GunlukRehberScreen() {
                   </TouchableOpacity>
                 )}
               </View>
-              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#FFF', marginBottom: 8 }}>
-                Bugünün teması ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName}) nasıl yankı buldu?
+              <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF', marginBottom: 6 }}>
+                Bugünün enerjisi sende nasıl yankı buldu?
               </Text>
+              <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 9, gap: 3 }}>
+                <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FDE68A' }}>
+                  {dailyGuide.hermeticSeal.kabbalah.shortTag} • {dailyGuide.hermeticSeal.tarotDecan.shortTag} • {dailyGuide.hermeticSeal.rune.shortTag}
+                </Text>
+                <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 16 }}>
+                  ✦ {dailyGuide.hermeticSeal.tarotDecan.lightLesson} {dailyGuide.hermeticSeal.kabbalah.lightLesson}
+                </Text>
+              </View>
 
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {(
