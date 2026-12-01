@@ -372,6 +372,12 @@ export default function GunlukRehberScreen() {
       Alert.alert('Eksik Bilgi', 'Lütfen doğum tarihini YYYY-AA-GG ve saatini SS:DD formatında giriniz.');
       return;
     }
+    const nYear = Number(params.nDate.split('-')[0]);
+    const maxAllowedYear = new Date().getFullYear();
+    if (!Number.isFinite(nYear) || nYear < 1900 || nYear > maxAllowedYear) {
+      Alert.alert('Geçersiz Doğum Yılı', `Lütfen 4 haneli geçerli bir doğum yılı girin (1900 – ${maxAllowedYear}). Örn: 1984-08-20`);
+      return;
+    }
     if (params.tDate.length !== 10 || params.tTime.length !== 5) {
       Alert.alert('Eksik Bilgi', 'Lütfen uygulama tarihini YYYY-AA-GG ve saatini SS:DD formatında giriniz.');
       return;
@@ -679,6 +685,24 @@ export default function GunlukRehberScreen() {
     } catch {
       setResonanceSyncState('local');
     }
+  };
+
+  const deleteResonanceEntry = async (targetDateStr: string) => {
+    setResonanceLog((prev) => {
+      const next = { ...prev };
+      delete next[targetDateStr];
+      void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+    if (targetDateStr === appliedDateStr) {
+      setResonanceNoteDraft('');
+      setResonanceSyncState('idle');
+    }
+    try {
+      await apiFetch(`/api/user/daily-resonance?dateStr=${encodeURIComponent(targetDateStr)}`, {
+        method: 'DELETE',
+      });
+    } catch { }
   };
 
   const resonanceStats = useMemo(() => {
@@ -2606,6 +2630,12 @@ export default function GunlukRehberScreen() {
                         {resonanceSyncState === 'saving' ? '...' : '✓'}
                       </Text>
                     </TouchableOpacity>
+                    <TouchableOpacity
+                      onPress={() => void deleteResonanceEntry(appliedDateStr)}
+                      style={{ backgroundColor: 'rgba(239,68,68,0.18)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.45)', borderRadius: 10, paddingHorizontal: 10, justifyContent: 'center' }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '900', color: '#FCA5A5' }}>Sil</Text>
+                    </TouchableOpacity>
                   </View>
                   <Text style={{ fontSize: 10, color: '#9CA3AF' }}>
                     {resonanceSyncState === 'saved'
@@ -2685,11 +2715,19 @@ export default function GunlukRehberScreen() {
                         }}
                         style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 9, padding: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}
                       >
-                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                           <Text style={{ fontSize: 11, fontWeight: '900', color: '#FFF' }}>{entry.dateStr}</Text>
-                          <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#6EE7B7' }}>
-                            {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
-                          </Text>
+                          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                            <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#6EE7B7' }}>
+                              {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+                            </Text>
+                            <TouchableOpacity
+                              onPress={() => void deleteResonanceEntry(entry.dateStr)}
+                              style={{ backgroundColor: 'rgba(239,68,68,0.2)', borderWidth: 1, borderColor: 'rgba(239,68,68,0.45)', borderRadius: 6, paddingHorizontal: 7, paddingVertical: 2 }}
+                            >
+                              <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FCA5A5' }}>Sil</Text>
+                            </TouchableOpacity>
+                          </View>
                         </View>
                         <Text style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{entry.sealSummary}</Text>
                         {entry.note ? <Text style={{ fontSize: 10.5, color: '#E5E7EB', fontStyle: 'italic', marginTop: 2 }}>“{entry.note}”</Text> : null}
