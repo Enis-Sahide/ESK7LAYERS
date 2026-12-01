@@ -135,6 +135,30 @@ export default function GunlukRehberScreen() {
   const defaultTDate = today.toISOString().split('T')[0];
   const defaultTTime = today.toTimeString().slice(0, 5);
 
+  // Dokun-Aç (Tap-to-Expand) Ferah Mobil UX Durumları
+  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
+  const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
+  const [showModeInfo, setShowModeInfo] = useState(false);
+  const [showChakraDetails, setShowChakraDetails] = useState(false);
+  const [showBreathSteps, setShowBreathSteps] = useState(false);
+  const [showHoraDetails, setShowHoraDetails] = useState(false);
+  const [showMethodology, setShowMethodology] = useState(false);
+
+  // 3 Saniyelik Günlük Rezonans Aynası (AsyncStorage)
+  type ResonanceRating = 'EXACT' | 'PARTIAL' | 'DIFFERENT';
+  interface ResonanceEntry {
+    dateStr: string;
+    rating: ResonanceRating;
+    note: string;
+    sealSummary: string;
+    worldLabel: string;
+    updatedAt: string;
+  }
+  const RESONANCE_KEY = '7layers_daily_resonance_v1';
+  const [resonanceLog, setResonanceLog] = useState<Record<string, ResonanceEntry>>({});
+  const [resonanceNoteDraft, setResonanceNoteDraft] = useState('');
+  const [showResonanceHistory, setShowResonanceHistory] = useState(false);
+
   useEffect(() => {
     (async () => {
       try {
@@ -395,7 +419,9 @@ export default function GunlukRehberScreen() {
     }
   };
 
-  const renderMethodologySeal = () => (
+  const renderMethodologySeal = (collapsible = false) => {
+    const isExpanded = !collapsible || showMethodology;
+    return (
     <View
       style={[
         styles.layerCard,
@@ -406,36 +432,49 @@ export default function GunlukRehberScreen() {
         },
       ]}
     >
-      <View
+      <TouchableOpacity
+        activeOpacity={collapsible ? 0.75 : 1}
+        onPress={() => collapsible && setShowMethodology((v) => !v)}
         style={{
-          borderBottomWidth: 1,
+          borderBottomWidth: isExpanded ? 1 : 0,
           borderBottomColor: 'rgba(255,255,255,0.1)',
-          paddingBottom: 10,
-          marginBottom: 10,
+          paddingBottom: isExpanded ? 10 : 0,
+          marginBottom: isExpanded ? 10 : 0,
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8,
         }}
       >
-        <Text
-          style={{
-            fontSize: 10.5,
-            fontWeight: '900',
-            color: '#D4AF37',
-            letterSpacing: 0.6,
-          }}
-        >
-          ✨ KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
-        </Text>
-        <Text
-          style={{
-            fontSize: 15,
-            fontWeight: '900',
-            color: '#FFF',
-            marginTop: 3,
-          }}
-        >
-          Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
-        </Text>
-      </View>
+        <View style={{ flex: 1 }}>
+          <Text
+            style={{
+              fontSize: 10,
+              fontWeight: '900',
+              color: '#D4AF37',
+              letterSpacing: 0.6,
+            }}
+          >
+            ✨ KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ
+          </Text>
+          <Text
+            style={{
+              fontSize: 14,
+              fontWeight: '900',
+              color: '#FFF',
+              marginTop: 2,
+            }}
+          >
+            Bu Sistem Nasıl Hesaplanır? (5 Kadim Disiplin)
+          </Text>
+        </View>
+        {collapsible && (
+          <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={18} color="#FDE68A" />
+        )}
+      </TouchableOpacity>
 
+      {isExpanded && (
+      <>
       <Text
         style={{
           fontSize: 12,
@@ -444,7 +483,7 @@ export default function GunlukRehberScreen() {
           marginBottom: 10,
         }}
       >
-        7Layers Günlük Meditasyon Rehberi, standart astroloji uygulamaları gibi genel burç yorumları üretmez veya herkese aynı jenerik meditasyonu önermez. Gökyüzündeki gerçek astronomik veriyi alıp kişiye özel uygulanabilir bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 5 temel kadim yasaya dayanır:
+        7Layers Günlük Meditasyon Rehberi, genel burç yorumları veya rastgele kart çekimleri üretmez. Gökyüzündeki gerçek astronomik konumları alıp Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle senkronize eder:
       </Text>
 
       <View
@@ -541,8 +580,61 @@ export default function GunlukRehberScreen() {
           • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth): Somatik bedenin tamamen gevşek, çift burun kanalının (Sushumna) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin 40+ saniye ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç &amp; Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
         </Text>
       </View>
+      </>
+      )}
     </View>
-  );
+    );
+  };
+  useEffect(() => {
+    const loadResonance = async () => {
+      try {
+        const raw = await AsyncStorage.getItem(RESONANCE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') setResonanceLog(parsed);
+        }
+      } catch { }
+    };
+    void loadResonance();
+  }, []);
+
+  useEffect(() => {
+    setResonanceNoteDraft(resonanceLog[appliedDateStr]?.note || '');
+  }, [appliedDateStr, resonanceLog]);
+
+  const saveResonanceEntry = (rating: ResonanceRating, customNote?: string) => {
+    const entry: ResonanceEntry = {
+      dateStr: appliedDateStr,
+      rating,
+      note: customNote !== undefined ? customNote : resonanceNoteDraft,
+      sealSummary: dailyGuide?.hermeticSeal?.synthesisLine || '',
+      worldLabel: dailyGuide?.fivePillarSummary?.activeWorldsSummary || '',
+      updatedAt: new Date().toISOString(),
+    };
+    setResonanceLog((prev) => {
+      const next = { ...prev, [appliedDateStr]: entry };
+      void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(next)).catch(() => {});
+      return next;
+    });
+  };
+
+  const resonanceStats = useMemo(() => {
+    const entries = Object.values(resonanceLog).sort((a, b) =>
+      b.dateStr.localeCompare(a.dateStr)
+    );
+    const total = entries.length;
+    if (total === 0) return { total: 0, rate: 0, entries };
+    const scoreSum = entries.reduce(
+      (acc, e) => acc + (e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0),
+      0
+    );
+    return {
+      total,
+      rate: Math.round((scoreSum / total) * 100),
+      entries: entries.slice(0, 30),
+    };
+  }, [resonanceLog]);
+
   useEffect(() => {
     const loadSavedContext = async () => {
       try {
@@ -1373,25 +1465,22 @@ export default function GunlukRehberScreen() {
                 </View>
               </View>
 
-              {/* KABALİSTİK KAP (KELİ) & BİLİNÇ SEVİYESİ ADAPTASYON SEÇİCİSİ */}
+              {/* KOMPAKT BİLİNÇ MODU & FREKANS AYNASI ŞERİDİ (NOT DOKUN-AÇ) */}
               <View
                 style={{
-                  backgroundColor: 'rgba(0,0,0,0.65)',
+                  backgroundColor: 'rgba(0,0,0,0.55)',
                   borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.12)',
+                  borderColor: 'rgba(255,255,255,0.1)',
                   borderRadius: 12,
                   padding: 10,
                   marginBottom: 10,
                 }}
               >
-                <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#D4AF37', marginBottom: 4 }}>
-                  🎚️ ŞU ANKİ BİLİNÇ & FREKANS DURUMUNUZA GÖRE REÇETE MODU
-                </Text>
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
                   {[
-                    { key: 'AUTO', label: '⚖️ Doğal Mod' },
-                    { key: 'GROUNDING_SHIELD', label: '🛡️ 1. Beden & Duygu Dengeleme (Stres Kalkanı)' },
-                    { key: 'QUANTUM_ASCENSION', label: '⚡ 2. Üst Bilinç & Sıçrama (3./4. Harita)' },
+                    { key: 'AUTO', label: '⚖️ Doğal' },
+                    { key: 'GROUNDING_SHIELD', label: '🛡️ Dengeleme' },
+                    { key: 'QUANTUM_ASCENSION', label: '⚡ Üst Bilinç' },
                   ].map((mBtn) => {
                     const isAct = consciousnessMode === mBtn.key;
                     return (
@@ -1399,17 +1488,17 @@ export default function GunlukRehberScreen() {
                         key={mBtn.key}
                         onPress={() => setConsciousnessMode(mBtn.key as ConsciousnessPracticeMode)}
                         style={{
-                          paddingHorizontal: 9,
-                          paddingVertical: 5,
-                          borderRadius: 8,
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
+                          borderRadius: 9,
                           borderWidth: 1,
                           backgroundColor: isAct ? '#D4AF37' : 'rgba(255,255,255,0.06)',
-                          borderColor: isAct ? '#D4AF37' : 'rgba(255,255,255,0.15)',
+                          borderColor: isAct ? '#D4AF37' : 'rgba(255,255,255,0.14)',
                         }}
                       >
                         <Text
                           style={{
-                            fontSize: 10,
+                            fontSize: 10.5,
                             fontWeight: '900',
                             color: isAct ? '#000' : '#E5E7EB',
                           }}
@@ -1421,48 +1510,45 @@ export default function GunlukRehberScreen() {
                   })}
                 </View>
 
-                {/* FREKANS AYNASI KALİBRASYON ROZETİ & TEST YÖNLENDİRME BUTONU */}
-                <View
-                  style={{
-                    backgroundColor: 'rgba(14, 165, 233, 0.12)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(14, 165, 233, 0.35)',
-                    borderRadius: 10,
-                    padding: 9,
-                    marginBottom: 8,
-                  }}
-                >
-                  {calibratedConsciousness ? (
-                    <Text style={{ fontSize: 10.5, color: '#E0F2FE', lineHeight: 15, marginBottom: 6 }}>
-                      <Text style={{ fontWeight: '900', color: '#6EE7B7' }}>✓ Frekans Aynası Kalibrasyonunuz Aktif: </Text>
-                      {calibratedConsciousness.verifiedWorldLabel} (Nefes: {calibratedConsciousness.kumbhakaSeconds} sn) •{' '}
-                      <Text style={{ fontWeight: '800', color: '#FDE68A' }}>{calibratedConsciousness.recommendedModeLabel}</Text>
-                    </Text>
-                  ) : (
-                    <Text style={{ fontSize: 10.5, color: '#E0F2FE', lineHeight: 15, marginBottom: 6 }}>
-                      <Text style={{ fontWeight: '900', color: '#38BDF8' }}>🪞 Bilinç Seviyenizden Emin Değil misiniz? </Text>
-                      5 eksenli kör kalibrasyon ve canlı Vagus / Kumbhaka nefes tutma testi ile aktif bilinç katmanınızı %100&apos;e yakın doğrulukla ölçün.
-                    </Text>
-                  )}
+                <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                   <TouchableOpacity
                     onPress={() => router.push('/(dashboard)/kisisel-analizler/frekans-aynasi' as any)}
                     style={{
-                      backgroundColor: '#0EA5E9',
-                      borderRadius: 8,
-                      paddingVertical: 7,
+                      backgroundColor: 'rgba(14, 165, 233, 0.2)',
+                      borderWidth: 1,
+                      borderColor: 'rgba(14, 165, 233, 0.45)',
+                      borderRadius: 9,
+                      paddingVertical: 6,
                       paddingHorizontal: 10,
-                      alignSelf: 'flex-start',
                     }}
                   >
-                    <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#000' }}>
-                      🪞 {calibratedConsciousness ? 'Frekans Aynası Testini Yenile →' : 'Frekans Aynası Analizinde Test Et →'}
+                    <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#BAE6FD' }}>
+                      🪞 {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
                     </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setShowModeInfo((v) => !v)}
+                    style={{
+                      flexDirection: 'row',
+                      alignItems: 'center',
+                      gap: 4,
+                      backgroundColor: 'rgba(255,255,255,0.06)',
+                      borderRadius: 9,
+                      paddingVertical: 6,
+                      paddingHorizontal: 9,
+                    }}
+                  >
+                    <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#D1D5DB' }}>Not</Text>
+                    <Ionicons name={showModeInfo ? 'chevron-up' : 'chevron-down'} size={12} color="#D1D5DB" />
                   </TouchableOpacity>
                 </View>
 
-                <Text style={{ fontSize: 11, color: '#FDE68A', lineHeight: 16 }}>
-                  {dailyGuide.fivePillarSummary.frequencySafetyAlert}
-                </Text>
+                {showModeInfo && (
+                  <Text style={{ fontSize: 11, color: '#FDE68A', lineHeight: 16, marginTop: 8 }}>
+                    {dailyGuide.fivePillarSummary.frequencySafetyAlert}
+                  </Text>
+                )}
               </View>
 
               {showSchedulePanel && (
@@ -1799,225 +1885,238 @@ export default function GunlukRehberScreen() {
                 </View>
               )}
 
-              {/* 5'li Hızlı Reçete Kartları */}
-              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 10 }}>
-                <View
+              {/* TEK TIK BÜTÜNSEL SEANS KOKPİTİ (TEKRARSIZ ÖZET) */}
+              <View
+                style={{
+                  backgroundColor: 'rgba(0,0,0,0.55)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(212,175,55,0.35)',
+                  borderRadius: 14,
+                  padding: 11,
+                  gap: 9,
+                }}
+              >
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                  <View style={{ backgroundColor: 'rgba(212,175,55,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A' }}>
+                      🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
+                    </Text>
+                  </View>
+                  <View style={{ backgroundColor: 'rgba(14,165,233,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: '#BAE6FD' }}>
+                      🌬️ {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} Nefes
+                    </Text>
+                  </View>
+                  {dailyGuide.planetaryHourGuide.nextGoldenHour && (
+                    <View style={{ backgroundColor: 'rgba(245,158,11,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#FDE68A' }}>
+                        ★ Altın Saat: {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted}
+                      </Text>
+                    </View>
+                  )}
+                  <View style={{ backgroundColor: 'rgba(16,185,129,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                    <Text style={{ fontSize: 11, fontWeight: '800', color: '#A7F3D0' }}>
+                      🧭 {dailyGuide.directionTattvaGuide.compassDirectionTr.split(' (')[0]}
+                    </Text>
+                  </View>
+                </View>
+
+                <TouchableOpacity
+                  onPress={toggleHolisticSession}
                   style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(212,175,55,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
+                    backgroundColor:
+                      isBreathingActive && playingChakraHz !== null
+                        ? 'rgba(239,68,68,0.25)'
+                        : '#D4AF37',
+                    borderWidth: isBreathingActive && playingChakraHz !== null ? 1 : 0,
+                    borderColor: '#EF4444',
+                    borderRadius: 11,
+                    paddingVertical: 10,
+                    alignItems: 'center',
                   }}
                 >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#D4AF37' }}>
-                    1. AKTİF ÇAKRA DEVRESİ
+                  <Text
+                    style={{
+                      fontSize: 12.5,
+                      fontWeight: '900',
+                      color: isBreathingActive && playingChakraHz !== null ? '#FCA5A5' : '#000',
+                    }}
+                  >
+                    {isBreathingActive && playingChakraHz !== null
+                      ? '⏹ Seansı Durdur'
+                      : '▶ Tek Tık Bütünsel Seansı Başlat'}
                   </Text>
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* 1. BÖLÜM: 🗝️ GÜNÜN HERMETİK MÜHRÜ (KABALA • TAROT DEKAN • ELDER FUTHARK RUNE — DOKUN-AÇ) */}
+            <View style={[styles.layerCard, { borderColor: 'rgba(212,175,55,0.4)' }]}>
+              <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37', marginBottom: 2 }}>
+                🗝️ GÜNÜN HERMETİK MÜHRÜ • DOKUNARAK AÇIN
+              </Text>
+              <Text style={{ fontSize: 14.5, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
+                Kabala Sefirası, Dekan Tarotu &amp; Kadim Rune
+              </Text>
+
+              <View style={{ flexDirection: 'row', gap: 7 }}>
+                <TouchableOpacity
+                  onPress={() => setOpenHermeticTab((v) => (v === 'kabbalah' ? null : 'kabbalah'))}
+                  style={{
+                    flex: 1,
+                    backgroundColor: openHermeticTab === 'kabbalah' ? 'rgba(168,85,247,0.2)' : 'rgba(0,0,0,0.5)',
+                    borderWidth: 1,
+                    borderColor: openHermeticTab === 'kabbalah' ? '#C084FC' : 'rgba(255,255,255,0.12)',
+                    borderRadius: 12,
+                    padding: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#C084FC' }}>KABALA</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.kabbalah.colorHex }}>
+                      {dailyGuide.hermeticSeal.kabbalah.hebrewLetter}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.kabbalah.sefirahName}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.kabbalah.shortTag}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setOpenHermeticTab((v) => (v === 'tarot' ? null : 'tarot'))}
+                  style={{
+                    flex: 1,
+                    backgroundColor: openHermeticTab === 'tarot' ? 'rgba(245,158,11,0.2)' : 'rgba(0,0,0,0.5)',
+                    borderWidth: 1,
+                    borderColor: openHermeticTab === 'tarot' ? '#FBBF24' : 'rgba(255,255,255,0.12)',
+                    borderRadius: 12,
+                    padding: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#FBBF24' }}>TAROT</Text>
+                    <Text style={{ fontSize: 13 }}>{dailyGuide.hermeticSeal.tarotDecan.suitSymbol}</Text>
+                  </View>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.tarotDecan.cardName}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.tarotDecan.shortTag}
+                  </Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  onPress={() => setOpenHermeticTab((v) => (v === 'rune' ? null : 'rune'))}
+                  style={{
+                    flex: 1,
+                    backgroundColor: openHermeticTab === 'rune' ? 'rgba(6,182,212,0.2)' : 'rgba(0,0,0,0.5)',
+                    borderWidth: 1,
+                    borderColor: openHermeticTab === 'rune' ? '#22D3EE' : 'rgba(255,255,255,0.12)',
+                    borderRadius: 12,
+                    padding: 10,
+                  }}
+                >
+                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#22D3EE' }}>RUNE</Text>
+                    <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.rune.colorHex }}>
+                      {dailyGuide.hermeticSeal.rune.glyph}
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.rune.name}
+                  </Text>
+                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                    {dailyGuide.hermeticSeal.rune.shortTag}
+                  </Text>
+                </TouchableOpacity>
+              </View>
+
+              {openHermeticTab && (
+                <View
+                  style={{
+                    marginTop: 10,
+                    backgroundColor: 'rgba(0,0,0,0.6)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.14)',
+                    borderRadius: 12,
+                    padding: 11,
+                    gap: 6,
+                  }}
+                >
+                  {openHermeticTab === 'kabbalah' && (
+                    <>
+                      <Text style={{ fontSize: 12, fontWeight: '900', color: '#E9D5FF' }}>
+                        {dailyGuide.hermeticSeal.kabbalah.hebrewLetter} {dailyGuide.hermeticSeal.kabbalah.sefirahName} — {dailyGuide.hermeticSeal.kabbalah.sefirahTitleTr} ({dailyGuide.hermeticSeal.kabbalah.moonSignPath})
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#A7F3D0', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>✦ Işık: </Text>{dailyGuide.hermeticSeal.kabbalah.lightLesson}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FECDD3', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>⚠ Gölge: </Text>{dailyGuide.hermeticSeal.kabbalah.shadowAlert}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FDE68A', fontStyle: 'italic', lineHeight: 17 }}>
+                        🕯️ {dailyGuide.hermeticSeal.kabbalah.dailyIntention}
+                      </Text>
+                    </>
+                  )}
+                  {openHermeticTab === 'tarot' && (
+                    <>
+                      <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A' }}>
+                        {dailyGuide.hermeticSeal.tarotDecan.suitSymbol} {dailyGuide.hermeticSeal.tarotDecan.cardName} • {dailyGuide.hermeticSeal.tarotDecan.decanSourceLabel}
+                      </Text>
+                      <Text style={{ fontSize: 10.5, color: '#FCD34D' }}>{dailyGuide.hermeticSeal.tarotDecan.solarDecanBadge}</Text>
+                      <Text style={{ fontSize: 11.5, color: '#A7F3D0', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>✦ Işık: </Text>{dailyGuide.hermeticSeal.tarotDecan.lightLesson}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FECDD3', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>⚠ Gölge: </Text>{dailyGuide.hermeticSeal.tarotDecan.shadowAlert}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FDE68A', fontStyle: 'italic', lineHeight: 17 }}>
+                        🕯️ {dailyGuide.hermeticSeal.tarotDecan.dailyIntention}
+                      </Text>
+                    </>
+                  )}
+                  {openHermeticTab === 'rune' && (
+                    <>
+                      <Text style={{ fontSize: 12, fontWeight: '900', color: '#A5F3FC' }}>
+                        {dailyGuide.hermeticSeal.rune.glyph} {dailyGuide.hermeticSeal.rune.name} • {dailyGuide.hermeticSeal.rune.sourceLabel}
+                      </Text>
+                      <Text style={{ fontSize: 10.5, color: '#67E8F9' }}>{dailyGuide.hermeticSeal.rune.solarRuneBadge}</Text>
+                      <Text style={{ fontSize: 11.5, color: '#A7F3D0', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>✦ Işık: </Text>{dailyGuide.hermeticSeal.rune.lightLesson}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FECDD3', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>⚠ Gölge: </Text>{dailyGuide.hermeticSeal.rune.shadowAlert}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FDE68A', fontStyle: 'italic', lineHeight: 17 }}>
+                        🕯️ {dailyGuide.hermeticSeal.rune.dailyIntention}
+                      </Text>
+                    </>
+                  )}
+                </View>
+              )}
+            </View>
+
+            {/* 2. BÖLÜM: 🎵 ÇAKRA FREKANSI & CANLI NEFES SAYACI (DETAY DOKUN-AÇ) */}
+            <View style={[styles.layerCard, { borderColor: 'rgba(14,165,233,0.4)' }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37' }}>🎵 ÇAKRA FREKANSI &amp; NEFES</Text>
+                  <Text style={{ fontSize: 14.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
                     {dailyGuide.fivePillarSummary.activeChakrasSummary}
                   </Text>
                 </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(14,165,233,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
+                <TouchableOpacity
+                  onPress={() => setShowChakraDetails((v) => !v)}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.08)', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 8 }}
                 >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#38BDF8' }}>
-                    2. NEFES TEKNİĞİ
-                  </Text>
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    {dailyGuide.fivePillarSummary.breathTypeSummary}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(16,185,129,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
-                >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#34D399' }}>
-                    3. TOPRAKLANMA SÜRESİ
-                  </Text>
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    {dailyGuide.fivePillarSummary.groundingSummary}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(245,158,11,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
-                >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FBBF24' }}>
-                    4. GEZEGEN SAATİ (HORA)
-                  </Text>
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    {dailyGuide.directionTattvaGuide.rulingPlanetSymbol}{' '}
-                    {dailyGuide.fivePillarSummary.planetaryHourSummary}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(244,63,94,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                    flexDirection: 'row',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                  }}
-                >
-                  <View style={{ flex: 1, marginRight: 6 }}>
-                    <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FB7185' }}>
-                      5. GÜNÜN RENK REZONANSI
-                    </Text>
-                    <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                      {dailyGuide.fivePillarSummary.colorSummary}
-                    </Text>
-                  </View>
-                  <View
-                    style={{
-                      width: 18,
-                      height: 18,
-                      borderRadius: 9,
-                      backgroundColor: dailyGuide.fivePillarSummary.colorHex,
-                      borderWidth: 1.5,
-                      borderColor: '#FFF',
-                    }}
-                  />
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(20,184,166,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
-                >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#2DD4BF' }}>
-                    6. MEDİTASYON YÖNÜ & GEOMETRİ
-                  </Text>
-                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    🧭 {dailyGuide.fivePillarSummary.directionGeometrySummary}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(168,85,247,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
-                >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#C084FC' }}>
-                    7. MUDRA & BİJA MANTRA
-                  </Text>
-                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    🤲 {dailyGuide.fivePillarSummary.mudraMantraSummary}
-                  </Text>
-                </View>
-
-                <View
-                  style={{
-                    flex: 1,
-                    minWidth: '47%',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(99,102,241,0.4)',
-                    borderRadius: 12,
-                    padding: 9,
-                  }}
-                >
-                  <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#818CF8' }}>
-                    8. DOĞAL TAŞ & TÜTSÜ
-                  </Text>
-                  <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                    💎 {dailyGuide.fivePillarSummary.crystalAromaSummary}
-                  </Text>
-                </View>
+                  <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#E5E7EB' }}>{showChakraDetails ? 'Özet' : 'Detay'}</Text>
+                  <Ionicons name={showChakraDetails ? 'chevron-up' : 'chevron-down'} size={12} color="#E5E7EB" />
+                </TouchableOpacity>
               </View>
-
-              {dailyGuide.crystalAromaGuide.dailyRitualChecklist.map((step, idx) => (
-                <View
-                  key={`m-step-${idx}`}
-                  style={{
-                    flexDirection: 'row',
-                    alignItems: 'flex-start',
-                    backgroundColor: 'rgba(0,0,0,0.45)',
-                    borderRadius: 12,
-                    padding: 10,
-                    marginBottom: 7,
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.08)',
-                  }}
-                >
-                  <Ionicons
-                    name="checkmark-circle"
-                    size={16}
-                    color="#D4AF37"
-                    style={{ marginRight: 8, marginTop: 1 }}
-                  />
-                  <Text style={{ fontSize: 12.5, color: '#E5E7EB', lineHeight: 18, flex: 1 }}>
-                    {step}
-                  </Text>
-                </View>
-              ))}
-            </View>
-
-            {/* KATMAN 1: GÜNLÜK DERECELİ ÇAKRA & CANLI FREKANS ÇALAR */}
-            <View
-              style={[
-                styles.layerCard,
-                {
-                  borderColor:
-                    dailyGuide.chakraPrescription.mode === 'NATURAL_REST'
-                      ? 'rgba(16,185,129,0.45)'
-                      : 'rgba(212,175,55,0.5)',
-                },
-              ]}
-            >
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#D4AF37', marginBottom: 3 }}>
-                1. KATMAN • DİNA-GOCHAR GÜNLÜK DERECELİ ÇAKRA & FREKANS
-              </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 6 }}>
-                {dailyGuide.chakraPrescription.headline}
-              </Text>
-              <Text style={{ fontSize: 12.5, color: '#D1D5DB', lineHeight: 18, marginBottom: 12 }}>
-                {dailyGuide.chakraPrescription.explanation}
-              </Text>
 
               {dailyGuide.chakraPrescription.recommendedChakras.map((item, idx) => {
                 const isThisPlaying = playingChakraHz === item.hz;
@@ -2026,259 +2125,68 @@ export default function GunlukRehberScreen() {
                     key={`m-chk-${item.chakraId}-${idx}`}
                     style={{
                       backgroundColor: 'rgba(0,0,0,0.5)',
-                      borderRadius: 14,
-                      padding: 12,
+                      borderRadius: 12,
+                      padding: 10,
                       marginBottom: 8,
                       borderWidth: 1,
                       borderColor: isThisPlaying ? item.color : 'rgba(255,255,255,0.1)',
                     }}
                   >
-                    <View
-                      style={{
-                        flexDirection: 'row',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        marginBottom: 6,
-                      }}
-                    >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
                       <View style={{ flex: 1, marginRight: 8 }}>
-                        <Text
-                          style={{
-                            fontSize: 10.5,
-                            fontWeight: '800',
-                            color: item.color,
-                            marginBottom: 2,
-                          }}
-                        >
-                          {dailyGuide.chakraPrescription.recommendedChakras.length > 1
-                            ? `${idx + 1}. ÇAKRA ODAĞI • `
-                            : ''}
+                        <Text style={{ fontSize: 10, fontWeight: '800', color: item.color }} numberOfLines={1}>
                           {item.planetSource}
                         </Text>
-                        <Text style={{ fontSize: 14, fontWeight: '800', color: '#FFF' }}>
-                          {item.fullName} ({item.hz} Hz)
+                        <Text style={{ fontSize: 13.5, fontWeight: '800', color: '#FFF' }}>
+                          {item.shortName} • {item.hz} Hz
                         </Text>
                       </View>
-
                       <TouchableOpacity
                         onPress={() => toggleChakraFrequency(item.hz)}
                         style={{
-                          backgroundColor: isThisPlaying
-                            ? 'rgba(239,68,68,0.22)'
-                            : 'rgba(212,175,55,0.22)',
-                          borderWidth: 1.2,
+                          backgroundColor: isThisPlaying ? 'rgba(239,68,68,0.22)' : 'rgba(212,175,55,0.22)',
+                          borderWidth: 1,
                           borderColor: isThisPlaying ? '#EF4444' : '#D4AF37',
-                          borderRadius: 10,
-                          paddingHorizontal: 11,
-                          paddingVertical: 7,
+                          borderRadius: 9,
+                          paddingHorizontal: 10,
+                          paddingVertical: 6,
                           flexDirection: 'row',
                           alignItems: 'center',
-                          gap: 5,
+                          gap: 4,
                         }}
                       >
-                        <Ionicons
-                          name={isThisPlaying ? 'stop-circle' : 'play-circle'}
-                          size={16}
-                          color={isThisPlaying ? '#F87171' : '#FDE68A'}
-                        />
-                        <Text
-                          style={{
-                            fontSize: 11.5,
-                            fontWeight: '800',
-                            color: isThisPlaying ? '#F87171' : '#FDE68A',
-                          }}
-                        >
-                          {isThisPlaying ? 'Durdur' : `${item.hz} Hz Aç`}
+                        <Ionicons name={isThisPlaying ? 'stop-circle' : 'play-circle'} size={15} color={isThisPlaying ? '#F87171' : '#FDE68A'} />
+                        <Text style={{ fontSize: 11, fontWeight: '800', color: isThisPlaying ? '#F87171' : '#FDE68A' }}>
+                          {isThisPlaying ? 'Durdur' : `${item.hz} Hz`}
                         </Text>
                       </TouchableOpacity>
                     </View>
-                    <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
-                      {item.reason}
-                    </Text>
+                    {showChakraDetails && (
+                      <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17, marginTop: 6 }}>
+                        {item.reason}
+                      </Text>
+                    )}
                   </View>
                 );
               })}
-            </View>
 
-            {/* KATMAN 2: O GÜN MEDİTASYON İÇİN EN ETKİLİ GEZEGEN SAATİ (HORA) */}
-            <View style={[styles.layerCard, { borderColor: 'rgba(245,158,11,0.45)' }]}>
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#FBBF24', marginBottom: 3 }}>
-                2. KATMAN • KELDANİ GEZEGEN SAATİ (HORA) ZAMANLAYICISI
-              </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 8 }}>
-                En Etkili Meditasyon Vakitleri (
-                {dailyGuide.planetaryHourGuide.targetPlanetsTr.join(' & ')})
-              </Text>
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  flexWrap: 'wrap',
-                  gap: 6,
-                  marginBottom: 10,
-                }}
-              >
-                <View style={styles.metaChip}>
-                  <Text style={styles.metaChipText}>
-                    ☀️ Doğuş: {dailyGuide.planetaryHourGuide.sunriseFormatted}
-                  </Text>
-                </View>
-                <View style={styles.metaChip}>
-                  <Text style={styles.metaChipText}>
-                    🌙 Batış: {dailyGuide.planetaryHourGuide.sunsetFormatted}
-                  </Text>
-                </View>
-                <View style={styles.metaChip}>
-                  <Text style={styles.metaChipText}>
-                    Günün Hâkimi: {dailyGuide.planetaryHourGuide.dayRulerSymbol}{' '}
-                    {dailyGuide.planetaryHourGuide.dayRulerTr}
-                  </Text>
-                </View>
-              </View>
-
-              <Text style={{ fontSize: 12.5, color: '#D1D5DB', lineHeight: 18, marginBottom: 12 }}>
-                {dailyGuide.planetaryHourGuide.guidanceText}
-              </Text>
-
-              {dailyGuide.planetaryHourGuide.nextGoldenHour && (
-                <View
-                  style={{
-                    backgroundColor: 'rgba(212,175,55,0.16)',
-                    borderWidth: 1,
-                    borderColor: '#D4AF37',
-                    borderRadius: 14,
-                    padding: 12,
-                    marginBottom: 12,
-                    flexDirection: 'row',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <View style={{ flex: 1, marginRight: 8 }}>
-                    <Text style={{ fontSize: 10, fontWeight: '900', color: '#FDE68A' }}>
-                      ★ ÖNERİLEN SIRADAKİ ALTIN MEDİTASYON SAATİ
-                    </Text>
-                    <Text style={{ fontSize: 15, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.symbol}{' '}
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.planetTr} Saati
-                    </Text>
-                    <Text style={{ fontSize: 11, color: '#FDE68A', marginTop: 2 }}>
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.goldenReason}
-                    </Text>
-                  </View>
-                  <View style={{ alignItems: 'flex-end' }}>
-                    <Text style={{ fontSize: 13.5, fontWeight: '900', color: '#FDE68A' }}>
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted} -{' '}
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.endFormatted}
-                    </Text>
-                    <Text style={{ fontSize: 10.5, color: '#D1D5DB', marginTop: 2 }}>
-                      {dailyGuide.planetaryHourGuide.nextGoldenHour.isDay
-                        ? '☀️ Gündüz'
-                        : '🌙 Gece'}
-                    </Text>
-                  </View>
-                </View>
-              )}
-
-              <Text
-                style={{
-                  fontSize: 11.5,
-                  fontWeight: '800',
-                  color: '#E5E7EB',
-                  marginBottom: 8,
-                }}
-              >
-                Günün Tüm Altın Meditasyon Vakitleri (
-                {dailyGuide.planetaryHourGuide.goldenHours.length} Vakit):
-              </Text>
-              {dailyGuide.planetaryHourGuide.goldenHours.map(renderHoraRow)}
-
-              <TouchableOpacity
-                onPress={() => setShowFullHoraTable((v) => !v)}
-                style={{
-                  marginTop: 6,
-                  backgroundColor: 'rgba(255,255,255,0.07)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.14)',
-                  borderRadius: 10,
-                  paddingVertical: 10,
-                  alignItems: 'center',
-                }}
-              >
-                <Text style={{ fontSize: 12, fontWeight: '700', color: '#FDE68A' }}>
-                  {showFullHoraTable
-                    ? '▲ 24 Saatlik Tam Gezegen Saatleri Tablosunu Gizle'
-                    : '▼ 24 Saatlik Tam Gezegen Saatleri Tablosunu Gör'}
-                </Text>
-              </TouchableOpacity>
-
-              {showFullHoraTable && (
-                <View style={{ marginTop: 12 }}>
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '800',
-                      color: '#FBBF24',
-                      marginBottom: 6,
-                    }}
-                  >
-                    ☀️ Gündüz Gezegen Saatleri (1 - 12)
-                  </Text>
-                  {dailyGuide.planetaryHourGuide.allDayHours.map(renderHoraRow)}
-
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '800',
-                      color: '#818CF8',
-                      marginTop: 10,
-                      marginBottom: 6,
-                    }}
-                  >
-                    🌙 Gece Gezegen Saatleri (1 - 12)
-                  </Text>
-                  {dailyGuide.planetaryHourGuide.allNightHours.map(renderHoraRow)}
-                </View>
-              )}
-            </View>
-
-            {/* KATMAN 3: SWARA YOGA BURUN KANALI & CANLI PRANAYAMA NEFES SAYACI */}
-            <View style={[styles.layerCard, { borderColor: 'rgba(14,165,233,0.45)' }]}>
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#38BDF8', marginBottom: 3 }}>
-                3. KATMAN • SWARA YOGA BURUN KANALI & PRANAYAMA NEFESİ
-              </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 3 }}>
-                {dailyGuide.breathGuide.pranayamaName}
-              </Text>
-              <Text style={{ fontSize: 12, color: '#7DD3FC', fontWeight: '700', marginBottom: 8 }}>
-                {dailyGuide.breathGuide.activeNostrilBadge}
-              </Text>
-              <Text style={{ fontSize: 12.5, color: '#D1D5DB', lineHeight: 18, marginBottom: 12 }}>
-                {dailyGuide.breathGuide.whyThisBreath}
-              </Text>
-
-              {/* İnteraktif Canlı Nefes Sayacı Kutusu */}
+              {/* Canlı Nefes Sayacı */}
               <View
                 style={{
                   backgroundColor: 'rgba(14,165,233,0.12)',
-                  borderWidth: 1.2,
-                  borderColor: isBreathingActive ? '#34D399' : 'rgba(14,165,233,0.4)',
-                  borderRadius: 16,
-                  padding: 14,
+                  borderWidth: 1,
+                  borderColor: isBreathingActive ? '#34D399' : 'rgba(14,165,233,0.35)',
+                  borderRadius: 14,
+                  padding: 12,
                   alignItems: 'center',
-                  marginBottom: 12,
+                  marginTop: 4,
                 }}
               >
-                <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#7DD3FC', marginBottom: 8 }}>
-                  CANLI PRANAYAMA NEFES SAYACI ({dailyGuide.breathGuide.inhaleSec} -{' '}
-                  {dailyGuide.breathGuide.holdSec} - {dailyGuide.breathGuide.exhaleSec} SN)
-                </Text>
-
                 <View
                   style={{
-                    width: 116,
-                    height: 116,
-                    borderRadius: 58,
+                    width: 100,
+                    height: 100,
+                    borderRadius: 50,
                     borderWidth: 3,
                     borderColor: !isBreathingActive
                       ? '#38BDF8'
@@ -2290,30 +2198,24 @@ export default function GunlukRehberScreen() {
                     backgroundColor: 'rgba(0,0,0,0.55)',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    marginBottom: 12,
+                    marginBottom: 10,
                   }}
                 >
                   {isBreathingActive ? (
                     <>
-                      <Text style={{ fontSize: 11, fontWeight: '900', color: '#E5E7EB' }}>
-                        {breathPhase === 'INHALE'
-                          ? 'NEFES AL'
-                          : breathPhase === 'HOLD'
-                            ? 'MERKEZDE TUT'
-                            : 'YAVAŞÇA VER'}
+                      <Text style={{ fontSize: 10, fontWeight: '900', color: '#E5E7EB' }}>
+                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'VER'}
                       </Text>
-                      <Text style={{ fontSize: 26, fontWeight: '900', color: '#FFF' }}>
-                        {breathSecondsLeft} sn
-                      </Text>
-                      <Text style={{ fontSize: 10, fontWeight: '700', color: '#7DD3FC' }}>
-                        Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
+                      <Text style={{ fontSize: 22, fontWeight: '900', color: '#FFF' }}>{breathSecondsLeft} sn</Text>
+                      <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#7DD3FC' }}>
+                        Tur {breathRound}/{dailyGuide.breathGuide.recommendedRounds}
                       </Text>
                     </>
                   ) : (
                     <>
-                      <Ionicons name="leaf-outline" size={26} color="#38BDF8" />
-                      <Text style={{ fontSize: 12, fontWeight: '800', color: '#FFF', marginTop: 4 }}>
-                        {dailyGuide.breathGuide.recommendedRounds} Tur
+                      <Ionicons name="leaf-outline" size={22} color="#38BDF8" />
+                      <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                        {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} sn
                       </Text>
                     </>
                   )}
@@ -2325,303 +2227,284 @@ export default function GunlukRehberScreen() {
                     backgroundColor: isBreathingActive ? 'rgba(239,68,68,0.22)' : '#0EA5E9',
                     borderWidth: isBreathingActive ? 1 : 0,
                     borderColor: '#EF4444',
-                    paddingHorizontal: 18,
-                    paddingVertical: 10,
-                    borderRadius: 12,
-                    width: '100%',
-                    alignItems: 'center',
-                    marginBottom: 8,
-                  }}
-                >
-                  <Text
-                    style={{
-                      fontSize: 12.5,
-                      fontWeight: '900',
-                      color: isBreathingActive ? '#FCA5A5' : '#000',
-                    }}
-                  >
-                    {isBreathingActive
-                      ? '⏹ Nefes Sayacını Durdur'
-                      : '▶ Sadece Nefes Sayacını Başlat'}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={toggleHolisticSession}
-                  style={{
-                    backgroundColor:
-                      isBreathingActive && playingChakraHz !== null
-                        ? 'rgba(239,68,68,0.22)'
-                        : 'rgba(212,175,55,0.22)',
-                    borderWidth: 1,
-                    borderColor:
-                      isBreathingActive && playingChakraHz !== null ? '#EF4444' : '#D4AF37',
-                    paddingHorizontal: 14,
-                    paddingVertical: 10,
-                    borderRadius: 12,
+                    paddingVertical: 9,
+                    borderRadius: 10,
                     width: '100%',
                     alignItems: 'center',
                   }}
                 >
-                  <Text
-                    style={{
-                      fontSize: 12,
-                      fontWeight: '900',
-                      color:
-                        isBreathingActive && playingChakraHz !== null ? '#FCA5A5' : '#FDE68A',
-                    }}
-                  >
-                    {isBreathingActive && playingChakraHz !== null
-                      ? '⏹ Bütünsel Seansı (Ses + Nefes) Durdur'
-                      : `🧘 Bütünsel Seans (${dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528
-                      } Hz + Nefes) Başlat`}
+                  <Text style={{ fontSize: 12, fontWeight: '900', color: isBreathingActive ? '#FCA5A5' : '#000' }}>
+                    {isBreathingActive ? '⏹ Nefesi Durdur' : '▶ Nefes Sayacını Başlat'}
                   </Text>
                 </TouchableOpacity>
               </View>
 
-              {dailyGuide.breathGuide.stepByStep.map((st, idx) => (
-                <Text
-                  key={`m-bst-${idx}`}
-                  style={{ fontSize: 12, color: '#E5E7EB', lineHeight: 18, marginBottom: 6 }}
-                >
-                  <Text style={{ fontWeight: '900', color: '#38BDF8' }}>{idx + 1}. </Text>
-                  {st}
+              <TouchableOpacity
+                onPress={() => setShowBreathSteps((v) => !v)}
+                style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 10, paddingTop: 8, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.08)' }}
+              >
+                <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#7DD3FC', flex: 1 }}>
+                  🌬️ {dailyGuide.breathGuide.pranayamaName} — Adımlar
                 </Text>
-              ))}
-            </View>
-
-            {/* KATMAN 4: PARMAK MÜHRÜ (HASTA MUDRA) & BİJA MANTRA */}
-            <View style={[styles.layerCard, { borderColor: 'rgba(168,85,247,0.45)' }]}>
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#C084FC', marginBottom: 3 }}>
-                4. KATMAN • PARMAK MÜHRÜ (HASTA MUDRA) & BİJA MANTRA
-              </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
-                Sinir Sistemi & Meridyen Kilidi
-              </Text>
-
-              {dailyGuide.mudraMantraList.map((mm, idx) => (
-                <View
-                  key={`m-mm-${mm.chakraId}-${idx}`}
-                  style={{
-                    backgroundColor: 'rgba(0,0,0,0.5)',
-                    borderRadius: 14,
-                    padding: 12,
-                    marginBottom: 10,
-                    borderWidth: 1,
-                    borderColor: mm.color + '55',
-                  }}
-                >
-                  <View
-                    style={{
-                      flexDirection: 'row',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      flexWrap: 'wrap',
-                      gap: 6,
-                      marginBottom: 6,
-                    }}
-                  >
-                    <Text style={{ fontSize: 11.5, fontWeight: '900', color: mm.color }}>
-                      {mm.chakraShortName} ({mm.hz} Hz)
+                <Ionicons name={showBreathSteps ? 'chevron-up' : 'chevron-down'} size={14} color="#7DD3FC" />
+              </TouchableOpacity>
+              {showBreathSteps && (
+                <View style={{ marginTop: 8, gap: 5 }}>
+                  <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 16 }}>{dailyGuide.breathGuide.whyThisBreath}</Text>
+                  {dailyGuide.breathGuide.stepByStep.map((st, idx) => (
+                    <Text key={`m-bst-${idx}`} style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
+                      <Text style={{ fontWeight: '900', color: '#38BDF8' }}>{idx + 1}. </Text>{st}
                     </Text>
-                    <View
-                      style={{
-                        backgroundColor: 'rgba(212,175,55,0.18)',
-                        borderWidth: 1,
-                        borderColor: 'rgba(212,175,55,0.4)',
-                        paddingHorizontal: 8,
-                        paddingVertical: 3,
-                        borderRadius: 8,
-                      }}
-                    >
-                      <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A' }}>
-                        🕉️ Mantra: {mm.bijaMantra} ({mm.mantraRepetitions})
-                      </Text>
-                    </View>
-                  </View>
-
-                  <Text style={{ fontSize: 14.5, fontWeight: '800', color: '#FFF', marginBottom: 3 }}>
-                    ✋ {mm.mudraName}
-                  </Text>
-                  <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 18, marginBottom: 8 }}>
-                    {mm.handPosture}
-                  </Text>
-                  <Text style={{ fontSize: 11.5, color: '#FDE68A', fontWeight: '700', marginBottom: 4 }}>
-                    🔊 {mm.mantraPronunciation}
-                  </Text>
-                  <Text style={{ fontSize: 12, color: '#9CA3AF', lineHeight: 17 }}>
-                    {mm.meditationFocus}
-                  </Text>
+                  ))}
                 </View>
-              ))}
+              )}
             </View>
 
-            {/* KATMAN 5: MEDİTASYON OTURUŞ YÖNÜ (DİG-SHUDDHİ) & TATTVA GEOMETRİSİ */}
-            <View style={[styles.layerCard, { borderColor: 'rgba(16,185,129,0.45)' }]}>
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#34D399', marginBottom: 3 }}>
-                5. KATMAN • DİG-SHUDDHİ PUSULA YÖNÜ & TATTVA GEOMETRİSİ
-              </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
-                Oturuş Yönünüz: {dailyGuide.directionTattvaGuide.compassDirectionTr}
-              </Text>
-
-              <View
-                style={{
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  backgroundColor: 'rgba(0,0,0,0.5)',
-                  borderRadius: 14,
-                  padding: 12,
-                  marginBottom: 10,
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.1)',
-                }}
+            {/* 3. BÖLÜM: ⏳ KELDANİ GEZEGEN SAATLERİ (KOMPAKT + DOKUN-AÇ) */}
+            <View style={[styles.layerCard, { borderColor: 'rgba(245,158,11,0.4)' }]}>
+              <TouchableOpacity
+                onPress={() => setShowHoraDetails((v) => !v)}
+                style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}
               >
+                <View style={{ flex: 1, marginRight: 8 }}>
+                  <Text style={{ fontSize: 10, fontWeight: '900', color: '#FBBF24' }}>
+                    ⏳ KELDANİ GEZEGEN SAATLERİ • ☀️ {dailyGuide.planetaryHourGuide.sunriseFormatted} / 🌙 {dailyGuide.planetaryHourGuide.sunsetFormatted}
+                  </Text>
+                  <Text style={{ fontSize: 13.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
+                    Günün Hâkimi: {dailyGuide.planetaryHourGuide.dayRulerSymbol} {dailyGuide.planetaryHourGuide.dayRulerTr}
+                  </Text>
+                </View>
+                <Ionicons name={showHoraDetails ? 'chevron-up' : 'chevron-down'} size={16} color="#FDE68A" />
+              </TouchableOpacity>
+
+              {dailyGuide.planetaryHourGuide.nextGoldenHour && (
                 <View
                   style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 14,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    backgroundColor: dailyGuide.directionTattvaGuide.tattvaColorHex + '22',
+                    backgroundColor: 'rgba(212,175,55,0.16)',
                     borderWidth: 1,
-                    borderColor: dailyGuide.directionTattvaGuide.tattvaColorHex + '66',
-                    marginRight: 12,
+                    borderColor: 'rgba(212,175,55,0.5)',
+                    borderRadius: 12,
+                    padding: 10,
+                    flexDirection: 'row',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
                   }}
                 >
-                  <Text
-                    style={{
-                      fontSize: 22,
-                      fontWeight: '900',
-                      color: dailyGuide.directionTattvaGuide.tattvaColorHex,
-                    }}
-                  >
-                    {dailyGuide.directionTattvaGuide.tattvaSymbol}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: 10,
-                      fontWeight: '800',
-                      color: dailyGuide.directionTattvaGuide.tattvaColorHex,
-                    }}
-                  >
-                    {dailyGuide.directionTattvaGuide.compassCode} (
-                    {dailyGuide.directionTattvaGuide.compassAngleDeg}°)
+                  <View style={{ flex: 1, marginRight: 8 }}>
+                    <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FDE68A' }}>★ ALTIN MEDİTASYON SAATİ</Text>
+                    <Text style={{ fontSize: 13.5, fontWeight: '900', color: '#FFF', marginTop: 1 }}>
+                      {dailyGuide.planetaryHourGuide.nextGoldenHour.symbol} {dailyGuide.planetaryHourGuide.nextGoldenHour.planetTr} Saati
+                    </Text>
+                  </View>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FDE68A' }}>
+                    {dailyGuide.planetaryHourGuide.nextGoldenHour.startFormatted}–{dailyGuide.planetaryHourGuide.nextGoldenHour.endFormatted}
                   </Text>
                 </View>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#6EE7B7' }}>
-                    {dailyGuide.directionTattvaGuide.sanskritDirectionName}
-                  </Text>
-                  <Text style={{ fontSize: 13.5, fontWeight: '800', color: '#FFF', marginTop: 2 }}>
-                    {dailyGuide.directionTattvaGuide.tattvaName} •{' '}
-                    {dailyGuide.directionTattvaGuide.tattvaGeometryName}
-                  </Text>
-                  <Text style={{ fontSize: 11.5, color: '#9CA3AF', marginTop: 2 }}>
-                    {dailyGuide.directionTattvaGuide.tattvaElementTr}
-                  </Text>
-                </View>
-              </View>
+              )}
 
-              <Text style={{ fontSize: 12.5, color: '#D1D5DB', lineHeight: 18 }}>
-                {dailyGuide.directionTattvaGuide.visualizationGuide}
-              </Text>
+              {showHoraDetails && (
+                <View style={{ marginTop: 10 }}>
+                  <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17, marginBottom: 8 }}>
+                    {dailyGuide.planetaryHourGuide.guidanceText}
+                  </Text>
+                  {dailyGuide.planetaryHourGuide.goldenHours.map(renderHoraRow)}
+                  <TouchableOpacity
+                    onPress={() => setShowFullHoraTable((v) => !v)}
+                    style={{
+                      marginTop: 6,
+                      backgroundColor: 'rgba(255,255,255,0.07)',
+                      borderRadius: 9,
+                      paddingVertical: 8,
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ fontSize: 11.5, fontWeight: '700', color: '#FDE68A' }}>
+                      {showFullHoraTable ? '▲ 24 Saatlik Tabloyu Gizle' : '▼ 24 Saatlik Tam Tabloyu Gör'}
+                    </Text>
+                  </TouchableOpacity>
+                  {showFullHoraTable && (
+                    <View style={{ marginTop: 10 }}>
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FBBF24', marginBottom: 6 }}>☀️ Gündüz (1–12)</Text>
+                      {dailyGuide.planetaryHourGuide.allDayHours.map(renderHoraRow)}
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#818CF8', marginTop: 8, marginBottom: 6 }}>🌙 Gece (1–12)</Text>
+                      {dailyGuide.planetaryHourGuide.allNightHours.map(renderHoraRow)}
+                    </View>
+                  )}
+                </View>
+              )}
             </View>
 
-            {/* KATMAN 6: DOĞAL TAŞ / KRİSTAL, TÜTSÜ & RENK REZONANSI */}
-            <View style={[styles.layerCard, { borderColor: 'rgba(244,63,94,0.45)' }]}>
-              <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#FB7185', marginBottom: 3 }}>
-                6. KATMAN • DOĞAL TAŞ, TÜTSÜ & FREKANS RENGİ REÇETESİ
+            {/* 4. BÖLÜM: ✨ SEMBOLİK PRATİK KARTLARI (4'LÜ DOKUN-AÇ) */}
+            <View style={[styles.layerCard, { borderColor: 'rgba(168,85,247,0.38)' }]}>
+              <Text style={{ fontSize: 10, fontWeight: '900', color: '#C084FC', marginBottom: 8 }}>
+                ✨ SEMBOLİK PRATİKLER • TARİF İÇİN KARTA DOKUNUN
               </Text>
-              <Text style={{ fontSize: 16, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
-                Günün Kristal, Aromaterapi & Bitki İksiri
-              </Text>
-
-              <View style={{ marginBottom: 10 }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FDA4AF', marginBottom: 6 }}>
-                  💎 Önerilen Doğal Taşlar:
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {dailyGuide.crystalAromaGuide.primaryCrystals.map((cr, i) => (
-                    <View
-                      key={`m-cr-${i}`}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                {[
+                  { key: 'mudra', label: '🤲 MUDRA', val: dailyGuide.fivePillarSummary.mudraMantraSummary, col: '#C084FC' },
+                  { key: 'direction', label: '🧭 YÖN & TATTVA', val: dailyGuide.fivePillarSummary.directionGeometrySummary, col: '#34D399' },
+                  { key: 'crystal', label: '💎 TAŞ & TÜTSÜ', val: dailyGuide.fivePillarSummary.crystalAromaSummary, col: '#FB7185' },
+                  { key: 'color', label: '🎨 TOPRAKLANMA', val: dailyGuide.fivePillarSummary.groundingSummary, col: '#FBBF24' },
+                ].map((card) => {
+                  const active = openPracticeTab === card.key;
+                  return (
+                    <TouchableOpacity
+                      key={card.key}
+                      onPress={() => setOpenPracticeTab((v) => (v === card.key ? null : (card.key as any)))}
                       style={{
-                        backgroundColor: 'rgba(244,63,94,0.15)',
+                        flex: 1,
+                        minWidth: '47%',
+                        backgroundColor: active ? card.col + '22' : 'rgba(0,0,0,0.5)',
                         borderWidth: 1,
-                        borderColor: 'rgba(244,63,94,0.35)',
-                        paddingHorizontal: 10,
-                        paddingVertical: 5,
-                        borderRadius: 8,
+                        borderColor: active ? card.col : 'rgba(255,255,255,0.12)',
+                        borderRadius: 11,
+                        padding: 9,
                       }}
                     >
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#FFE4E6' }}>
-                        {cr}
+                      <Text style={{ fontSize: 9.5, fontWeight: '900', color: card.col }}>{card.label}</Text>
+                      <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FFF', marginTop: 2 }} numberOfLines={1}>
+                        {card.val}
                       </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {openPracticeTab === 'mudra' && (
+                <View style={{ marginTop: 10, gap: 8 }}>
+                  {dailyGuide.mudraMantraList.map((mm, idx) => (
+                    <View key={`m-mm-${mm.chakraId}-${idx}`} style={{ backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 11, padding: 10, borderWidth: 1, borderColor: 'rgba(168,85,247,0.3)' }}>
+                      <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF' }}>✋ {mm.mudraName} • 🕉️ {mm.bijaMantra} ({mm.mantraRepetitions})</Text>
+                      <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17, marginTop: 4 }}>{mm.handPosture}</Text>
+                      <Text style={{ fontSize: 11, color: '#FDE68A', marginTop: 4 }}>{mm.mantraPronunciation} — {mm.meditationFocus}</Text>
                     </View>
                   ))}
                 </View>
-              </View>
+              )}
 
-              <View style={{ marginBottom: 10 }}>
-                <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FDE68A', marginBottom: 6 }}>
-                  🌿 Tütsü & Uçucu Yağlar:
-                </Text>
-                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  {dailyGuide.crystalAromaGuide.incenseAndOils.map((inc, i) => (
-                    <View
-                      key={`m-inc-${i}`}
+              {openPracticeTab === 'direction' && (
+                <View style={{ marginTop: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 11, padding: 10, borderWidth: 1, borderColor: 'rgba(16,185,129,0.3)' }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#6EE7B7' }}>
+                    {dailyGuide.directionTattvaGuide.tattvaSymbol} {dailyGuide.directionTattvaGuide.compassDirectionTr} • {dailyGuide.directionTattvaGuide.tattvaName}
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17, marginTop: 4 }}>
+                    {dailyGuide.directionTattvaGuide.visualizationGuide}
+                  </Text>
+                </View>
+              )}
+
+              {openPracticeTab === 'crystal' && (
+                <View style={{ marginTop: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 11, padding: 10, borderWidth: 1, borderColor: 'rgba(244,63,94,0.3)', gap: 5 }}>
+                  <Text style={{ fontSize: 11.5, color: '#FFE4E6', fontWeight: '800' }}>
+                    💎 {dailyGuide.crystalAromaGuide.primaryCrystals.join(' • ')}
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: '#FEF3C7', fontWeight: '700' }}>
+                    🌿 {dailyGuide.crystalAromaGuide.incenseAndOils.join(' • ')}
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>{dailyGuide.crystalAromaGuide.crystalPlacement}</Text>
+                  <Text style={{ fontSize: 11.5, color: '#A7F3D0' }}>🍵 {dailyGuide.crystalAromaGuide.herbalTeaOrElixir}</Text>
+                </View>
+              )}
+
+              {openPracticeTab === 'color' && (
+                <View style={{ marginTop: 10, backgroundColor: 'rgba(0,0,0,0.55)', borderRadius: 11, padding: 10, borderWidth: 1, borderColor: 'rgba(245,158,11,0.3)', gap: 4 }}>
+                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FDE68A' }}>
+                    🎨 {dailyGuide.crystalAromaGuide.colorToneName} • {dailyGuide.crystalAromaGuide.groundingDurationLabel}
+                  </Text>
+                  <Text style={{ fontSize: 11.5, color: '#D1D5DB', lineHeight: 17 }}>{dailyGuide.crystalAromaGuide.colorReason}</Text>
+                </View>
+              )}
+            </View>
+
+            {/* 5. BÖLÜM: 🪞 3 SANİYELİK GÜNLÜK REZONANS AYNASI */}
+            <View style={[styles.layerCard, { borderColor: 'rgba(56,189,248,0.4)' }]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+                <Text style={{ fontSize: 10, fontWeight: '900', color: '#38BDF8' }}>🪞 3 SANİYELİK REZONANS AYNASI</Text>
+                {resonanceStats.total > 0 && (
+                  <TouchableOpacity
+                    onPress={() => setShowResonanceHistory((v) => !v)}
+                    style={{ backgroundColor: 'rgba(16,185,129,0.2)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: '800', color: '#6EE7B7' }}>
+                      {resonanceStats.total} gün • %{resonanceStats.rate} uyum
+                    </Text>
+                  </TouchableOpacity>
+                )}
+              </View>
+              <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#FFF', marginBottom: 8 }}>
+                Bugünün teması ({dailyGuide.hermeticSeal.kabbalah.sefirahName} • {dailyGuide.hermeticSeal.tarotDecan.cardName}) nasıl yankı buldu?
+              </Text>
+
+              <View style={{ flexDirection: 'row', gap: 6 }}>
+                {(
+                  [
+                    { id: 'EXACT', label: '🎯 Birebir', col: '#34D399' },
+                    { id: 'PARTIAL', label: '🌗 Kısmen', col: '#FBBF24' },
+                    { id: 'DIFFERENT', label: '🌫️ Farklı', col: '#CBD5E1' },
+                  ] as const
+                ).map((opt) => {
+                  const sel = resonanceLog[appliedDateStr]?.rating === opt.id;
+                  return (
+                    <TouchableOpacity
+                      key={opt.id}
+                      onPress={() => saveResonanceEntry(opt.id)}
                       style={{
-                        backgroundColor: 'rgba(245,158,11,0.15)',
+                        flex: 1,
+                        paddingVertical: 8,
+                        borderRadius: 10,
                         borderWidth: 1,
-                        borderColor: 'rgba(245,158,11,0.35)',
-                        paddingHorizontal: 10,
-                        paddingVertical: 5,
-                        borderRadius: 8,
+                        alignItems: 'center',
+                        backgroundColor: sel ? opt.col : 'rgba(255,255,255,0.06)',
+                        borderColor: sel ? opt.col : 'rgba(255,255,255,0.14)',
                       }}
                     >
-                      <Text style={{ fontSize: 12, fontWeight: '700', color: '#FEF3C7' }}>
-                        {inc}
+                      <Text style={{ fontSize: 11, fontWeight: '900', color: sel ? '#000' : '#FFF' }}>
+                        {opt.label}
                       </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {resonanceLog[appliedDateStr] && (
+                <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
+                  <TextInput
+                    style={[styles.input, { flex: 1, marginBottom: 0, paddingVertical: 8, fontSize: 12 }]}
+                    value={resonanceNoteDraft}
+                    onChangeText={setResonanceNoteDraft}
+                    onEndEditing={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                    placeholder="İsteğe bağlı 1 cümle not..."
+                    placeholderTextColor="#6B7280"
+                  />
+                  <TouchableOpacity
+                    onPress={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                    style={{ backgroundColor: 'rgba(14,165,233,0.25)', borderWidth: 1, borderColor: '#38BDF8', borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center' }}
+                  >
+                    <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#BAE6FD' }}>✓</Text>
+                  </TouchableOpacity>
+                </View>
+              )}
+
+              {showResonanceHistory && resonanceStats.entries.length > 0 && (
+                <View style={{ marginTop: 10, gap: 6 }}>
+                  {resonanceStats.entries.slice(0, 10).map((entry) => (
+                    <View key={entry.dateStr} style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 9, padding: 8 }}>
+                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                        <Text style={{ fontSize: 11, fontWeight: '900', color: '#FFF' }}>{entry.dateStr}</Text>
+                        <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#6EE7B7' }}>
+                          {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+                        </Text>
+                      </View>
+                      <Text style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{entry.sealSummary}</Text>
+                      {entry.note ? <Text style={{ fontSize: 10.5, color: '#E5E7EB', fontStyle: 'italic', marginTop: 2 }}>“{entry.note}”</Text> : null}
                     </View>
                   ))}
                 </View>
-              </View>
-
-              <View
-                style={{
-                  backgroundColor: 'rgba(0,0,0,0.45)',
-                  borderRadius: 12,
-                  padding: 12,
-                  gap: 6,
-                  borderWidth: 1,
-                  borderColor: 'rgba(255,255,255,0.08)',
-                }}
-              >
-                <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
-                  <Text style={{ fontWeight: '800', color: '#34D399' }}>Topraklanma Süresi: </Text>
-                  {dailyGuide.crystalAromaGuide.groundingDurationLabel}
-                </Text>
-                <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
-                  <Text style={{ fontWeight: '800', color: '#FDE68A' }}>Günün Frekans Rengi: </Text>
-                  {dailyGuide.crystalAromaGuide.colorToneName}
-                </Text>
-                <Text style={{ fontSize: 11.5, color: '#9CA3AF', lineHeight: 16 }}>
-                  {dailyGuide.crystalAromaGuide.colorReason}
-                </Text>
-                <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
-                  <Text style={{ fontWeight: '800', color: '#FDA4AF' }}>Kristal Kullanımı: </Text>
-                  {dailyGuide.crystalAromaGuide.crystalPlacement}
-                </Text>
-                <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17 }}>
-                  <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>Önerilen Bitki Çayı: </Text>
-                  {dailyGuide.crystalAromaGuide.herbalTeaOrElixir}
-                </Text>
-              </View>
+              )}
             </View>
 
-            {/* EN ALT BÖLÜM: BU ANALİZİN KADİM EZOTERİK DEĞERİ & MATEMATİKSEL TEMELİ */}
-            {renderMethodologySeal()}
+            {/* 6. BÖLÜM: KADİM BİLGELİK & METODOLOJİ MÜHRÜ (VARSAYILAN KAPALI AKORDEON) */}
+            {renderMethodologySeal(true)}
           </View>
         )}
 
