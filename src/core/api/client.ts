@@ -237,6 +237,7 @@ export async function forgotPassword(email: string) {
 
 export async function updateProfile(patch: {
   fullName?: string;
+  analysisFullName?: string | null;
   birthDate?: string | null;
   birthTime?: string | null;
   birthCity?: any | null;

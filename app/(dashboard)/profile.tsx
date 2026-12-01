@@ -47,6 +47,7 @@ export default function ProfileScreen() {
   const [email, setEmail] = useState('');
 
   // Analizler İçin İsteğe Bağlı Doğum Bilgileri
+  const [analysisFullName, setAnalysisFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthCity, setBirthCity] = useState<any>(null);
@@ -146,6 +147,7 @@ export default function ProfileScreen() {
       setFullName(me?.user?.fullName || '');
       setEmail(me?.user?.email || '');
       const bp = me?.birthProfile || me?.user;
+      if (bp?.analysisFullName) setAnalysisFullName(bp.analysisFullName);
       if (bp?.birthDate) setBirthDate(bp.birthDate);
       if (bp?.birthTime) setBirthTime(bp.birthTime);
       if (bp?.birthCity) {
@@ -190,6 +192,7 @@ export default function ProfileScreen() {
     try {
       await updateProfile({
         fullName: fullName.trim(),
+        analysisFullName: analysisFullName.trim() || null,
         birthDate: birthDate.trim() || null,
         birthTime: birthTime.trim() || null,
         birthCity: birthCity || null,
@@ -333,6 +336,20 @@ export default function ProfileScreen() {
             <Text style={{ fontSize: 11, color: COLORS.textMuted, marginTop: 4, marginBottom: 12, lineHeight: 16 }}>
               Bir kez kaydettiğinizde tüm analiz ekranlarında otomatik doldurulur.
             </Text>
+
+            <View style={{ marginBottom: 12 }}>
+              <Text style={styles.label}>ANALİZDE KULLANILACAK AD SOYAD</Text>
+              <View style={styles.inputWrapper}>
+                <Ionicons name="person-outline" size={16} color={COLORS.textMuted} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.input}
+                  value={analysisFullName}
+                  onChangeText={setAnalysisFullName}
+                  placeholder="Kimlikteki tam ad soyad (boşsa profil adı)"
+                  placeholderTextColor={COLORS.textMuted}
+                />
+              </View>
+            </View>
 
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
               <View style={{ flex: 1 }}>
