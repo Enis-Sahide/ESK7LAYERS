@@ -465,7 +465,7 @@ export default function GunlukRehberScreen() {
               marginTop: 2,
             }}
           >
-            Bu Sistem Nasıl Hesaplanır? (5 Kadim Disiplin)
+            Bu Sistem Nasıl Hesaplanır? (6 Kadim Disiplin &amp; Hermetik Mühür)
           </Text>
         </View>
         {collapsible && (
@@ -578,6 +578,34 @@ export default function GunlukRehberScreen() {
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E0E7FF', lineHeight: 17 }}>
           • ⚡ Yüksek / Gözlemci Frekansta (3. Beriyah &amp; 4. Atziluth): Somatik bedenin tamamen gevşek, çift burun kanalının (Sushumna) dengeli, kondisyon ayarlı Vagus/BOLT nefes eşiğinin 40+ saniye ve ruhsal kibirden arınmış olduğu yüksek bilinç halinde; meditasyon sırasında zihninizi gündelik para/gelecek kaygısına, &ldquo;bana zarar gelmesin&rdquo; korkusuna veya &ldquo;illa benim kafamdaki plan, benim istediğim şekilde olsun&rdquo; inadına odaklamayın. Bu tarz dünyevi korku ve kontrol hırsı, o gün yakalayacağınız yüksek ruhsal sıçramayı ve ilham akışını anında kapatır. Bu seviyede ⚡ 2. Üst Bilinç &amp; Sıçrama Modu seçilmeli ve seans sonunda o yüksek enerjiyi gerçek hayatınıza indirmek için 15 dk topraklanma asla atlanmamalıdır.
+        </Text>
+      </View>
+
+      <View
+        style={{
+          backgroundColor: 'rgba(212,175,55,0.08)',
+          borderRadius: 12,
+          padding: 11,
+          marginTop: 8,
+          borderWidth: 1,
+          borderColor: 'rgba(212,175,55,0.35)',
+          gap: 5,
+        }}
+      >
+        <Text style={{ fontSize: 12, fontWeight: '900', color: '#FDE68A' }}>
+          6. 🗝️ Günün Hermetik Mührü &amp; 🪞 3 Saniyelik Rezonans Aynası
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
+          • Kabala (Sefer Yetzirah): Aktif gezegen kanalından Sefira (Binah–Yesod) + 7 Çift Harf ve Ay&apos;ın burç geçişinden 12 Basit Harf yolu eşleştirilir.
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
+          • Golden Dawn 36 Dekan Tarot: Rastgele çekim yoktur; Ay&apos;ın günlük 10° ekliptik dekanı (ve 10 günlük Güneş dekanı) Book T çarkından otomatik hesaplanır.
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
+          • 24 Elder Futhark Rune: 0° Yengeç (ᚠ Fehu) başlangıçlı 15° ekliptik çarktan günlük Ay Runesi ve dönem Güneş Runesi belirlenir.
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 17 }}>
+          • 🪞 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydeder, 30 günlük geçmişinizle kişisel doğruluğu kendiniz gözlemlersiniz.
         </Text>
       </View>
       </>
