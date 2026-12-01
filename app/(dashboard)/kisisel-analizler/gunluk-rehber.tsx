@@ -144,7 +144,7 @@ export default function GunlukRehberScreen() {
   const [showHoraDetails, setShowHoraDetails] = useState(false);
   const [showMethodology, setShowMethodology] = useState(false);
 
-  // 3 Saniyelik Günlük Rezonans Aynası (AsyncStorage)
+  // 3 Saniyelik Günlük Rezonans Aynası (PostgreSQL Bulut Kaydı + AsyncStorage Önbellek)
   type ResonanceRating = 'EXACT' | 'PARTIAL' | 'DIFFERENT';
   interface ResonanceEntry {
     dateStr: string;
@@ -152,12 +152,17 @@ export default function GunlukRehberScreen() {
     note: string;
     sealSummary: string;
     worldLabel: string;
+    sefirahName?: string;
+    tarotCard?: string;
+    runeName?: string;
     updatedAt: string;
   }
   const RESONANCE_KEY = '7layers_daily_resonance_v1';
   const [resonanceLog, setResonanceLog] = useState<Record<string, ResonanceEntry>>({});
   const [resonanceNoteDraft, setResonanceNoteDraft] = useState('');
   const [showResonanceHistory, setShowResonanceHistory] = useState(false);
+  const [resonanceYearFilter, setResonanceYearFilter] = useState<string>('ALL');
+  const [resonanceSyncState, setResonanceSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
 
   useEffect(() => {
     (async () => {
@@ -605,7 +610,7 @@ export default function GunlukRehberScreen() {
           • 24 Elder Futhark Rune: 0° Yengeç (ᚠ Fehu) başlangıçlı 15° ekliptik çarktan günlük Ay Runesi ve dönem Güneş Runesi belirlenir.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 17 }}>
-          • ✦ 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu cihazınıza kaydeder, 30 günlük geçmişinizle kişisel doğruluğu kendiniz gözlemlersiniz.
+          • ✦ 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydeder; yıl bazlı geçmiş, en güçlü Sefira ve Âlem örüntünüzle kişisel doğruluğu kendiniz gözlemlersiniz.
         </Text>
       </View>
       </>
@@ -622,6 +627,22 @@ export default function GunlukRehberScreen() {
           if (parsed && typeof parsed === 'object') setResonanceLog(parsed);
         }
       } catch { }
+      try {
+        const res = await apiFetch('/api/user/daily-resonance');
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.success && Array.isArray(data.entries)) {
+            setResonanceLog((prev) => {
+              const merged: Record<string, ResonanceEntry> = { ...prev };
+              for (const item of data.entries) {
+                merged[item.dateStr] = item;
+              }
+              void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(merged)).catch(() => {});
+              return merged;
+            });
+          }
+        }
+      } catch { }
     };
     void loadResonance();
   }, []);
@@ -630,13 +651,16 @@ export default function GunlukRehberScreen() {
     setResonanceNoteDraft(resonanceLog[appliedDateStr]?.note || '');
   }, [appliedDateStr, resonanceLog]);
 
-  const saveResonanceEntry = (rating: ResonanceRating, customNote?: string) => {
+  const saveResonanceEntry = async (rating: ResonanceRating, customNote?: string) => {
     const entry: ResonanceEntry = {
       dateStr: appliedDateStr,
       rating,
       note: customNote !== undefined ? customNote : resonanceNoteDraft,
       sealSummary: dailyGuide?.hermeticSeal?.synthesisLine || '',
       worldLabel: dailyGuide?.fivePillarSummary?.activeWorldsSummary || '',
+      sefirahName: dailyGuide?.hermeticSeal?.kabbalah?.sefirahName || '',
+      tarotCard: dailyGuide?.hermeticSeal?.tarotDecan?.cardName || '',
+      runeName: dailyGuide?.hermeticSeal?.rune?.name || '',
       updatedAt: new Date().toISOString(),
     };
     setResonanceLog((prev) => {
@@ -644,24 +668,85 @@ export default function GunlukRehberScreen() {
       void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(next)).catch(() => {});
       return next;
     });
+    setResonanceSyncState('saving');
+    try {
+      const res = await apiFetch('/api/user/daily-resonance', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(entry),
+      });
+      setResonanceSyncState(res.ok ? 'saved' : 'local');
+    } catch {
+      setResonanceSyncState('local');
+    }
   };
 
   const resonanceStats = useMemo(() => {
-    const entries = Object.values(resonanceLog).sort((a, b) =>
+    const allEntries = Object.values(resonanceLog).sort((a, b) =>
       b.dateStr.localeCompare(a.dateStr)
     );
+    const availableYears = Array.from(
+      new Set(allEntries.map((e) => e.dateStr.slice(0, 4)).filter((y) => /^\d{4}$/.test(y)))
+    ).sort((a, b) => b.localeCompare(a));
+
+    const entries =
+      resonanceYearFilter === 'ALL'
+        ? allEntries
+        : allEntries.filter((e) => e.dateStr.startsWith(`${resonanceYearFilter}-`));
+
     const total = entries.length;
-    if (total === 0) return { total: 0, rate: 0, entries };
-    const scoreSum = entries.reduce(
-      (acc, e) => acc + (e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0),
-      0
-    );
+    if (total === 0) {
+      return {
+        total: 0,
+        allTotal: allEntries.length,
+        rate: 0,
+        availableYears,
+        topSefirah: null as { name: string; rate: number; count: number } | null,
+        topWorld: null as { name: string; rate: number; count: number } | null,
+        entries,
+      };
+    }
+
+    let scoreSum = 0;
+    const sefirahMap = new Map<string, { score: number; count: number }>();
+    const worldMap = new Map<string, { score: number; count: number }>();
+
+    for (const e of entries) {
+      const s = e.rating === 'EXACT' ? 1 : e.rating === 'PARTIAL' ? 0.5 : 0;
+      scoreSum += s;
+      const sef = e.sefirahName || (e.sealSummary ? e.sealSummary.split(' (')[0].trim() : '');
+      if (sef) {
+        const prev = sefirahMap.get(sef) || { score: 0, count: 0 };
+        sefirahMap.set(sef, { score: prev.score + s, count: prev.count + 1 });
+      }
+      if (e.worldLabel) {
+        const w = e.worldLabel.split('(')[0].trim();
+        const prev = worldMap.get(w) || { score: 0, count: 0 };
+        worldMap.set(w, { score: prev.score + s, count: prev.count + 1 });
+      }
+    }
+
+    const pickTop = (m: Map<string, { score: number; count: number }>) => {
+      let best: { name: string; rate: number; count: number } | null = null;
+      for (const [name, v] of m.entries()) {
+        const rate = Math.round((v.score / v.count) * 100);
+        if (!best || v.score > (best.rate / 100) * best.count) {
+          best = { name, rate, count: v.count };
+        }
+      }
+      return best;
+    };
+
     return {
       total,
+      allTotal: allEntries.length,
       rate: Math.round((scoreSum / total) * 100),
-      entries: entries.slice(0, 30),
+      availableYears,
+      topSefirah: pickTop(sefirahMap),
+      topWorld: pickTop(worldMap),
+      entries,
     };
-  }, [resonanceLog]);
+  }, [resonanceLog, resonanceYearFilter]);
 
   useEffect(() => {
     const loadSavedContext = async () => {
@@ -2448,13 +2533,13 @@ export default function GunlukRehberScreen() {
             <View style={[styles.layerCard, { borderColor: 'rgba(56,189,248,0.4)' }]}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                 <Text style={{ fontSize: 10, fontWeight: '900', color: '#38BDF8' }}>✦ 3 SANİYELİK REZONANS AYNASI</Text>
-                {resonanceStats.total > 0 && (
+                {resonanceStats.allTotal > 0 && (
                   <TouchableOpacity
                     onPress={() => setShowResonanceHistory((v) => !v)}
                     style={{ backgroundColor: 'rgba(16,185,129,0.2)', borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2 }}
                   >
                     <Text style={{ fontSize: 10, fontWeight: '800', color: '#6EE7B7' }}>
-                      {resonanceStats.total} gün • %{resonanceStats.rate} uyum
+                      {resonanceStats.allTotal} gün • %{resonanceStats.rate} uyum
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -2503,38 +2588,114 @@ export default function GunlukRehberScreen() {
               </View>
 
               {resonanceLog[appliedDateStr] && (
-                <View style={{ flexDirection: 'row', gap: 6, marginTop: 8 }}>
-                  <TextInput
-                    style={[styles.input, { flex: 1, marginBottom: 0, paddingVertical: 8, fontSize: 12 }]}
-                    value={resonanceNoteDraft}
-                    onChangeText={setResonanceNoteDraft}
-                    onEndEditing={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
-                    placeholder="İsteğe bağlı 1 cümle not..."
-                    placeholderTextColor="#6B7280"
-                  />
-                  <TouchableOpacity
-                    onPress={() => saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
-                    style={{ backgroundColor: 'rgba(14,165,233,0.25)', borderWidth: 1, borderColor: '#38BDF8', borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center' }}
-                  >
-                    <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#BAE6FD' }}>✓</Text>
-                  </TouchableOpacity>
+                <View style={{ marginTop: 8, gap: 4 }}>
+                  <View style={{ flexDirection: 'row', gap: 6 }}>
+                    <TextInput
+                      style={[styles.input, { flex: 1, marginBottom: 0, paddingVertical: 8, fontSize: 12 }]}
+                      value={resonanceNoteDraft}
+                      onChangeText={setResonanceNoteDraft}
+                      onEndEditing={() => void saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                      placeholder="İsteğe bağlı 1 cümle not (hesabına kaydedilir)..."
+                      placeholderTextColor="#6B7280"
+                    />
+                    <TouchableOpacity
+                      onPress={() => void saveResonanceEntry(resonanceLog[appliedDateStr].rating, resonanceNoteDraft)}
+                      style={{ backgroundColor: 'rgba(14,165,233,0.25)', borderWidth: 1, borderColor: '#38BDF8', borderRadius: 10, paddingHorizontal: 12, justifyContent: 'center' }}
+                    >
+                      <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#BAE6FD' }}>
+                        {resonanceSyncState === 'saving' ? '...' : '✓'}
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                  <Text style={{ fontSize: 10, color: '#9CA3AF' }}>
+                    {resonanceSyncState === 'saved'
+                      ? '☁️ Hesabına kaydedildi — Web & Mobil senkron, yıllarca saklanır.'
+                      : '☁️ Giriş yaptığın hesabında kalıcı olarak saklanır.'}
+                  </Text>
                 </View>
               )}
 
-              {showResonanceHistory && resonanceStats.entries.length > 0 && (
-                <View style={{ marginTop: 10, gap: 6 }}>
-                  {resonanceStats.entries.slice(0, 10).map((entry) => (
-                    <View key={entry.dateStr} style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 9, padding: 8 }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                        <Text style={{ fontSize: 11, fontWeight: '900', color: '#FFF' }}>{entry.dateStr}</Text>
-                        <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#6EE7B7' }}>
-                          {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+              {showResonanceHistory && resonanceStats.allTotal > 0 && (
+                <View style={{ marginTop: 10, gap: 8 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 5 }}>
+                    <TouchableOpacity
+                      onPress={() => setResonanceYearFilter('ALL')}
+                      style={{
+                        paddingHorizontal: 8,
+                        paddingVertical: 4,
+                        borderRadius: 8,
+                        backgroundColor: resonanceYearFilter === 'ALL' ? '#38BDF8' : 'rgba(255,255,255,0.08)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 10, fontWeight: '900', color: resonanceYearFilter === 'ALL' ? '#000' : '#E5E7EB' }}>
+                        Tümü ({resonanceStats.allTotal})
+                      </Text>
+                    </TouchableOpacity>
+                    {resonanceStats.availableYears.map((yr) => (
+                      <TouchableOpacity
+                        key={yr}
+                        onPress={() => setResonanceYearFilter(yr)}
+                        style={{
+                          paddingHorizontal: 8,
+                          paddingVertical: 4,
+                          borderRadius: 8,
+                          backgroundColor: resonanceYearFilter === yr ? '#38BDF8' : 'rgba(255,255,255,0.08)',
+                        }}
+                      >
+                        <Text style={{ fontSize: 10, fontWeight: '900', color: resonanceYearFilter === yr ? '#000' : '#E5E7EB' }}>
+                          {yr}
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
+                    {resonanceStats.topSefirah && (
+                      <View style={{ flex: 1, minWidth: '46%', backgroundColor: 'rgba(168,85,247,0.14)', borderRadius: 9, padding: 8 }}>
+                        <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#D8B4FE' }}>EN GÜÇLÜ SEFİRA</Text>
+                        <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 1 }}>
+                          {resonanceStats.topSefirah.name} (%{resonanceStats.topSefirah.rate})
                         </Text>
                       </View>
-                      <Text style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{entry.sealSummary}</Text>
-                      {entry.note ? <Text style={{ fontSize: 10.5, color: '#E5E7EB', fontStyle: 'italic', marginTop: 2 }}>“{entry.note}”</Text> : null}
-                    </View>
-                  ))}
+                    )}
+                    {resonanceStats.topWorld && (
+                      <View style={{ flex: 1, minWidth: '46%', backgroundColor: 'rgba(245,158,11,0.14)', borderRadius: 9, padding: 8 }}>
+                        <Text style={{ fontSize: 9.5, fontWeight: '900', color: '#FDE68A' }}>EN BELİRGİN ÂLEM</Text>
+                        <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 1 }} numberOfLines={1}>
+                          {resonanceStats.topWorld.name} (%{resonanceStats.topWorld.rate})
+                        </Text>
+                      </View>
+                    )}
+                  </View>
+
+                  <View style={{ gap: 6 }}>
+                    {resonanceStats.entries.slice(0, 30).map((entry) => (
+                      <TouchableOpacity
+                        key={entry.dateStr}
+                        onPress={() => {
+                          setTransitDateStr(entry.dateStr);
+                          void executeCalculation({
+                            nDate: natalDateStr,
+                            nTime: natalTimeStr,
+                            nCity: selectedCityData,
+                            tCity: selectedTransitCityData,
+                            tDate: entry.dateStr,
+                            tTime: transitTimeStr,
+                          });
+                        }}
+                        style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 9, padding: 8, borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)' }}
+                      >
+                        <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                          <Text style={{ fontSize: 11, fontWeight: '900', color: '#FFF' }}>{entry.dateStr}</Text>
+                          <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#6EE7B7' }}>
+                            {entry.rating === 'EXACT' ? '🎯 Birebir' : entry.rating === 'PARTIAL' ? '🌗 Kısmen' : '🌫️ Farklı'}
+                          </Text>
+                        </View>
+                        <Text style={{ fontSize: 10, color: '#9CA3AF', marginTop: 2 }}>{entry.sealSummary}</Text>
+                        {entry.note ? <Text style={{ fontSize: 10.5, color: '#E5E7EB', fontStyle: 'italic', marginTop: 2 }}>“{entry.note}”</Text> : null}
+                      </TouchableOpacity>
+                    ))}
+                  </View>
                 </View>
               )}
             </View>
