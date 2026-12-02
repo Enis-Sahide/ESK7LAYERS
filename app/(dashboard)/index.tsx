@@ -1428,6 +1428,10 @@ export default function DashboardScreen() {
   const [isTimelineExpanded, setIsTimelineExpanded] = useState(false);
   const [unreadChatReplies, setUnreadChatReplies] = useState(0);
   const [latestReplyNotif, setLatestReplyNotif] = useState<any | null>(null);
+  const [allNotifications, setAllNotifications] = useState<any[]>([]);
+  const [unreadTotalCount, setUnreadTotalCount] = useState(0);
+  const [showNotifModal, setShowNotifModal] = useState(false);
+  const [activeAnnouncement, setActiveAnnouncement] = useState<any | null>(null);
   const seenReplyNotifsRef = useRef<Set<string>>(new Set());
   const initialReplyFetchRef = useRef(false);
 
@@ -1942,15 +1946,18 @@ export default function DashboardScreen() {
         if (!active || !data?.success) return;
 
         const list: any[] = data.notifications || [];
-        const unread = list.filter((n) => !n.isRead);
-        setUnreadChatReplies(data.unreadCount || 0);
-        setLatestReplyNotif(unread[0] || null);
+        const replyList = list.filter((n) => n.type !== 'announcement');
+        const unreadReplies = replyList.filter((n) => !n.isRead);
+        setAllNotifications(list);
+        setUnreadTotalCount(data.unreadCount || 0);
+        setUnreadChatReplies(unreadReplies.length);
+        setLatestReplyNotif(unreadReplies[0] || null);
 
         if (!initialReplyFetchRef.current) {
           list.forEach((n) => seenReplyNotifsRef.current.add(n.id));
           initialReplyFetchRef.current = true;
         } else {
-          const newest = unread.find((n) => !seenReplyNotifsRef.current.has(n.id));
+          const newest = unreadReplies.find((n) => !seenReplyNotifsRef.current.has(n.id));
           list.forEach((n) => seenReplyNotifsRef.current.add(n.id));
           if (newest && Platform.OS !== 'web') {
             try {
@@ -1979,6 +1986,50 @@ export default function DashboardScreen() {
       clearInterval(timer);
     };
   }, [isLoggedIn]);
+
+  const handleOpenDashboardNotification = async (item: any) => {
+    const isAnn = item.type === 'announcement';
+    if (!item.isRead) {
+      setAllNotifications((prev) => prev.map((n) => (n.id === item.id ? { ...n, isRead: true } : n)));
+      setUnreadTotalCount((prev) => Math.max(0, prev - 1));
+      if (!isAnn) {
+        setUnreadChatReplies((prev) => Math.max(0, prev - 1));
+      }
+      try {
+        await apiFetch('/api/chat/notifications', {
+          method: 'POST',
+          body: JSON.stringify(
+            isAnn
+              ? { action: 'mark_read', announcementId: item.announcementId || item.messageId }
+              : { action: 'mark_read', notificationId: item.id }
+          ),
+        });
+      } catch {
+        // ignore
+      }
+    }
+    if (isAnn) {
+      setActiveAnnouncement({ ...item, isRead: true });
+      return;
+    }
+    setShowNotifModal(false);
+    router.push(`/(dashboard)/meclis?room=${encodeURIComponent(item.roomId || 'genel-meydan')}` as any);
+  };
+
+  const handleMarkAllDashboardNotifsRead = async () => {
+    setAllNotifications((prev) => prev.map((n) => ({ ...n, isRead: true })));
+    setUnreadTotalCount(0);
+    setUnreadChatReplies(0);
+    setLatestReplyNotif(null);
+    try {
+      await apiFetch('/api/chat/notifications', {
+        method: 'POST',
+        body: JSON.stringify({ action: 'mark_read' }),
+      });
+    } catch {
+      // ignore
+    }
+  };
 
   const handleLogout = async () => {
     await apiLogout();
@@ -2012,15 +2063,66 @@ export default function DashboardScreen() {
             <Text style={styles.nameText}>{userName}</Text>
           </View>
         </TouchableOpacity>
-        <TouchableOpacity 
-          style={styles.headerMenuBtn} 
-          onPress={() => {
-            setIsToolsExpanded(true);
-            setIsLessonsExpanded(false);
-          }}
-        >
-          <Ionicons name="ellipsis-vertical" size={26} color={COLORS.text} />
-        </TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          {isLoggedIn && (
+            <TouchableOpacity
+              style={[
+                styles.headerMenuBtn,
+                {
+                  position: 'relative',
+                  width: 38,
+                  height: 38,
+                  borderRadius: 19,
+                  backgroundColor: 'rgba(255,255,255,0.06)',
+                  borderWidth: 1,
+                  borderColor: unreadTotalCount > 0 ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.12)',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                },
+              ]}
+              onPress={() => {
+                setActiveAnnouncement(null);
+                setShowNotifModal(true);
+              }}
+              activeOpacity={0.75}
+            >
+              <Ionicons
+                name={unreadTotalCount > 0 ? 'notifications' : 'notifications-outline'}
+                size={19}
+                color={unreadTotalCount > 0 ? '#FCD34D' : COLORS.primary}
+              />
+              {unreadTotalCount > 0 && (
+                <View
+                  style={{
+                    position: 'absolute',
+                    top: -3,
+                    right: -3,
+                    minWidth: 17,
+                    height: 17,
+                    borderRadius: 9,
+                    backgroundColor: '#F59E0B',
+                    justifyContent: 'center',
+                    alignItems: 'center',
+                    paddingHorizontal: 4,
+                  }}
+                >
+                  <Text style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}>
+                    {unreadTotalCount > 9 ? '9+' : unreadTotalCount}
+                  </Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          )}
+          <TouchableOpacity 
+            style={styles.headerMenuBtn} 
+            onPress={() => {
+              setIsToolsExpanded(true);
+              setIsLessonsExpanded(false);
+            }}
+          >
+            <Ionicons name="ellipsis-vertical" size={26} color={COLORS.text} />
+          </TouchableOpacity>
+        </View>
       </View>
 
         {/* Günlük Çakra Rehberi */}
@@ -3106,6 +3208,187 @@ export default function DashboardScreen() {
            </ScrollView>
         </TouchableOpacity>
       )}
+      {/* Bildirimler & Sistem Duyuruları Modalı */}
+      <Modal
+        visible={showNotifModal}
+        transparent
+        animationType="fade"
+        onRequestClose={() => {
+          setActiveAnnouncement(null);
+          setShowNotifModal(false);
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            backgroundColor: 'rgba(0,0,0,0.78)',
+            justifyContent: 'center',
+            padding: 18,
+          }}
+        >
+          <View
+            style={{
+              backgroundColor: '#0D101B',
+              borderRadius: 22,
+              borderWidth: 1,
+              borderColor: 'rgba(212,175,55,0.4)',
+              padding: 18,
+              maxHeight: '82%',
+            }}
+          >
+            {activeAnnouncement ? (
+              <>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10, marginBottom: 12 }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#D4AF37', fontSize: 10.5, fontWeight: '800', letterSpacing: 0.8 }}>
+                      ✨ 7LAYERS SİSTEM DUYURUSU
+                    </Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 16, fontWeight: '800', marginTop: 4 }}>
+                      {activeAnnouncement.title || activeAnnouncement.roomTitle}
+                    </Text>
+                  </View>
+                  <TouchableOpacity
+                    onPress={() => setActiveAnnouncement(null)}
+                    style={{ padding: 4 }}
+                  >
+                    <Ionicons name="close" size={22} color="#9CA3AF" />
+                  </TouchableOpacity>
+                </View>
+
+                <ScrollView style={{ maxHeight: 340 }} showsVerticalScrollIndicator={false}>
+                  <Text style={{ color: '#E5E7EB', fontSize: 13, lineHeight: 20 }}>
+                    {activeAnnouncement.body || activeAnnouncement.messagePreview}
+                  </Text>
+                </ScrollView>
+
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' }}>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setActiveAnnouncement(null);
+                      setShowNotifModal(false);
+                      router.push('/(dashboard)/kisisel-analizler/sembol-kodlari' as any);
+                    }}
+                    style={{
+                      backgroundColor: 'rgba(212,175,55,0.16)',
+                      borderWidth: 1,
+                      borderColor: 'rgba(212,175,55,0.45)',
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                    }}
+                  >
+                    <Text style={{ color: '#D4AF37', fontSize: 11.5, fontWeight: '800' }}>
+                      Sembol Analizine Git
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setActiveAnnouncement(null);
+                      setShowNotifModal(false);
+                      router.push('/(dashboard)/kisisel-analizler/numeroloji' as any);
+                    }}
+                    style={{
+                      backgroundColor: 'rgba(255,255,255,0.06)',
+                      borderWidth: 1,
+                      borderColor: 'rgba(255,255,255,0.16)',
+                      borderRadius: 10,
+                      paddingHorizontal: 12,
+                      paddingVertical: 8,
+                    }}
+                  >
+                    <Text style={{ color: '#E5E7EB', fontSize: 11.5, fontWeight: '700' }}>
+                      Numerolojiye Git
+                    </Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    onPress={() => {
+                      setActiveAnnouncement(null);
+                      setShowNotifModal(false);
+                    }}
+                    style={{
+                      marginLeft: 'auto',
+                      backgroundColor: '#D4AF37',
+                      borderRadius: 10,
+                      paddingHorizontal: 16,
+                      paddingVertical: 8,
+                    }}
+                  >
+                    <Text style={{ color: '#000', fontSize: 12, fontWeight: '900' }}>Anladım</Text>
+                  </TouchableOpacity>
+                </View>
+              </>
+            ) : (
+              <>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                    <Ionicons name="notifications" size={18} color="#FDE68A" />
+                    <Text style={{ color: '#FFFFFF', fontSize: 15, fontWeight: '800' }}>
+                      Bildirimler & Duyurular
+                    </Text>
+                  </View>
+                  <TouchableOpacity onPress={() => setShowNotifModal(false)} style={{ padding: 4 }}>
+                    <Ionicons name="close" size={22} color="#9CA3AF" />
+                  </TouchableOpacity>
+                </View>
+
+                {unreadTotalCount > 0 && (
+                  <TouchableOpacity
+                    onPress={handleMarkAllDashboardNotifsRead}
+                    style={{ alignSelf: 'flex-end', marginBottom: 10 }}
+                  >
+                    <Text style={{ color: '#F59E0B', fontSize: 11.5, fontWeight: '700' }}>
+                      ✓ Tümünü Okundu Say
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                <ScrollView style={{ maxHeight: 380 }} showsVerticalScrollIndicator={false}>
+                  {allNotifications.length === 0 ? (
+                    <Text style={{ color: '#9CA3AF', fontSize: 12.5, textAlign: 'center', paddingVertical: 28 }}>
+                      Henüz yeni bir duyuru veya yanıt bildirimi bulunmuyor.
+                    </Text>
+                  ) : (
+                    allNotifications.map((item) => {
+                      const isAnn = item.type === 'announcement';
+                      return (
+                        <TouchableOpacity
+                          key={item.id}
+                          onPress={() => handleOpenDashboardNotification(item)}
+                          style={{
+                            padding: 12,
+                            borderRadius: 14,
+                            marginBottom: 8,
+                            backgroundColor: !item.isRead ? 'rgba(245,158,11,0.14)' : 'rgba(255,255,255,0.04)',
+                            borderWidth: 1,
+                            borderColor: !item.isRead ? 'rgba(245,158,11,0.42)' : 'rgba(255,255,255,0.08)',
+                          }}
+                          activeOpacity={0.8}
+                        >
+                          <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                            <Text style={{ color: isAnn ? '#D4AF37' : '#FDE68A', fontSize: 12, fontWeight: '800', flex: 1 }}>
+                              {item.roomIcon || (isAnn ? '✨' : '🏛️')}{' '}
+                              {isAnn ? (item.title || '7Layers Duyuru') : `@${item.senderName} yanıtladı`}
+                            </Text>
+                            {!item.isRead && (
+                              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#F59E0B' }} />
+                            )}
+                          </View>
+                          <Text style={{ color: '#E5E7EB', fontSize: 12, marginTop: 4, lineHeight: 17 }} numberOfLines={2}>
+                            {isAnn ? item.messagePreview : `"${item.messagePreview}"`}
+                          </Text>
+                          <Text style={{ color: '#9CA3AF', fontSize: 10.5, marginTop: 5 }}>
+                            {isAnn ? '7Layers Sistem Duyurusu • Detayı Oku →' : `${item.roomTitle} Odasına Git →`}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })
+                  )}
+                </ScrollView>
+              </>
+            )}
+          </View>
+        </View>
+      </Modal>
     </SacredBackground>
   );
 }
