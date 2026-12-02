@@ -38,6 +38,9 @@ interface ChatRoom {
   icon: string;
   colorHex: string;
   sortOrder: number;
+  minLevel?: number;
+  requiredLevelLabel?: string | null;
+  isLocked?: boolean;
   messageCount: number;
 }
 
@@ -89,6 +92,11 @@ export default function MobileEsotericCouncilScreen() {
 
   const [isLoadingRooms, setIsLoadingRooms] = useState(true);
   const [isLoadingMessages, setIsLoadingMessages] = useState(true);
+  const [lockedRoomInfo, setLockedRoomInfo] = useState<{
+    minLevel: number;
+    requiredLevelLabel: string;
+    message: string;
+  } | null>(null);
   const [isSending, setIsSending] = useState(false);
 
   const [inputText, setInputText] = useState('');
@@ -154,6 +162,7 @@ export default function MobileEsotericCouncilScreen() {
     if (!silent) setIsLoadingMessages(true);
     try {
       const data: any = await apiFetch(`/api/chat/messages?roomId=${encodeURIComponent(roomId)}`);
+      setLockedRoomInfo(null);
       if (data?.success && Array.isArray(data.messages)) {
         setMessages(data.messages);
         if (!silent || data.messages.length > prevCountRef.current) {
@@ -161,8 +170,16 @@ export default function MobileEsotericCouncilScreen() {
         }
         prevCountRef.current = data.messages.length;
       }
-    } catch (e) {
-      // silent
+    } catch (e: any) {
+      const msg = String(e?.message || '');
+      if (msg.includes('loca') || msg.includes('Derece') || msg.includes('403')) {
+        setMessages([]);
+        setLockedRoomInfo({
+          minLevel: 1,
+          requiredLevelLabel: 'Özel Derece Locası',
+          message: msg || 'Bu özel loca yalnızca ilgili dereceye ulaşmış yolculara açıktır.',
+        });
+      }
     } finally {
       if (!silent) setIsLoadingMessages(false);
     }
@@ -417,9 +434,11 @@ export default function MobileEsotericCouncilScreen() {
                           isActive && { color: '#FDE68A', fontWeight: '800' },
                         ]}
                       >
-                        {room.title}
+                        {room.isLocked ? '🔒 ' : ''}{room.title}
                       </Text>
-                      <Text style={styles.roomTabCount}>{room.messageCount || 0} mesaj</Text>
+                      <Text style={styles.roomTabCount}>
+                        {room.isLocked ? `${room.minLevel}. Derece Özel` : `${room.messageCount || 0} mesaj`}
+                      </Text>
                     </View>
                   </TouchableOpacity>
                 );
@@ -474,6 +493,32 @@ export default function MobileEsotericCouncilScreen() {
             <View style={styles.centerBox}>
               <ActivityIndicator size="large" color="#D4AF37" />
               <Text style={styles.emptySubText}>Meclis mesajları yükleniyor...</Text>
+            </View>
+          ) : activeRoom?.isLocked || lockedRoomInfo ? (
+            <View style={styles.centerBox}>
+              <Ionicons name="lock-closed" size={38} color="#D4AF37" style={{ marginBottom: 10 }} />
+              <Text style={styles.emptyTitle}>{activeRoom?.title || 'Özel Derece Locası'}</Text>
+              <Text style={[styles.emptySubText, { marginBottom: 10 }]}>
+                {lockedRoomInfo?.message || `Bu özel loca yalnızca ${activeRoom?.requiredLevelLabel || `${activeRoom?.minLevel}. Derece`} ve üzeri yolculara açıktır.`}
+              </Text>
+              {activeRoom?.description ? (
+                <Text style={[styles.emptySubText, { fontSize: 11, opacity: 0.85, marginBottom: 16 }]}>
+                  {activeRoom.description}
+                </Text>
+              ) : null}
+              <TouchableOpacity
+                onPress={() => router.push('/(dashboard)/tests' as any)}
+                style={{
+                  backgroundColor: '#D4AF37',
+                  paddingHorizontal: 18,
+                  paddingVertical: 10,
+                  borderRadius: 12,
+                }}
+              >
+                <Text style={{ color: '#000', fontWeight: '900', fontSize: 12.5 }}>
+                  Derece Sınavlarına Git
+                </Text>
+              </TouchableOpacity>
             </View>
           ) : messages.length === 0 ? (
             <View style={styles.centerBox}>
@@ -597,7 +642,14 @@ export default function MobileEsotericCouncilScreen() {
             </View>
           )}
 
-          {isLoggedIn ? (
+          {activeRoom?.isLocked || lockedRoomInfo ? (
+            <View style={styles.guestBar}>
+              <Ionicons name="lock-closed-outline" size={16} color="#D4AF37" style={{ marginRight: 6 }} />
+              <Text style={styles.guestBarText}>
+                Bu özel locaya erişmek için derecenizi yükseltin.
+              </Text>
+            </View>
+          ) : isLoggedIn ? (
             <View style={styles.inputRow}>
               <TextInput
                 style={styles.textInput}
