@@ -27,6 +27,8 @@ const LESSON_CATEGORIES: LessonCategory[] = [
   { id: 'rune', title: 'Rune Tılsımları', icon: 'diamond-outline', route: '/(dashboard)/kadim-dersler/rune' },
   { id: 'tarot', title: 'Tarot ve Arkana', icon: 'albums-outline', route: '/(dashboard)/kadim-dersler/tarot' },
   { id: 'yoga', title: 'Yoga Asanaları', icon: 'fitness-outline', route: '/(dashboard)/kadim-dersler/yoga' },
+  { id: 'hermetizm', title: 'Hermetizm & İçsel Simya', icon: 'flame-outline', route: '/(dashboard)/kadim-dersler/hermetizm' },
+  { id: 'tasavvuf', title: 'Tasavvuf İrfanı & 7 Mertebe', icon: 'moon-outline', route: '/(dashboard)/kadim-dersler/tasavvuf' },
 ];
 
 export default function LessonsHubScreen() {
