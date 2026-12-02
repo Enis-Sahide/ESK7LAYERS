@@ -32,12 +32,12 @@ const CHAKRA_METADATA: Record<number, { number: number; name: string; sanskrit: 
   1: { number: 1, name: 'Kök Çakra', sanskrit: 'Muladhara', domain: 'Köklenme, Liderlik, Hayatta Kalma, Başlangıç Gücü', color: '#EF4444', element: 'Ateş', planet: 'Güneş / Mars', letters: ['A', 'J', 'S', 'Ş'] },
   2: { number: 2, name: 'Sakral Çakra', sanskrit: 'Svadhisthana', domain: 'Çekim Gücü, Yaratıcılık, İlişkiler, Müşteri Bağı, Alma-Verme', color: '#F97316', element: 'Su', planet: 'Ay / Venüs', letters: ['B', 'K', 'T'] },
   3: { number: 3, name: 'Solar Pleksus', sanskrit: 'Manipura', domain: 'İrade, Ticari Eylem, Parayı Yönetme, Özgüven, Büyüme', color: '#EAB308', element: 'Ateş', planet: 'Jüpiter / Güneş', letters: ['C', 'Ç', 'L', 'U', 'Ü'] },
-  4: { number: 4, name: 'Kalp Çakrası', sanskrit: 'Anahata', domain: 'Güven, Sadakat, Sistem Kurma, Topraklanma, Kalıcı Mülk', color: '#22C55E', element: 'Toprak / Hava', planet: 'Venüs / Satürn', letters: ['D', 'M', 'V'] },
-  5: { number: 5, name: 'Boğaz Çakrası', sanskrit: 'Vishuddha', domain: 'İletişim, Medya, Pazarlama, Özgürlük, Hızlı Yayılım', color: '#06B6D4', element: 'Hava / Eter', planet: 'Merkür', letters: ['E', 'N', 'W'] },
-  6: { number: 6, name: 'Üçüncü Göz', sanskrit: 'Ajna', domain: 'Vizyon, Sezgi, Estetik, Prestij, Toplumsal Sorumluluk', color: '#3B82F6', element: 'Işık', planet: 'Venüs / Neptün', letters: ['F', 'O', 'Ö', 'X'] },
-  7: { number: 7, name: 'Taç Çakra', sanskrit: 'Sahasrara', domain: 'Uzmanlık, Derin Analiz, Ruhsallık, Ar-Ge, Bilgelik', color: '#8B5CF6', element: 'Kozmik Enerji', planet: 'Neptün / Ketu', letters: ['G', 'Ğ', 'P', 'Y'] },
-  8: { number: 8, name: 'Aura & Bolluk (8. Merkez)', sanskrit: 'Karmic & Wealth Aura', domain: 'Büyük Finans, Otorite, Güç, Kurumsallaşma, Maddi Hasat', color: '#EC4899', element: 'Toprak / Ateş', planet: 'Satürn / Plüton', letters: ['H', 'Q', 'Z'] },
-  9: { number: 9, name: 'Ruh Yıldızı (9. Merkez)', sanskrit: 'Sutratma', domain: 'Evrensel Ün, Global Etki, Hümanizm, Tamamlanma', color: '#F43F5E', element: 'Eter', planet: 'Mars / Jüpiter', letters: ['I', 'İ', 'R'] }
+  4: { number: 4, name: 'Kalp Çakra', sanskrit: 'Anahata', domain: 'Güvenilirlik, Sevgi, Mülk/Bereket (Mem), Kalıcı Eser', color: '#22C55E', element: 'Toprak', planet: 'Venüs / Satürn', letters: ['D', 'M', 'V'] },
+  5: { number: 5, name: 'Boğaz Çakra', sanskrit: 'Vishuddha', domain: 'İfade, Görünürlük, Dijital Ağ, İletişim, Şöhret', color: '#06B6D4', element: 'Hava', planet: 'Merkür', letters: ['E', 'N', 'W'] },
+  6: { number: 6, name: 'Üçüncü Göz', sanskrit: 'Ajna', domain: 'Vizyon, Estetik, Sanatsal İlham, Algı, Kutsal Çember', color: '#3B82F6', element: 'Eter', planet: 'Venüs / Jüpiter', letters: ['F', 'O', 'Ö', 'X'] },
+  7: { number: 7, name: 'Taç Çakra', sanskrit: 'Sahasrara', domain: 'Derin Analiz, Ruhsal Derinlik, Gizem, Bilgelik, Ar-Ge', color: '#A855F7', element: 'Eter', planet: 'Neptün / Satürn', letters: ['G', 'Ğ', 'P', 'Y'] },
+  8: { number: 8, name: 'Aura / Kozmik Çakra', sanskrit: 'Kozmik Merkez', domain: 'Büyük Finans, Ticari Hükümranlık, Adalet, Dönüşüm', color: '#EC4899', element: 'Toprak', planet: 'Satürn / Plüton', letters: ['H', 'Q', 'Z'] },
+  9: { number: 9, name: 'Evrensel Bilinç', sanskrit: 'Evrensel Merkez', domain: 'Tamamlanma, Global Etki, Şifacılık, İlahi Akış, Yayılım', color: '#F43F5E', element: 'Ateş', planet: 'Mars / Güneş', letters: ['I', 'İ', 'R'] }
 };
 import { isAuthenticated, onAuthChange } from '@/src/core/api/client';
 
@@ -406,7 +406,7 @@ export default function NumerolojiKisiselAnalizScreen() {
               style={{ marginBottom: 10 }} 
             />
             <Text style={styles.introTitle}>
-              {activeTab === 'brand' ? 'Ezoterik Marka & Kurumsal Akustik' : "Pisagor'un Kadim İlimi"}
+              {activeTab === 'brand' ? 'Modern Marka & Kurumsal Akustik' : 'Pisagor Numerolojisi & Fonetik Sentez'}
             </Text>
             {activeTab === 'name' ? (
               <Text style={styles.introText}>
@@ -668,7 +668,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                   🔑 Üst Benlik Sembol & Kişisel Kod Analizi
                 </Text>
                 <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 16 }}>
-                  Beden Haritası 5 Çekirdek Kodunuz (19/1, 13/4, 14/5, 16/7), Alan Koruma Kodunuz ve Günlük Sembol Sözlüğünüzü açmak için dokunun.
+                  Beden Haritası Çekirdek Kodlarınız (Karmik Borç, Doğum Matrisi Alan Kodunuz, Gezegen Yöneticisi ve Astronomik Keldani Doğum Saati) için dokunun.
                 </Text>
               </View>
               <Ionicons name="arrow-forward-circle" size={26} color={COLORS.primary} />
@@ -795,7 +795,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                     <View style={styles.progressBarTrack}>
                       <View style={[styles.progressBarFill, { width: `${simulationData.simulatedBodyResonance.throat.percentage}%`, backgroundColor: '#06B6D4' }]} />
                     </View>
-                    <Text style={styles.bodyCenterSub}>İfade & Görünürlük (E, H, N, B, P)</Text>
+                    <Text style={styles.bodyCenterSub}>İfade & Görünürlük (E, H, N, B, P, W, Q)</Text>
                   </View>
 
                   {/* Kafa & Zihin */}
@@ -812,7 +812,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                     <View style={styles.progressBarTrack}>
                       <View style={[styles.progressBarFill, { width: `${simulationData.simulatedBodyResonance.head.percentage}%`, backgroundColor: '#A855F7' }]} />
                     </View>
-                    <Text style={styles.bodyCenterSub}>Sezgi & Prestij (I, İ, Y, S, Ş, Z, F, J, R)</Text>
+                    <Text style={styles.bodyCenterSub}>Sezgi & Strateji (I, İ, Y, S, Ş, Z, F, J, G, Ğ, R, X)</Text>
                   </View>
                 </View>
               </View>
@@ -905,7 +905,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.newlyFilledTitle}>Yeni Kapanan Karmik Çakralar:</Text>
                       <Text style={styles.newlyFilledList}>
-                        {simulationData.newlyFilledChakras.map(ch => `${ch}. Çakra (${CHAKRA_METADATA[ch].name})`).join(', ')}
+                        {simulationData.newlyFilledChakras.map((ch: number) => `${ch}. Çakra (${CHAKRA_METADATA[ch]?.name || ''})`).join(', ')}
                       </Text>
                     </View>
                   </View>
@@ -1116,7 +1116,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                     <View style={styles.progressBarTrack}>
                       <View style={[styles.progressBarFill, { width: `${brandResult.bodyResonance.throat.percentage}%`, backgroundColor: '#06B6D4' }]} />
                     </View>
-                    <Text style={styles.bodyCenterSub}>E, H, N, B, P (Yayılım & İfade)</Text>
+                    <Text style={styles.bodyCenterSub}>E, H, N, B, P, W, Q (Yayılım & İfade)</Text>
                   </View>
 
                   {/* Zihin */}
@@ -1131,7 +1131,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                     <View style={styles.progressBarTrack}>
                       <View style={[styles.progressBarFill, { width: `${brandResult.bodyResonance.head.percentage}%`, backgroundColor: '#A855F7' }]} />
                     </View>
-                    <Text style={styles.bodyCenterSub}>I, İ, Y, S, Ş, Z, F, J, R (Prestij & Kalkan)</Text>
+                    <Text style={styles.bodyCenterSub}>I, İ, Y, S, Ş, Z, F, J, G, Ğ, R, X (Prestij & Kalkan)</Text>
                   </View>
                 </View>
 
@@ -1234,7 +1234,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                       <Ionicons name="checkmark-circle" size={16} color="#22C55E" style={{ marginRight: 6 }} />
                       <Text style={styles.strengthsTitle}>Markanın Güçlü Frekansları</Text>
                     </View>
-                    {brandResult.strengths.map((str, idx) => (
+                    {brandResult.strengths.map((str: string, idx: number) => (
                       <Text key={idx} style={styles.strengthItemText}>• {str}</Text>
                     ))}
                   </View>
@@ -1244,7 +1244,7 @@ export default function NumerolojiKisiselAnalizScreen() {
                       <Ionicons name="sparkles" size={16} color={COLORS.primary} style={{ marginRight: 6 }} />
                       <Text style={styles.recsTitle}>Büyüme & Optimizasyon İpuçları</Text>
                     </View>
-                    {brandResult.recommendations.map((rec, idx) => (
+                    {brandResult.recommendations.map((rec: string, idx: number) => (
                       <Text key={idx} style={styles.recItemText}>• {rec}</Text>
                     ))}
                   </View>
@@ -1357,6 +1357,29 @@ export default function NumerolojiKisiselAnalizScreen() {
                 </Text>
               </View>
             </CollapsibleCard>
+          </View>
+        )}
+
+        {(results || dateResults || brandResult) && (
+          <View
+            style={{
+              backgroundColor: 'rgba(212,175,55,0.06)',
+              borderColor: 'rgba(212,175,55,0.25)',
+              borderWidth: 1,
+              borderRadius: 16,
+              padding: 14,
+              marginTop: 18
+            }}
+          >
+            <Text style={{ color: COLORS.primary, fontSize: 11, fontWeight: '800', marginBottom: 6 }}>
+              KAYNAK & METODOLOJİ ŞEFFAFLIĞI
+            </Text>
+            <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 17, marginBottom: 6 }}>
+              Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Pisagor Okları ve Kişisel Yıl hesapları 20. yüzyıl Batı Pisagor numerolojisi (L. Dow Balliett, Juno Jordan, Matthew O. Goodwin, David A. Phillips) formüllerine dayanır.
+            </Text>
+            <Text style={{ color: '#9CA3AF', fontSize: 11.5, lineHeight: 17 }}>
+              9 Çakra harf matrisi, 4 Bedensel Rezonans Merkezi ve Ouroboros Marka Akustiği ise kişisel farkındalık ve iletişim odaklı modern fonetik/numerolojik sentez modelleridir; antik el yazmalarında bu adlarla yer almaz.
+            </Text>
           </View>
         )}
 
