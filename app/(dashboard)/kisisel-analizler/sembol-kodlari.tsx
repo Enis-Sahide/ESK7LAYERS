@@ -17,8 +17,16 @@ import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import {
   analyzePersonalSymbolCodes,
   SymbolCodeAnalysisResult,
-  PersonalSymbolCodeItem
+  PersonalSymbolCodeItem,
+  SourceTraditionType
 } from '@/src/features/numerology/SymbolCodeEngine';
+
+const SOURCE_BADGE_COLORS: Record<SourceTraditionType, { color: string; bg: string; border: string }> = {
+  'Kadim Kaynak': { color: '#34D399', bg: 'rgba(52,211,153,0.12)', border: 'rgba(52,211,153,0.4)' },
+  'Erken 20. yy Klasik': { color: '#D4AF37', bg: 'rgba(212,175,55,0.12)', border: 'rgba(212,175,55,0.4)' },
+  '20. yy Batı Numerolojisi': { color: '#38BDF8', bg: 'rgba(56,189,248,0.12)', border: 'rgba(56,189,248,0.4)' },
+  'Modern Sentez': { color: '#C084FC', bg: 'rgba(192,132,252,0.12)', border: 'rgba(192,132,252,0.4)' }
+};
 
 export default function SymbolCodesMobileScreen() {
   const router = useRouter();
@@ -58,11 +66,22 @@ export default function SymbolCodesMobileScreen() {
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');
   const [showAllExpanded, setShowAllExpanded] = useState<boolean>(false);
 
+  const resolvedBirthLocation = React.useMemo(() => {
+    const city = birthProfile?.birthCity;
+    if (!city) return undefined;
+    const lat = typeof city.lat === 'number' ? city.lat : city.latitude;
+    const lon = typeof city.lon === 'number' ? city.lon : city.longitude;
+    if (typeof lat === 'number' && typeof lon === 'number' && Number.isFinite(lat) && Number.isFinite(lon)) {
+      return { lat, lon, name: city.name };
+    }
+    return undefined;
+  }, [birthProfile]);
+
   const runAnalysis = (n: string, d: string, m: string, y: string, bh?: string, bm?: string) => {
     const cleanName = (n || 'Misafir').trim();
     const formattedDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const timeStr = bh && bh.trim() !== '' ? `${bh.trim()}:${(bm || '00').trim()}` : undefined;
-    const computed = analyzePersonalSymbolCodes(cleanName, formattedDate, timeStr);
+    const computed = analyzePersonalSymbolCodes(cleanName, formattedDate, timeStr, resolvedBirthLocation);
     setResult(computed);
     if (timeStr) {
       setSelectedBodyId('birth-time-portal');
@@ -106,9 +125,21 @@ export default function SymbolCodesMobileScreen() {
     >
       <View style={styles.detailHeader}>
         <View style={{ flex: 1 }}>
-          <Text style={[styles.detailLayerBadge, { color: codeItem.color }]}>
-            {codeItem.layerBadge}
-          </Text>
+          <View style={styles.detailBadgeRow}>
+            <Text style={[styles.detailLayerBadge, { color: codeItem.color }]}>
+              {codeItem.layerBadge}
+            </Text>
+            {codeItem.sourceOrigin && (() => {
+              const b = SOURCE_BADGE_COLORS[codeItem.sourceOrigin.tradition] || SOURCE_BADGE_COLORS['Modern Sentez'];
+              return (
+                <View style={[styles.sourcePill, { backgroundColor: b.bg, borderColor: b.border }]}>
+                  <Text style={[styles.sourcePillText, { color: b.color }]}>
+                    {codeItem.sourceOrigin.tradition}
+                  </Text>
+                </View>
+              );
+            })()}
+          </View>
           <Text style={styles.detailTitle}>
             {codeItem.title}:{' '}
             <Text style={{ color: codeItem.color }}>{codeItem.codeValue}</Text>
@@ -120,6 +151,19 @@ export default function SymbolCodesMobileScreen() {
       <View style={styles.summaryBox}>
         <Text style={styles.summaryBoxHeading}>Bu Kod Sizin İçin Ne Anlama Geliyor?</Text>
         <Text style={styles.summaryBoxText}>{codeItem.summary}</Text>
+      </View>
+
+      <View style={styles.formulaBox}>
+        <Text style={styles.formulaText}>
+          <Text style={styles.formulaLabel}>Hesaplama: </Text>
+          {codeItem.calculationFormula}
+        </Text>
+        {codeItem.sourceOrigin && (
+          <Text style={[styles.formulaText, { marginTop: 4, color: '#9CA3AF' }]}>
+            <Text style={styles.formulaLabel}>Kaynak ({codeItem.sourceOrigin.tradition}): </Text>
+            {codeItem.sourceOrigin.citation}
+          </Text>
+        )}
       </View>
 
       {codeItem.sections.map((sec, sIdx) => (
@@ -271,7 +315,7 @@ export default function SymbolCodesMobileScreen() {
                 Beden Haritası 5 Çekirdek Giriş Kodunuz
               </Text>
               <Text style={styles.sectionSub}>
-                Doğum tarihinizden hesaplanan ve günlük hayatta Üst Benliğinizden mesaj aldığınız çekirdek Beden Haritası şifreleriniz (Ruh: {result.summaryMetrics.embeddedRuhKodu}, Alan: {result.summaryMetrics.birthMatrixFieldCode}, Karmik: {result.summaryMetrics.primaryKarmicCode}, Doğum & Yol: {result.summaryMetrics.lifePathCode}, Gezegen: {result.summaryMetrics.lifePathPlanetName}):
+                Doğum tarihinizden hesaplanan ve günlük hayatta takip edebileceğiniz çekirdek Beden Haritası kodlarınız (Ruh Özü: {result.summaryMetrics.embeddedRuhKodu}, Matris Alanı: {result.summaryMetrics.birthMatrixFieldCode}, Karmik: {result.summaryMetrics.primaryKarmicCode}, Doğum & Yol: {result.summaryMetrics.lifePathCode}, Gezegen: {result.summaryMetrics.lifePathPlanetName}):
               </Text>
 
               <View style={styles.codesGrid}>
@@ -359,6 +403,37 @@ export default function SymbolCodesMobileScreen() {
                   </View>
                 </View>
               ))}
+            </View>
+
+            {/* KAYNAK & METODOLOJİ ŞEFFAFLIĞI */}
+            <View style={[styles.sectionCard, { borderColor: 'rgba(255,255,255,0.12)' }]}>
+              <Text style={[styles.sectionPill, { color: COLORS.primary }]}>
+                KAYNAK & METODOLOJİ ŞEFFAFLIĞI
+              </Text>
+              <View style={styles.methodologyItem}>
+                <Text style={styles.methodologyText}>
+                  <Text style={{ color: '#34D399', fontWeight: '800' }}>Kadim Kaynak (Keldani Hora): </Text>
+                  Doğum saati nöbetçi gezegeni, Helenistik ve Keldani Gezegen Saatleri (Batlamyus, Vettius Valens, El-Biruni) sistemine göre gerçek astronomik gün doğumu ve gün batımıyla hesaplanır.
+                </Text>
+              </View>
+              <View style={styles.methodologyItem}>
+                <Text style={styles.methodologyText}>
+                  <Text style={{ color: '#D4AF37', fontWeight: '800' }}>Erken 20. yy Klasik (Cheiro): </Text>
+                  1–9 Gezegen yöneticileri ve Kalde 1–8 bileşik arketipleri Cheiro’s Book of Numbers (1926) ile Hermetik Kabala Sefira eşleştirmelerine dayanır.
+                </Text>
+              </View>
+              <View style={styles.methodologyItem}>
+                <Text style={styles.methodologyText}>
+                  <Text style={{ color: '#38BDF8', fontWeight: '800' }}>20. yy Batı Pisagor Numerolojisi: </Text>
+                  Yaşam Yolu, Doğum Günü, Ruh Güdüsü, Dışsal Aura, Karmik Borç (13/14/16/19), Köprü ve Olgunluk hesapları L. Dow Balliett (1908), Juno Jordan (1965) ve Matthew O. Goodwin (1981) sistematiğini takip eder.
+                </Text>
+              </View>
+              <View style={[styles.methodologyItem, { marginBottom: 0 }]}>
+                <Text style={styles.methodologyText}>
+                  <Text style={{ color: '#C084FC', fontWeight: '800' }}>Modern Sentez: </Text>
+                  Doğum Matrisi Eksik Alanı (Lo Shu 3×3 & David A. Phillips, 1992) üzerinden sınır/alan koruma yorumu ve saat eşzamanlılığı sembolleri çağdaş bir farkındalık sentezidir; antik el yazmalarında bu isimlerle geçmez.
+                </Text>
+              </View>
             </View>
           </>
         )}
@@ -548,6 +623,54 @@ const styles = StyleSheet.create({
     borderBottomColor: 'rgba(255,255,255,0.1)',
     paddingBottom: 10,
     marginBottom: 12
+  },
+  detailBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 4
+  },
+  sourcePill: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 8,
+    paddingVertical: 2
+  },
+  sourcePillText: {
+    fontSize: 9.5,
+    fontWeight: '800',
+    textTransform: 'uppercase'
+  },
+  formulaBox: {
+    backgroundColor: 'rgba(0,0,0,0.52)',
+    borderRadius: 12,
+    padding: 11,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.09)'
+  },
+  formulaText: {
+    color: '#D1D5DB',
+    fontSize: 11.5,
+    lineHeight: 17
+  },
+  formulaLabel: {
+    color: '#F3F4F6',
+    fontWeight: '700'
+  },
+  methodologyItem: {
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.07)',
+    marginBottom: 8
+  },
+  methodologyText: {
+    color: '#D1D5DB',
+    fontSize: 11.5,
+    lineHeight: 17
   },
   detailLayerBadge: {
     fontSize: 10,
