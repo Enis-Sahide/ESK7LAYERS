@@ -2091,7 +2091,7 @@ export default function GunlukRehberScreen() {
                             color: isSel ? '#FDE68A' : '#D1D5DB',
                           }}
                         >
-                          🎵 {chk.hz} Hz • {chk.shortName.replace(/^\d+\.\s*/, '').split(' ')[0]}
+                          🎵 {chk.hz} Hz
                         </Text>
                       </TouchableOpacity>
                     );
