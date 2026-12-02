@@ -5,6 +5,7 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 const ESOTERIC_BG = require('@/assets/images/esoteric_bg_indigo.webp');
 
@@ -84,6 +85,19 @@ export default function DuygusalHastaliklarScreen() {
           renderItem={({ item: disease }) => (
             <View style={styles.diseaseCard}>
               <Text style={styles.diseaseName}>{disease.name}</Text>
+
+              <LessonAudioPlayer
+                label="Sesli Dinle"
+                text={[
+                  disease.name,
+                  disease.cause ? `Temel duygusal neden: ${disease.cause}` : '',
+                  disease.detailedExplanation ? `Psikosomatik analiz: ${disease.detailedExplanation}` : '',
+                  disease.symptomMessage ? `Bedenin şifa mesajı: ${disease.symptomMessage}` : '',
+                  disease.affirmation ? `Yeni düşünce modeli ve olumlama: ${disease.affirmation}` : '',
+                ]
+                  .filter(Boolean)
+                  .join('. ')}
+              />
 
               {disease.organSystem && (
                 <View style={styles.badgeContainer}>

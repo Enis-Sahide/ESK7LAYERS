@@ -16,6 +16,7 @@ import SacredBackground from '@/components/SacredBackground';
 import { useProgress } from '@/src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { COLORS } from '@/src/theme';
+import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -203,6 +204,10 @@ export default function DisciplineLessonScreen({
 
                   {isOpen && (
                     <View style={styles.lessonBody}>
+                      <LessonAudioPlayer
+                        text={buildLessonSpeechText(lesson)}
+                        label="Bu Dersi Sesli Dinle"
+                      />
                       {lesson.content ? (
                         <Text style={styles.bodyText}>{renderFormattedText(lesson.content)}</Text>
                       ) : null}

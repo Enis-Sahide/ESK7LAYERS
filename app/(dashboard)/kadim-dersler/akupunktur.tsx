@@ -7,6 +7,7 @@ import { COLORS, SIZES } from '@/src/theme';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { API_BASE_URL } from '@/src/core/config';
+import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -99,6 +100,7 @@ const AccordionItem = ({ lessonKey, isExpanded, onToggle }: { lessonKey: string,
       
       {isExpanded && (
         <View style={styles.accordionContent}>
+          <LessonAudioPlayer text={buildLessonSpeechText(lesson)} label="Bu Dersi Sesli Dinle" />
           {imageSource && (
             <Image 
               source={imageSource} 

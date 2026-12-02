@@ -7,6 +7,7 @@ import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
 import { useProgress } from '@/src/context/ProgressContext';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 // LayoutAnimation'u Android'de etkinleştirmek için:
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -154,6 +155,17 @@ export default function NumerolojiEgitimScreen() {
 
               {isExpanded && (
                 <View style={{ marginTop: 20 }}>
+                  <LessonAudioPlayer
+                    label="Sayıyı Sesli Dinle"
+                    text={[
+                      `${item.number} sayısı: ${item.title}.`,
+                      item.constructivePotentials ? `Işık yönü: ${item.constructivePotentials}` : '',
+                      item.negativePotentials ? `Gölge yönü: ${item.negativePotentials}` : '',
+                      item.lifePathDetails ? `Kader ve yaşam yolunda ${item.number}: ${item.lifePathDetails}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' ')}
+                  />
                   <View style={styles.traitBox}>
                     <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 5 }}>
                       <Ionicons name="sunny" size={16} color="#FFD700" style={{ marginRight: 6 }} />

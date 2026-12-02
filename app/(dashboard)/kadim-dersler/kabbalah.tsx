@@ -5,6 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { useRouter } from 'expo-router';
+import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -104,6 +105,7 @@ const AccordionItem = ({ lessonKey, isExpanded, onToggle, onImagePress }: { less
       
       {isExpanded && (
         <View style={styles.accordionContent}>
+          <LessonAudioPlayer text={buildLessonSpeechText(lesson)} label="Bu Dersi Sesli Dinle" />
           {lesson.image && (
             <TouchableOpacity onPress={() => onImagePress && onImagePress(lesson.image)} activeOpacity={0.9}>
               <Image 

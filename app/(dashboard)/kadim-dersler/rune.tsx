@@ -7,6 +7,7 @@ import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
+import LessonAudioPlayer from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -100,6 +101,17 @@ export default function RuneCurriculumScreen() {
                   </View>
                   <Text style={styles.elementBadge}>{rune.element}</Text>
                 </View>
+                <LessonAudioPlayer
+                  label="Runeyi Sesli Dinle"
+                  text={[
+                    `${rune.name} runesi.`,
+                    rune.meaning || '',
+                    rune.usage ? `Ritüel ve tılsım kullanımı: ${rune.usage}` : '',
+                    rune.ritual ? `Runenin mesajı: ${rune.ritual}` : '',
+                  ]
+                    .filter(Boolean)
+                    .join(' ')}
+                />
                 <Text style={styles.meaningText}>{rune.meaning}</Text>
                 
                 <View style={styles.divider} />
