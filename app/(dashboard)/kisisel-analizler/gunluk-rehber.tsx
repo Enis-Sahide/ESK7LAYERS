@@ -975,16 +975,35 @@ export default function GunlukRehberScreen() {
     setIsBreathingActive(true);
   };
 
+  const [selectedSessionHz, setSelectedSessionHz] = useState<number | null>(null);
+
+  const uniqueRecommendedChakras = dailyGuide
+    ? dailyGuide.chakraPrescription.recommendedChakras
+        .filter((c, idx, arr) => arr.findIndex((x) => x.hz === c.hz) === idx)
+        .sort((a, b) => a.hz - b.hz)
+    : [];
+
+  const activeSessionHz =
+    selectedSessionHz && uniqueRecommendedChakras.some((c) => c.hz === selectedSessionHz)
+      ? selectedSessionHz
+      : uniqueRecommendedChakras[0]?.hz || 528;
+
+  const handleSelectSessionHz = (hz: number) => {
+    setSelectedSessionHz(hz);
+    if (playingChakraHz !== null && playingChakraHz !== hz) {
+      toggleChakraFrequency(hz);
+    }
+  };
+
   const toggleHolisticSession = () => {
     if (!dailyGuide) return;
-    const primaryHz = dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528;
     if (isBreathingActive && playingChakraHz !== null) {
       setIsBreathingActive(false);
       stopChakraFrequency();
       return;
     }
-    if (playingChakraHz !== primaryHz) {
-      toggleChakraFrequency(primaryHz);
+    if (playingChakraHz !== activeSessionHz) {
+      toggleChakraFrequency(activeSessionHz);
     }
     setBreathPhase('INHALE');
     setBreathSecondsLeft(dailyGuide.breathGuide.inhaleSec);
@@ -2050,11 +2069,33 @@ export default function GunlukRehberScreen() {
                 }}
               >
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                  <View style={{ backgroundColor: 'rgba(212,175,55,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
-                    <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A' }}>
-                      🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
-                    </Text>
-                  </View>
+                  {uniqueRecommendedChakras.map((chk) => {
+                    const isSel = activeSessionHz === chk.hz;
+                    return (
+                      <TouchableOpacity
+                        key={`m-cockpit-hz-${chk.hz}`}
+                        onPress={() => handleSelectSessionHz(chk.hz)}
+                        style={{
+                          backgroundColor: isSel ? 'rgba(212,175,55,0.28)' : 'rgba(255,255,255,0.06)',
+                          borderWidth: 1,
+                          borderColor: isSel ? '#D4AF37' : 'rgba(255,255,255,0.14)',
+                          paddingHorizontal: 8,
+                          paddingVertical: 4,
+                          borderRadius: 8,
+                        }}
+                      >
+                        <Text
+                          style={{
+                            fontSize: 11,
+                            fontWeight: '900',
+                            color: isSel ? '#FDE68A' : '#D1D5DB',
+                          }}
+                        >
+                          🎵 {chk.hz} Hz • {chk.shortName.replace(/^\d+\.\s*/, '').split(' ')[0]}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
                   <TouchableOpacity
                     onPress={toggleBreathTimer}
                     style={{
