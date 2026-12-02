@@ -138,7 +138,6 @@ export default function GunlukRehberScreen() {
   // Dokun-Aç (Tap-to-Expand) Ferah Mobil UX Durumları
   const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
   const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
-  const [showModeInfo, setShowModeInfo] = useState(false);
   const [showChakraDetails, setShowChakraDetails] = useState(false);
   const [showBreathSteps, setShowBreathSteps] = useState(false);
   const [showHoraDetails, setShowHoraDetails] = useState(false);
@@ -1698,29 +1697,43 @@ export default function GunlukRehberScreen() {
                       ✦ {calibratedConsciousness ? `Kalibrasyon: ${calibratedConsciousness.kumbhakaSeconds} sn` : 'Frekans Aynası Testi →'}
                     </Text>
                   </TouchableOpacity>
-
-                  <TouchableOpacity
-                    onPress={() => setShowModeInfo((v) => !v)}
-                    style={{
-                      flexDirection: 'row',
-                      alignItems: 'center',
-                      gap: 4,
-                      backgroundColor: 'rgba(255,255,255,0.06)',
-                      borderRadius: 9,
-                      paddingVertical: 6,
-                      paddingHorizontal: 9,
-                    }}
-                  >
-                    <Text style={{ fontSize: 10.5, fontWeight: '800', color: '#D1D5DB' }}>Not</Text>
-                    <Ionicons name={showModeInfo ? 'chevron-up' : 'chevron-down'} size={12} color="#D1D5DB" />
-                  </TouchableOpacity>
                 </View>
 
-                {showModeInfo && (
-                  <Text style={{ fontSize: 11, color: '#FDE68A', lineHeight: 16, marginTop: 8 }}>
+                <View
+                  style={{
+                    marginTop: 8,
+                    padding: 10,
+                    borderRadius: 10,
+                    borderWidth: 1,
+                    backgroundColor:
+                      consciousnessMode === 'GROUNDING_SHIELD'
+                        ? 'rgba(16,185,129,0.12)'
+                        : consciousnessMode === 'QUANTUM_ASCENSION'
+                          ? 'rgba(99,102,241,0.12)'
+                          : 'rgba(212,175,55,0.1)',
+                    borderColor:
+                      consciousnessMode === 'GROUNDING_SHIELD'
+                        ? 'rgba(16,185,129,0.35)'
+                        : consciousnessMode === 'QUANTUM_ASCENSION'
+                          ? 'rgba(99,102,241,0.35)'
+                          : 'rgba(212,175,55,0.3)',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 11,
+                      lineHeight: 16.5,
+                      color:
+                        consciousnessMode === 'GROUNDING_SHIELD'
+                          ? '#A7F3D0'
+                          : consciousnessMode === 'QUANTUM_ASCENSION'
+                            ? '#C7D2FE'
+                            : '#FDE68A',
+                    }}
+                  >
                     {dailyGuide.fivePillarSummary.frequencySafetyAlert}
                   </Text>
-                )}
+                </View>
               </View>
 
               {showSchedulePanel && (
