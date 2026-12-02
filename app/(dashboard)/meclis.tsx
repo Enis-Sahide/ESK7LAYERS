@@ -7,11 +7,13 @@ import {
   ScrollView,
   TextInput,
   KeyboardAvoidingView,
+  Keyboard,
   Platform,
   ActivityIndicator,
   Modal,
   Alert,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import SacredBackground from '@/components/SacredBackground';
@@ -82,6 +84,22 @@ const ROLE_COLORS: Record<string, { bg: string; border: string; text: string }> 
 export default function MobileEsotericCouncilScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ room?: string }>();
+  const insets = useSafeAreaInsets();
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+      setKeyboardVisible(true);
+      setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 100);
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      setKeyboardVisible(false);
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
@@ -336,7 +354,8 @@ export default function MobileEsotericCouncilScreen() {
     <SacredBackground>
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+        behavior="padding"
+        keyboardVerticalOffset={0}
       >
         {/* Top Header */}
         <View style={styles.header}>
@@ -625,7 +644,20 @@ export default function MobileEsotericCouncilScreen() {
         </ScrollView>
 
         {/* Composer Bar */}
-        <View style={styles.composerWrapper}>
+        <View
+          style={[
+            styles.composerWrapper,
+            {
+              paddingBottom: keyboardVisible
+                ? 12
+                : insets.bottom > 0
+                ? insets.bottom + 14
+                : Platform.OS === 'android'
+                ? 54
+                : 24,
+            },
+          ]}
+        >
           {replyTarget && (
             <View style={styles.replyBanner}>
               <View style={{ flex: 1, marginRight: 8 }}>
@@ -1033,20 +1065,20 @@ const styles = StyleSheet.create({
   },
   textInput: {
     flex: 1,
-    minHeight: 42,
-    maxHeight: 100,
-    backgroundColor: 'rgba(255,255,255,0.06)',
+    minHeight: 46,
+    maxHeight: 110,
+    backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.15)',
+    borderColor: 'rgba(212,175,55,0.3)',
     borderRadius: 16,
     paddingHorizontal: 14,
-    paddingVertical: 10,
+    paddingVertical: 11,
     color: '#FFFFFF',
-    fontSize: 13.5,
+    fontSize: 14,
   },
   sendBtn: {
-    width: 44,
-    height: 44,
+    width: 46,
+    height: 46,
     borderRadius: 16,
     backgroundColor: '#D4AF37',
     alignItems: 'center',
