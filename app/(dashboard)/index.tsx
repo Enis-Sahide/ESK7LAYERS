@@ -1942,7 +1942,7 @@ export default function DashboardScreen() {
 
     const pollChatNotifications = async () => {
       try {
-        const data: any = await apiFetch('/api/chat/notifications');
+        const data: any = await apiFetch('/api/chat/notifications?v=2');
         if (!active || !data?.success) return;
 
         const list: any[] = data.notifications || [];

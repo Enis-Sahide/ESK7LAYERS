@@ -212,7 +212,7 @@ export default function MobileEsotericCouncilScreen() {
   const fetchNotifications = useCallback(async () => {
     if (!isLoggedIn) return;
     try {
-      const data: any = await apiFetch('/api/chat/notifications');
+      const data: any = await apiFetch('/api/chat/notifications?v=2');
       if (data?.success) {
         setNotifications(data.notifications || []);
         setUnreadCount(data.unreadCount || 0);
