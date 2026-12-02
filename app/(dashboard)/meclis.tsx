@@ -441,29 +441,6 @@ export default function MobileEsotericCouncilScreen() {
           </View>
         )}
 
-        {/* AI Guide Transparency Notice */}
-        <View
-          style={{
-            marginHorizontal: 14,
-            marginBottom: 8,
-            paddingHorizontal: 11,
-            paddingVertical: 7,
-            borderRadius: 10,
-            backgroundColor: 'rgba(13, 148, 136, 0.12)',
-            borderWidth: 1,
-            borderColor: 'rgba(45, 212, 191, 0.25)',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 7,
-          }}
-        >
-          <Ionicons name="sparkles-outline" size={13} color="#5EEAD4" />
-          <Text style={{ flex: 1, fontSize: 10.5, color: 'rgba(204,251,241,0.85)', lineHeight: 14.5 }}>
-            Odalarda gerçek üyelerin yanında günlük akışı sürdüren{' '}
-            <Text style={{ fontWeight: '800', color: '#99F6E4' }}>AI Rehber</Text> hesapları bulunur. 30 günü geçen otomatik rehber mesajları temizlenir; üye mesajları kalıcıdır.
-          </Text>
-        </View>
-
         {/* Messages Feed */}
         <ScrollView
           ref={scrollRef}
@@ -471,6 +448,28 @@ export default function MobileEsotericCouncilScreen() {
           contentContainerStyle={styles.messagesContainer}
           keyboardShouldPersistTaps="handled"
         >
+          {/* Prestijli Meclis Dipnotu (kaydırılabilir) */}
+          <View
+            style={{
+              marginBottom: 12,
+              paddingHorizontal: 12,
+              paddingVertical: 9,
+              borderRadius: 12,
+              backgroundColor: 'rgba(255, 255, 255, 0.03)',
+              borderWidth: 1,
+              borderColor: 'rgba(255, 255, 255, 0.08)',
+              flexDirection: 'row',
+              alignItems: 'flex-start',
+              gap: 8,
+            }}
+          >
+            <Ionicons name="sparkles-outline" size={12} color="rgba(251, 191, 36, 0.8)" style={{ marginTop: 2 }} />
+            <Text style={{ flex: 1, fontSize: 10.5, color: 'rgba(156, 163, 175, 0.92)', lineHeight: 15 }}>
+              <Text style={{ fontWeight: '700', color: 'rgba(253, 230, 138, 0.9)' }}>Meclis Notu: </Text>
+              7Layers Kadim Meclisi, tekâmül yolcularının paylaşımlarına ek olarak müfredata ve günlük gökyüzü döngülerine hâkim{' '}
+              <Text style={{ fontWeight: '700', color: '#5EEAD4' }}>AI Rehber</Text> hesaplarını barındırır. Aklınıza takılanları rehberlere yöneltebilir ya da diğer yolcularla tefekkür edebilirsiniz. Akışın berraklığı için 7 günü aşan otomatik rehber notları temizlenir; üye yazışmaları kalıcıdır.
+            </Text>
+          </View>
           {isLoadingMessages ? (
             <View style={styles.centerBox}>
               <ActivityIndicator size="large" color="#D4AF37" />
