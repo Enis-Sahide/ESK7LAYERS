@@ -2055,11 +2055,21 @@ export default function GunlukRehberScreen() {
                       🎵 {dailyGuide.chakraPrescription.recommendedChakras[0]?.hz || 528} Hz
                     </Text>
                   </View>
-                  <View style={{ backgroundColor: 'rgba(14,165,233,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
+                  <TouchableOpacity
+                    onPress={toggleBreathTimer}
+                    style={{
+                      backgroundColor: isBreathingActive ? 'rgba(14,165,233,0.32)' : 'rgba(14,165,233,0.16)',
+                      borderWidth: 1,
+                      borderColor: isBreathingActive ? '#38BDF8' : 'rgba(56,189,248,0.3)',
+                      paddingHorizontal: 8,
+                      paddingVertical: 4,
+                      borderRadius: 8,
+                    }}
+                  >
                     <Text style={{ fontSize: 11, fontWeight: '800', color: '#BAE6FD' }}>
                       🌬️ {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} Nefes
                     </Text>
-                  </View>
+                  </TouchableOpacity>
                   {dailyGuide.planetaryHourGuide.nextGoldenHour && (
                     <View style={{ backgroundColor: 'rgba(245,158,11,0.16)', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8 }}>
                       <Text style={{ fontSize: 11, fontWeight: '800', color: '#FDE68A' }}>
@@ -2100,6 +2110,75 @@ export default function GunlukRehberScreen() {
                       : '▶ Tek Tık Bütünsel Seansı Başlat'}
                   </Text>
                 </TouchableOpacity>
+
+                {/* Canlı Pranayama Nefes Göstergesi — Tek Tıkla Başlayınca Anında Üstte Görünür */}
+                {isBreathingActive && (
+                  <View
+                    style={{
+                      marginTop: 12,
+                      paddingTop: 12,
+                      borderTopWidth: 1,
+                      borderTopColor: 'rgba(56,189,248,0.28)',
+                      alignItems: 'center',
+                    }}
+                  >
+                    <Text style={{ fontSize: 10, fontWeight: '900', color: '#7DD3FC', marginBottom: 8, letterSpacing: 0.6 }}>
+                      🌬️ CANLI PRANAYAMA SAYACI AKTİF
+                    </Text>
+                    <View
+                      style={{
+                        width: 116,
+                        height: 116,
+                        borderRadius: 58,
+                        borderWidth: 3.5,
+                        borderColor:
+                          breathPhase === 'INHALE'
+                            ? '#34D399'
+                            : breathPhase === 'HOLD'
+                              ? '#FBBF24'
+                              : '#38BDF8',
+                        backgroundColor:
+                          breathPhase === 'INHALE'
+                            ? 'rgba(16,185,129,0.18)'
+                            : breathPhase === 'HOLD'
+                              ? 'rgba(245,158,11,0.18)'
+                              : 'rgba(14,165,233,0.16)',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        marginBottom: 8,
+                      }}
+                    >
+                      <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#E5E7EB' }}>
+                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'YAVAŞÇA VER'}
+                      </Text>
+                      <Text style={{ fontSize: 26, fontWeight: '900', color: '#FFF', marginVertical: 1 }}>
+                        {breathSecondsLeft} sn
+                      </Text>
+                      <Text style={{ fontSize: 10, fontWeight: '800', color: '#BAE6FD' }}>
+                        Tur {breathRound} / {dailyGuide.breathGuide.recommendedRounds}
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 11, color: '#D1D5DB', fontWeight: '700', textAlign: 'center' }}>
+                      {dailyGuide.breathGuide.pranayamaName}
+                    </Text>
+                    <TouchableOpacity
+                      onPress={toggleBreathTimer}
+                      style={{
+                        marginTop: 8,
+                        paddingHorizontal: 14,
+                        paddingVertical: 6,
+                        borderRadius: 9,
+                        backgroundColor: 'rgba(239,68,68,0.18)',
+                        borderWidth: 1,
+                        borderColor: 'rgba(239,68,68,0.45)',
+                      }}
+                    >
+                      <Text style={{ fontSize: 11, fontWeight: '800', color: '#FCA5A5' }}>
+                        ⏹ Nefes Sayacını Durdur
+                      </Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
             </View>
 
@@ -2322,75 +2401,6 @@ export default function GunlukRehberScreen() {
                   </View>
                 );
               })}
-
-              {/* Canlı Nefes Sayacı */}
-              <View
-                style={{
-                  backgroundColor: 'rgba(14,165,233,0.12)',
-                  borderWidth: 1,
-                  borderColor: isBreathingActive ? '#34D399' : 'rgba(14,165,233,0.35)',
-                  borderRadius: 14,
-                  padding: 12,
-                  alignItems: 'center',
-                  marginTop: 4,
-                }}
-              >
-                <View
-                  style={{
-                    width: 100,
-                    height: 100,
-                    borderRadius: 50,
-                    borderWidth: 3,
-                    borderColor: !isBreathingActive
-                      ? '#38BDF8'
-                      : breathPhase === 'INHALE'
-                        ? '#34D399'
-                        : breathPhase === 'HOLD'
-                          ? '#FBBF24'
-                          : '#38BDF8',
-                    backgroundColor: 'rgba(0,0,0,0.55)',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    marginBottom: 10,
-                  }}
-                >
-                  {isBreathingActive ? (
-                    <>
-                      <Text style={{ fontSize: 10, fontWeight: '900', color: '#E5E7EB' }}>
-                        {breathPhase === 'INHALE' ? 'NEFES AL' : breathPhase === 'HOLD' ? 'TUT' : 'VER'}
-                      </Text>
-                      <Text style={{ fontSize: 22, fontWeight: '900', color: '#FFF' }}>{breathSecondsLeft} sn</Text>
-                      <Text style={{ fontSize: 9.5, fontWeight: '700', color: '#7DD3FC' }}>
-                        Tur {breathRound}/{dailyGuide.breathGuide.recommendedRounds}
-                      </Text>
-                    </>
-                  ) : (
-                    <>
-                      <Ionicons name="leaf-outline" size={22} color="#38BDF8" />
-                      <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FFF', marginTop: 2 }}>
-                        {dailyGuide.breathGuide.inhaleSec}-{dailyGuide.breathGuide.holdSec}-{dailyGuide.breathGuide.exhaleSec} sn
-                      </Text>
-                    </>
-                  )}
-                </View>
-
-                <TouchableOpacity
-                  onPress={toggleBreathTimer}
-                  style={{
-                    backgroundColor: isBreathingActive ? 'rgba(239,68,68,0.22)' : '#0EA5E9',
-                    borderWidth: isBreathingActive ? 1 : 0,
-                    borderColor: '#EF4444',
-                    paddingVertical: 9,
-                    borderRadius: 10,
-                    width: '100%',
-                    alignItems: 'center',
-                  }}
-                >
-                  <Text style={{ fontSize: 12, fontWeight: '900', color: isBreathingActive ? '#FCA5A5' : '#000' }}>
-                    {isBreathingActive ? '⏹ Nefesi Durdur' : '▶ Nefes Sayacını Başlat'}
-                  </Text>
-                </TouchableOpacity>
-              </View>
 
               <TouchableOpacity
                 onPress={() => setShowBreathSteps((v) => !v)}
