@@ -1631,8 +1631,12 @@ export default function AnlikGokyuzuScreen() {
             >
               <Ionicons name="arrow-back" size={28} color={COLORS.primary} />
             </TouchableOpacity>
-            <Text style={styles.title}>Anlık Gökyüzü</Text>
-            <Text style={styles.subtitle}>Gezegenlerin Anlık Etkileri (Transit)</Text>
+            <Text style={styles.title}>Kozmik Gökyüzü & Transitler</Text>
+            <Text style={styles.subtitle}>
+              {analysisMode === 'MUNDANE'
+                ? 'Güncel gezegen konumları, açılar ve sabit yıldız kapılarının kolektif etkileri'
+                : 'Güncel gökyüzü geçişlerinin doğum haritanız ve yaşam alanlarınıza özel etkileri'}
+            </Text>
           </View>
 
           {/* Mode Switcher: Kişisel Transitler vs Kolektif Gökyüzü */}
