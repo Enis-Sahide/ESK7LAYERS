@@ -235,12 +235,14 @@ export default function GunlukRehberScreen() {
     'ALL' | 'ACTIVE_ONLY' | 'ASSIAH' | 'YETZIRAH' | 'BERIYAH' | 'ATZILUTH' | 'BOTH' | 'REST'
   >('ALL');
 
-  // Kişisel Yaşam Döngüsü Tarih/Yıl Sınırları: [Doğum Tarihi, Doğum Yılı + 150 Yıl]
+  // Kişisel Yaşam Döngüsü Tarih/Yıl Sınırları: [Doğum Tarihi, Doğum Yılı + 120 Yıl]
   const parsedBirthYear = Number((natalDateStr || '').split('-')[0]);
   const hasValidBirthYear =
     Number.isFinite(parsedBirthYear) && parsedBirthYear >= 1900 && parsedBirthYear <= today.getFullYear();
   const minScheduleYear = hasValidBirthYear ? parsedBirthYear : 1900;
-  const maxScheduleYear = hasValidBirthYear ? parsedBirthYear + 150 : today.getFullYear() + 150;
+  const maxScheduleYear = hasValidBirthYear
+    ? Math.max(parsedBirthYear + 120, today.getFullYear())
+    : today.getFullYear() + 120;
   const minTransitDate =
     hasValidBirthYear && /^\d{4}-\d{2}-\d{2}$/.test(natalDateStr) ? natalDateStr : '1900-01-01';
   const maxTransitDate = `${maxScheduleYear}-12-31`;
@@ -415,14 +417,14 @@ export default function GunlukRehberScreen() {
       Alert.alert('Eksik Bilgi', 'Lütfen uygulama tarihini YYYY-AA-GG ve saatini SS:DD formatında giriniz.');
       return;
     }
-    const maxYearForNatal = nYear + 150;
+    const maxYearForNatal = Math.max(nYear + 120, maxAllowedYear);
     const maxDateForNatal = `${maxYearForNatal}-12-31`;
     if (!/^\d{4}-\d{2}-\d{2}$/.test(params.tDate) || params.tDate < params.nDate || params.tDate > maxDateForNatal) {
       const clamped = params.tDate < params.nDate ? params.nDate : maxDateForNatal;
       setTransitDateStr(clamped);
       Alert.alert(
         'Tarih Sınırı',
-        `Uygulama tarihi yalnızca doğum tarihiniz (${params.nDate}) ile 150 yaş sınırı (${maxYearForNatal}) arasında seçilebilir.`
+        `Uygulama tarihi yalnızca doğum tarihiniz (${params.nDate}) ile 120 yıllık yaşam döngüsü sınırı (${maxYearForNatal}) arasında seçilebilir.`
       );
       return;
     }
@@ -1197,7 +1199,7 @@ export default function GunlukRehberScreen() {
 
                 <View style={{ width: '100%', backgroundColor: 'rgba(212,175,55,0.10)', borderWidth: 1, borderColor: 'rgba(212,175,55,0.38)', borderRadius: 12, padding: 10, marginBottom: 12 }}>
                   <Text style={{ fontSize: 11, color: '#E5E7EB', lineHeight: 16 }}>
-                    ⏳ <Text style={{ fontWeight: '900', color: '#FDE68A' }}>150 Yıllık Yaşam Döngüsü Taraması:</Text> 1 aylık paketi seçseniz dahi erişim süreniz boyunca doğum tarihinizden itibaren geçmiş yıllarınızı ve 150 yaş sınırına kadar gelecek yıllardaki dilediğiniz yıl/tarihteki 4 Âlem (0°00&apos;) zirve günlerinizi serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
+                    ⏳ <Text style={{ fontWeight: '900', color: '#FDE68A' }}>Tam Yaşam Döngüsü Taraması:</Text> 1 aylık paketi seçseniz dahi erişim süreniz boyunca doğum tarihinizden itibaren geçmiş yıllarınızı ve gelecek yıllardaki tüm yaşam döngünüzü (120 yıla kadar) serbestçe inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
                   </Text>
                 </View>
 
