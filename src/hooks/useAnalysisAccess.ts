@@ -7,11 +7,13 @@ interface UnlockedResponse {
   success: boolean;
   isAllUnlocked: boolean;
   unlockedTypes: string[];
+  unlockedExpiries?: Record<string, string>;
 }
 
 export function useAnalysisAccess(analysisType: string) {
   const { role, isAdmin } = useProgress();
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const isMasterOrAdmin = role === 'admin' || role === 'master' || isAdmin;
@@ -40,11 +42,13 @@ export function useAnalysisAccess(analysisType: string) {
           if (!isMounted) return;
           if (res?.isAllUnlocked) {
             setIsUnlocked(true);
+            setExpiresAt(null);
           } else {
             const types = res?.unlockedTypes || [];
             const target = analysisType.toLowerCase();
             const hasAccess = types.includes(target);
             setIsUnlocked(hasAccess);
+            setExpiresAt(res?.unlockedExpiries?.[target] || null);
           }
         })
         .catch((err) => {
@@ -61,7 +65,7 @@ export function useAnalysisAccess(analysisType: string) {
     };
   }, [role, isMasterOrAdmin, analysisType]);
 
-  return { isUnlocked, loading };
+  return { isUnlocked, loading, expiresAt };
 }
 
 export function showAnalysisLockedAlert(title = "Kapsamlı Analiz Görünümü") {
