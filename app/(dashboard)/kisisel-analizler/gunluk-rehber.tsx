@@ -1160,11 +1160,17 @@ export default function GunlukRehberScreen() {
                     color: '#D1D5DB',
                     textAlign: 'center',
                     lineHeight: 17,
-                    marginBottom: 14,
+                    marginBottom: 10,
                   }}
                 >
                   4 Âlem (0°00&apos;) aktif harita takviminizi, canlı Çakra Hz, Swara Nefes Sayacı ve Keldani Gezegen Saatlerinizi lansmana özel fiyatlarla hemen açın:
                 </Text>
+
+                <View style={{ width: '100%', backgroundColor: 'rgba(212,175,55,0.10)', borderWidth: 1, borderColor: 'rgba(212,175,55,0.38)', borderRadius: 12, padding: 10, marginBottom: 12 }}>
+                  <Text style={{ fontSize: 11, color: '#E5E7EB', lineHeight: 16 }}>
+                    ⏳ <Text style={{ fontWeight: '900', color: '#FDE68A' }}>Sınırsız Geçmiş &amp; Gelecek Yıl Taraması:</Text> 1 aylık paketi seçseniz dahi erişim süreniz boyunca geçmiş yılları veya 10–50 yıl sonrasına kadar dilediğiniz yıl/tarihteki 4 Âlem (0°00&apos;) zirve günlerinizi tarih sınırı olmadan inceleyebilirsiniz. Paket süresi, günlük canlı Çakra Hz, Swara Nefes ve Keldani Saati pratiklerinizin açık kalma süresidir.
+                  </Text>
+                </View>
 
                 <View style={{ width: '100%', gap: 8, marginBottom: 12 }}>
                   {[
