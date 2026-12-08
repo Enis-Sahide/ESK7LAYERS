@@ -39,7 +39,7 @@ const CHAKRA_METADATA: Record<number, { number: number; name: string; sanskrit: 
   8: { number: 8, name: 'Aura / Kozmik Çakra', sanskrit: 'Kozmik Merkez', domain: 'Büyük Finans, Ticari Hükümranlık, Adalet, Dönüşüm', color: '#EC4899', element: 'Toprak', planet: 'Satürn / Plüton', letters: ['H', 'Q', 'Z'] },
   9: { number: 9, name: 'Evrensel Bilinç', sanskrit: 'Evrensel Merkez', domain: 'Tamamlanma, Global Etki, Şifacılık, İlahi Akış, Yayılım', color: '#F43F5E', element: 'Ateş', planet: 'Mars / Güneş', letters: ['I', 'İ', 'R'] }
 };
-import { isAuthenticated, onAuthChange } from '@/src/core/api/client';
+import { isAuthenticated, onAuthChange, getMe } from '@/src/core/api/client';
 
 // Master numbers
 const isMaster = (num: number) => num === 11 || num === 22 || num === 33;
@@ -76,6 +76,18 @@ export default function NumerolojiKisiselAnalizScreen() {
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      try {
+        const me: any = await getMe();
+        setIsAdmin(me?.role === 'admin');
+      } catch {
+        setIsAdmin(false);
+      }
+    })();
+  }, []);
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -643,36 +655,38 @@ export default function NumerolojiKisiselAnalizScreen() {
               </View>
             </View>
 
-            <TouchableOpacity
-              style={{
-                backgroundColor: 'rgba(212,175,55,0.14)',
-                borderColor: COLORS.primary,
-                borderWidth: 1,
-                borderRadius: 16,
-                padding: 14,
-                marginBottom: 18,
-                flexDirection: 'row',
-                alignItems: 'center',
-                justifyContent: 'space-between'
-              }}
-              onPress={() =>
-                router.push({
-                  pathname: '/(dashboard)/kisisel-analizler/sembol-kodlari' as any,
-                  params: { name, day, month, year }
-                })
-              }
-              activeOpacity={0.85}
-            >
-              <View style={{ flex: 1, paddingRight: 10 }}>
-                <Text style={{ color: COLORS.primary, fontSize: 13, fontWeight: '800', marginBottom: 3 }}>
-                  🔑 Üst Benlik Sembol & Kişisel Kod Analizi
-                </Text>
-                <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 16 }}>
-                  Beden Haritası Çekirdek Kodlarınız (Karmik Borç, Doğum Matrisi Alan Kodunuz, Gezegen Yöneticisi ve Astronomik Keldani Doğum Saati) için dokunun.
-                </Text>
-              </View>
-              <Ionicons name="arrow-forward-circle" size={26} color={COLORS.primary} />
-            </TouchableOpacity>
+            {isAdmin && (
+              <TouchableOpacity
+                style={{
+                  backgroundColor: 'rgba(212,175,55,0.14)',
+                  borderColor: COLORS.primary,
+                  borderWidth: 1,
+                  borderRadius: 16,
+                  padding: 14,
+                  marginBottom: 18,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'space-between'
+                }}
+                onPress={() =>
+                  router.push({
+                    pathname: '/(dashboard)/kisisel-analizler/sembol-kodlari' as any,
+                    params: { name, day, month, year }
+                  })
+                }
+                activeOpacity={0.85}
+              >
+                <View style={{ flex: 1, paddingRight: 10 }}>
+                  <Text style={{ color: COLORS.primary, fontSize: 13, fontWeight: '800', marginBottom: 3 }}>
+                    🔑 Üst Benlik Sembol & Kişisel Kod Analizi
+                  </Text>
+                  <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 16 }}>
+                    Beden Haritası Çekirdek Kodlarınız (Karmik Borç, Doğum Matrisi Alan Kodunuz, Gezegen Yöneticisi ve Astronomik Keldani Doğum Saati) için dokunun.
+                  </Text>
+                </View>
+                <Ionicons name="arrow-forward-circle" size={26} color={COLORS.primary} />
+              </TouchableOpacity>
+            )}
 
             {/* ÇAKRA SÜTUNU VE AÇIKLAMASI */}
             <View style={styles.chakraSection}>

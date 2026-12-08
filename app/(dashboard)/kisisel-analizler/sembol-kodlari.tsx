@@ -13,6 +13,7 @@ import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import SacredBackground from '@/components/SacredBackground';
 import { COLORS } from '@/src/theme';
+import { getMe } from '@/src/core/api/client';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import {
   analyzePersonalSymbolCodes,
@@ -30,6 +31,34 @@ const SOURCE_BADGE_COLORS: Record<SourceTraditionType, { color: string; bg: stri
 
 export default function SymbolCodesMobileScreen() {
   const router = useRouter();
+  const [adminChecked, setAdminChecked] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    (async () => {
+      try {
+        const me: any = await getMe();
+        const ok = me?.role === 'admin';
+        if (mounted) {
+          setIsAdmin(ok);
+          setAdminChecked(true);
+          if (!ok) {
+            router.back();
+          }
+        }
+      } catch {
+        if (mounted) {
+          setIsAdmin(false);
+          setAdminChecked(true);
+          router.back();
+        }
+      }
+    })();
+    return () => {
+      mounted = false;
+    };
+  }, [router]);
   const params = useLocalSearchParams<{ name?: string; day?: string; month?: string; year?: string }>();
 
   const [fullName, setFullName] = useState(params.name || '');
@@ -190,6 +219,14 @@ export default function SymbolCodesMobileScreen() {
       </View>
     </View>
   );
+
+  if (!adminChecked || !isAdmin) {
+    return (
+      <SacredBackground>
+        <View style={{ flex: 1 }} />
+      </SacredBackground>
+    );
+  }
 
   return (
     <SacredBackground>

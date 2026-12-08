@@ -869,23 +869,25 @@ export default function MobileEsotericCouncilScreen() {
                   </ScrollView>
 
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' }}>
-                    <TouchableOpacity
-                      onPress={() => {
-                        setActiveAnnouncement(null);
-                        setShowNotifModal(false);
-                        router.push('/(dashboard)/kisisel-analizler/sembol-kodlari' as any);
-                      }}
-                      style={{
-                        backgroundColor: 'rgba(212,175,55,0.16)',
-                        borderWidth: 1,
-                        borderColor: 'rgba(212,175,55,0.45)',
-                        borderRadius: 10,
-                        paddingHorizontal: 12,
-                        paddingVertical: 8,
-                      }}
-                    >
-                      <Text style={{ color: '#D4AF37', fontSize: 11.5, fontWeight: '800' }}>Sembol Analizi</Text>
-                    </TouchableOpacity>
+                    {isAdmin && (
+                      <TouchableOpacity
+                        onPress={() => {
+                          setActiveAnnouncement(null);
+                          setShowNotifModal(false);
+                          router.push('/(dashboard)/kisisel-analizler/sembol-kodlari' as any);
+                        }}
+                        style={{
+                          backgroundColor: 'rgba(212,175,55,0.16)',
+                          borderWidth: 1,
+                          borderColor: 'rgba(212,175,55,0.45)',
+                          borderRadius: 10,
+                          paddingHorizontal: 12,
+                          paddingVertical: 8,
+                        }}
+                      >
+                        <Text style={{ color: '#D4AF37', fontSize: 11.5, fontWeight: '800' }}>Sembol Analizi</Text>
+                      </TouchableOpacity>
+                    )}
                     <TouchableOpacity
                       onPress={() => {
                         setActiveAnnouncement(null);

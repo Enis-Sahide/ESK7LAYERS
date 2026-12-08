@@ -275,7 +275,7 @@ export default function AnalysisHubScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {ANALYSIS_TOOLS.map((tool) => {
+        {ANALYSIS_TOOLS.filter((tool) => tool.id !== 'sembolkodlari' || isAdmin).map((tool) => {
           const isLockedForUser = Boolean(tool.isAdminOnly && !hasDailyGuideAccess);
           return (
           <TouchableOpacity
