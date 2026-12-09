@@ -1,6 +1,6 @@
 import SacredBackground from '@/components/SacredBackground';
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ImageBackground, KeyboardAvoidingView, Platform, Dimensions, Modal, Keyboard, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, TextInput, TouchableOpacity, Alert, ImageBackground, KeyboardAvoidingView, Platform, Dimensions, Modal, Keyboard, ActivityIndicator, Linking } from 'react-native';
 import { BlurView } from 'expo-blur';
 import Svg, { Circle, Line, Text as SvgText, G } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
@@ -9,6 +9,7 @@ import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { DAILY_GUIDE_STORAGE_KEY } from './gunluk-rehber';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
+import { useProgress } from '@/src/context/ProgressContext';
 import moment from 'moment-timezone';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
@@ -175,6 +176,9 @@ interface TransitChartData {
 
 export default function AnlikGokyuzuScreen() {
   const router = useRouter();
+  const { role } = useProgress();
+  const isAdmin = role === 'admin';
+  const [isIgPublishing, setIsIgPublishing] = useState(false);
   
   // Natal (Birth) Inputs
   const [natalDateStr, setNatalDateStr] = useState('');
@@ -1153,10 +1157,106 @@ export default function AnlikGokyuzuScreen() {
     );
   };
 
+  const handleMobileInstagramPublish = () => {
+    if (!isAdmin || isIgPublishing) return;
+    const targetD = skyChartData?.date || transitDateStr;
+    const targetT = skyChartData?.time || transitTimeStr;
+
+    Alert.alert(
+      'Instagram Gönderisi Yayınla',
+      `${targetD} tarihli 4 slaytlık Anlık Gökyüzü tasarımı @7layers.tr Instagram hesabında kaydırmalı gönderi olarak yayınlansın mı?`,
+      [
+        { text: 'Vazgeç', style: 'cancel' },
+        {
+          text: '🚀 Şimdi Yayınla',
+          onPress: async () => {
+            setIsIgPublishing(true);
+            try {
+              const res = await apiFetch('/api/social/instagram-publish', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dateStr: targetD, timeStr: targetT }),
+              });
+              const data = await res.json();
+              if (!res.ok || !data?.success) {
+                Alert.alert(
+                  'Paylaşım Yapılamadı',
+                  data?.error ||
+                    'Instagram API bağlantı ayarlarını Web Yönetim Paneli > Instagram Otomasyonu sayfasından kontrol edin.'
+                );
+              } else if (data.data?.permalink) {
+                Alert.alert(
+                  'Yayınlandı!',
+                  '4 slaytlık gökyüzü gönderisi Instagram hesabınızda başarıyla yayınlandı.',
+                  [
+                    { text: 'Tamam' },
+                    {
+                      text: "Instagram'da Aç",
+                      onPress: () => Linking.openURL(data.data.permalink),
+                    },
+                  ]
+                );
+              } else {
+                Alert.alert(
+                  'Yayınlandı!',
+                  '4 slaytlık gökyüzü gönderisi Instagram hesabınızda başarıyla yayınlandı.'
+                );
+              }
+            } catch (err: any) {
+              Alert.alert('Hata', err?.message || 'Sunucu bağlantı hatası oluştu.');
+            } finally {
+              setIsIgPublishing(false);
+            }
+          },
+        },
+      ]
+    );
+  };
+
   const renderCurrentSkyOverview = () => {
     if (!currentSkyOverview) return null;
     return (
       <View style={styles.guidanceCard}>
+        {/* Yalnızca Admin'e Özel: Tek Tuşla Instagram'da Yayınla */}
+        {isAdmin && (
+          <TouchableOpacity
+            activeOpacity={0.85}
+            disabled={isIgPublishing}
+            onPress={handleMobileInstagramPublish}
+            style={{
+              marginBottom: 14,
+              backgroundColor: 'rgba(212,175,55,0.16)',
+              borderWidth: 1,
+              borderColor: 'rgba(212,175,55,0.55)',
+              borderRadius: 14,
+              paddingVertical: 11,
+              paddingHorizontal: 13,
+              flexDirection: 'row',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+            }}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}>
+              {isIgPublishing ? (
+                <ActivityIndicator size="small" color="#FDE68A" style={{ marginRight: 9 }} />
+              ) : (
+                <Ionicons name="logo-instagram" size={18} color="#FDE68A" style={{ marginRight: 9 }} />
+              )}
+              <View style={{ flex: 1 }}>
+                <Text style={{ fontSize: 10.5, fontWeight: '900', color: '#D4AF37', letterSpacing: 0.5 }}>
+                  YÖNETİCİ ÖZEL • INSTAGRAM OTOMASYONU
+                </Text>
+                <Text style={{ fontSize: 12.5, fontWeight: '800', color: '#FFF', marginTop: 1 }}>
+                  {isIgPublishing
+                    ? '4 Slayt Instagram Hesabına Yükleniyor...'
+                    : "🚀 Tek Tuşla Instagram'da Gönderi Olarak Yayınla"}
+                </Text>
+              </View>
+            </View>
+            <Ionicons name="send" size={16} color="#FDE68A" />
+          </TouchableOpacity>
+        )}
+
         {/* EN ÜSTTE: 7Layers Kozmik Frekans & Yetkinlik Barometresi */}
         {renderDetailedCosmicBarometer(
           currentSkyOverview.barometer,
