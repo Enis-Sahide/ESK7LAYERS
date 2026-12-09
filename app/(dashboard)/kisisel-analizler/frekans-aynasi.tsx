@@ -275,10 +275,11 @@ export default function FrekansAynasiScreen() {
       if (dateStr && timeStr && selectedCityData) {
         const existingRaw = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY);
         const existing = existingRaw ? JSON.parse(existingRaw) : {};
+        const { transitDateStr: _td, transitTimeStr: _tt, ...cleanExisting } = existing;
         await AsyncStorage.setItem(
           DAILY_GUIDE_STORAGE_KEY,
           JSON.stringify({
-            ...existing,
+            ...cleanExisting,
             natalDateStr: dateStr,
             natalTimeStr: timeStr,
             selectedCityData,

@@ -1115,14 +1115,18 @@ export default function AnlikGokyuzuScreen() {
                     natalTimeStr: natalTimeStr || '12:00',
                     selectedCityData,
                     selectedTransitCityData,
-                    transitDateStr,
-                    transitTimeStr,
-                    autoLoad: true,
                   })
                 );
               }
             } catch {}
-            router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any);
+            router.push({
+              pathname: '/(dashboard)/kisisel-analizler/gunluk-rehber',
+              params: {
+                date: transitDateStr,
+                time: transitTimeStr,
+                auto: '1',
+              },
+            } as any);
           }}
           style={{
             marginTop: 10,

@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
@@ -34,6 +34,18 @@ import {
 } from '@/src/features/astrology/engine/TransitSynthesisEngine';
 
 export const DAILY_GUIDE_STORAGE_KEY = '@7layers_daily_guide_context_v1';
+
+function getLocalNowStrings(d: Date = new Date()): { dateStr: string; timeStr: string } {
+  const yyyy = d.getFullYear();
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  const hh = String(d.getHours()).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return {
+    dateStr: `${yyyy}-${mm}-${dd}`,
+    timeStr: `${hh}:${min}`,
+  };
+}
 const TR_MONTH_NAMES = [
   'Ocak',
   'Şubat',
@@ -126,14 +138,14 @@ const GUIDE_FREQ_WEBVIEW_HTML = `
 
 export default function GunlukRehberScreen() {
   const router = useRouter();
+  const routeParams = useLocalSearchParams<{ date?: string; time?: string; auto?: string }>();
   const [isAdminChecking, setIsAdminChecking] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
   const [userEmail, setUserEmail] = useState('');
   const [accessPlanLabel, setAccessPlanLabel] = useState<string | null>(null);
   const [accessExpiresAt, setAccessExpiresAt] = useState<string | null>(null);
   const today = new Date();
-  const defaultTDate = today.toISOString().split('T')[0];
-  const defaultTTime = today.toTimeString().slice(0, 5);
+  const { dateStr: defaultTDate, timeStr: defaultTTime } = getLocalNowStrings(today);
 
   // Dokun-Aç (Tap-to-Expand) Ferah Mobil UX Durumları
   const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
@@ -463,9 +475,6 @@ export default function GunlukRehberScreen() {
             natalTimeStr: params.nTime,
             selectedCityData: params.nCity,
             selectedTransitCityData: params.tCity,
-            transitDateStr: params.tDate,
-            transitTimeStr: params.tTime,
-            autoLoad: false,
           })
         );
       } catch { }
@@ -829,6 +838,23 @@ export default function GunlukRehberScreen() {
             setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
           }
         }
+        const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
+        const qDate =
+          typeof routeParams.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(routeParams.date)
+            ? routeParams.date
+            : '';
+        const qTime =
+          typeof routeParams.time === 'string' && /^\d{2}:\d{2}$/.test(routeParams.time)
+            ? routeParams.time
+            : '';
+        const tDate = qDate || nowDateStr;
+        const tTime = qTime || nowTimeStr;
+
+        setTransitDateStr(tDate);
+        setTransitTimeStr(tTime);
+        setAppliedDateStr(tDate);
+        setAppliedTimeStr(tTime);
+
         const raw = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
@@ -836,8 +862,6 @@ export default function GunlukRehberScreen() {
           const nTime = parsed.natalTimeStr || '12:00';
           const nCity = parsed.selectedCityData || ASTRO_CITIES[0];
           const tCity = parsed.selectedTransitCityData || null;
-          const tDate = parsed.transitDateStr || defaultTDate;
-          const tTime = parsed.transitTimeStr || defaultTTime;
 
           setNatalDateStr(nDate);
           setNatalTimeStr(nTime);
@@ -847,10 +871,21 @@ export default function GunlukRehberScreen() {
             setSelectedTransitCityData(tCity);
             setTransitSearchQuery(`${tCity.name}, ${tCity.country || ''}`.replace(/,\s*$/, ''));
           }
-          setTransitDateStr(tDate);
-          setTransitTimeStr(tTime);
 
-          if (parsed.autoLoad) {
+          // Eski kayıtlardan kalma transitDateStr / transitTimeStr / autoLoad alanlarını temizle
+          if (parsed.transitDateStr || parsed.transitTimeStr || parsed.autoLoad !== undefined) {
+            await AsyncStorage.setItem(
+              DAILY_GUIDE_STORAGE_KEY,
+              JSON.stringify({
+                natalDateStr: nDate,
+                natalTimeStr: nTime,
+                selectedCityData: nCity,
+                selectedTransitCityData: tCity,
+              })
+            ).catch(() => {});
+          }
+
+          if (routeParams.auto === '1' || parsed.autoLoad) {
             void executeCalculation({
               nDate,
               nTime,
@@ -1544,8 +1579,7 @@ export default function GunlukRehberScreen() {
                 <TouchableOpacity
                   disabled={isLoading}
                   onPress={() => {
-                    const nD = new Date().toISOString().split('T')[0];
-                    const nT = new Date().toTimeString().slice(0, 5);
+                    const { dateStr: nD, timeStr: nT } = getLocalNowStrings();
                     setTransitDateStr(nD);
                     setTransitTimeStr(nT);
                     void executeCalculation({
