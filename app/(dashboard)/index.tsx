@@ -1240,23 +1240,22 @@ const CompactFrequencyBarWidget = ({
   );
 };
 
-const PlanetaryHourWidget = ({ visible = true }: { visible?: boolean }) => {
-  const router = useRouter();
-  const [data, setData] = useState<{ hour: PlanetaryHour, info: any, minsLeft: number, cityName: string } | null>(null);
-  
+const useLivePlanetaryHourSummary = (enabled = true) => {
+  const [data, setData] = useState<{
+    hour: PlanetaryHour;
+    info: any;
+    minsLeft: number;
+    cityName: string;
+  } | null>(null);
+
   useFocusEffect(
     useCallback(() => {
+      if (!enabled) return;
       let interval: any;
       let isActive = true;
-      
+
       const fetchHour = async () => {
         try {
-          const savedWidget = await AsyncStorage.getItem('@show_planetary_widget');
-          if (savedWidget === 'false' && isActive) {
-            setData(null);
-            return;
-          }
-
           const savedLocation = await AsyncStorage.getItem('last_planet_hours_location');
           let lat = 41.0082;
           let lon = 28.9784;
@@ -1267,74 +1266,52 @@ const PlanetaryHourWidget = ({ visible = true }: { visible?: boolean }) => {
             if (typeof parsed.lat === 'number' && typeof parsed.lon === 'number') {
               lat = parsed.lat;
               lon = parsed.lon;
-              cityName = parsed.name ? String(parsed.name).split(',')[0] : 'Seçili Konum';
+              cityName = parsed.name ? String(parsed.name).split(',')[0] : 'Konum';
               if (Platform.OS === 'android' && NativeModules.CosmicWidgetModule?.saveLocation) {
                 NativeModules.CosmicWidgetModule.saveLocation(lat, lon, cityName).catch(() => {});
               }
             }
           }
-          
+
           const updateCurrent = () => {
             if (!isActive) return;
             const now = new Date();
             let pData = getPlanetaryHours(now, lat, lon);
-            
             if (now < pData.sunrise) {
               const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
               pData = getPlanetaryHours(yesterday, lat, lon);
             }
-            
-            const current = pData.hours.find((h: PlanetaryHour) => now >= h.startTime && now < h.endTime);
-            
+            const current = pData.hours.find(
+              (h: PlanetaryHour) => now >= h.startTime && now < h.endTime
+            );
             if (current) {
               const info = getPlanetInfo(current.planet);
-              const minsLeft = Math.max(0, Math.floor((current.endTime.getTime() - now.getTime()) / 60000));
+              const minsLeft = Math.max(
+                0,
+                Math.floor((current.endTime.getTime() - now.getTime()) / 60000)
+              );
               setData({ hour: current, info, minsLeft, cityName });
             } else {
               setData(null);
             }
           };
-          
+
           updateCurrent();
-          interval = setInterval(updateCurrent, 30000); // Check every 30 seconds
-        } catch (e) {
-          // Handle silently
+          interval = setInterval(updateCurrent, 30000);
+        } catch {
+          // ignore
         }
       };
-      
-      fetchHour();
-      
+
+      void fetchHour();
       return () => {
         isActive = false;
         clearInterval(interval);
       };
-    }, [visible])
+    }, [enabled])
   );
 
-  if (!visible || !data) return null;
-
-  return (
-    <TouchableOpacity 
-      style={[styles.planetaryWidget, { borderColor: data.info.color }]} 
-      onPress={() => router.push('/(dashboard)/kisisel-analizler/gezegen-saatleri')}
-      activeOpacity={0.7}
-    >
-      <View style={[styles.planetIconWrapper, { backgroundColor: data.info.color + '20', borderColor: data.info.color }]}>
-        <Text style={[styles.planetWidgetIcon, { color: data.info.color }]}>{data.info.symbol}</Text>
-      </View>
-      <View style={{ flex: 1, marginLeft: 15 }}>
-        <Text style={styles.planetWidgetTitle}>Şu Anki Gezegen Saati • {data.cityName}</Text>
-        <Text style={[styles.planetWidgetName, { color: data.info.color }]}>{data.info.name}</Text>
-      </View>
-      <View style={{ alignItems: 'flex-end', justifyContent: 'center' }}>
-        <Text style={styles.planetWidgetTime}>{data.minsLeft} dk kaldı</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', marginTop: 4 }}>
-          <Text style={{ fontSize: 10, color: COLORS.textMuted }}>Tüm Saatler</Text>
-          <Ionicons name="chevron-forward" size={12} color={COLORS.textMuted} />
-        </View>
-      </View>
-    </TouchableOpacity>
-  );
+  return data;
 };
 
 const CosmicMoonWeatherWidget = ({ visible = true }: { visible?: boolean }) => {
@@ -1877,6 +1854,8 @@ export default function DashboardScreen() {
   const selectedChakra = MODULES.find((m: any) => m.id === selectedInfo.chakraId);
   const { data: affirmations } = useContent<Record<number, { text: string; author: string }>>('/api/content/affirmations');
   const dailyAffirmation = (affirmations ?? {})[selectedDay];
+  const liveHourData = useLivePlanetaryHourSummary(true);
+  const liveMoonSummary = getLiveMoonPhaseSummary(new Date());
 
   useEffect(() => {
     const loadUser = async () => {
@@ -2063,7 +2042,23 @@ export default function DashboardScreen() {
             <Text style={styles.nameText}>{userName}</Text>
           </View>
         </TouchableOpacity>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+          <TouchableOpacity
+            style={{
+              width: 38,
+              height: 38,
+              borderRadius: 19,
+              backgroundColor: 'rgba(212,175,55,0.10)',
+              borderWidth: 1,
+              borderColor: 'rgba(212,175,55,0.32)',
+              justifyContent: 'center',
+              alignItems: 'center',
+            }}
+            onPress={() => setShowWidgetModal(true)}
+            activeOpacity={0.75}
+          >
+            <Ionicons name="options-outline" size={18} color="#FDE68A" />
+          </TouchableOpacity>
           {isLoggedIn && (
             <TouchableOpacity
               style={[
@@ -2125,76 +2120,305 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-        {/* Günlük Çakra Rehberi */}
-        <BlurView intensity={40} tint="dark" style={styles.profileCard}>
-          <TouchableOpacity 
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}
-            onPress={() => setIsTimelineExpanded(!isTimelineExpanded)}
-            activeOpacity={0.7}
-          >
-            <View style={[styles.levelBadge, { marginBottom: 0, backgroundColor: selectedChakra?.color + '40' }]}>
-              <Text style={[styles.levelText, { color: selectedChakra?.color }]}>{selectedInfo.name}: {selectedInfo.planet}</Text>
-            </View>
-            <Ionicons name={isTimelineExpanded ? "chevron-up" : "chevron-down"} size={20} color={COLORS.textMuted} />
-          </TouchableOpacity>
-          
+        {/* 1. BÖLÜM: TEK VE SADE HIZLI FREKANS ÇALAR */}
+        <CompactFrequencyBarWidget
+          visible={widgetPrefs.compactFreqBar}
+          configuredHz={customMiniHz}
+          configuredLabel={customMiniHzLabel}
+          onOpenSettings={() => setShowWidgetModal(true)}
+        />
+
+        {/* 2. BÖLÜM: 2x2 KOMPAKT GÜNÜN KOZMİK ÖZETİ */}
+        <View style={{ marginBottom: 14 }}>
+          <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
+            {/* Sol Üst: Gezegen Saati */}
+            <TouchableOpacity
+              activeOpacity={0.78}
+              onPress={() => router.push('/(dashboard)/kisisel-analizler/gezegen-saatleri')}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(14, 17, 28, 0.86)',
+                borderRadius: 16,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: liveHourData?.info?.color
+                  ? `${liveHourData.info.color}55`
+                  : 'rgba(255,255,255,0.1)',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 9,
+                    backgroundColor: (liveHourData?.info?.color || COLORS.primary) + '22',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 15, color: liveHourData?.info?.color || COLORS.primary, fontWeight: '800' }}>
+                    {liveHourData?.info?.symbol || '☉'}
+                  </Text>
+                </View>
+                {liveHourData && (
+                  <View style={{ backgroundColor: 'rgba(255,255,255,0.07)', borderRadius: 7, paddingHorizontal: 6, paddingVertical: 2 }}>
+                    <Text style={{ color: '#E5E7EB', fontSize: 10, fontWeight: '700' }}>
+                      {liveHourData.minsLeft} dk
+                    </Text>
+                  </View>
+                )}
+              </View>
+              <Text style={{ color: '#9CA3AF', fontSize: 10.5, fontWeight: '600' }} numberOfLines={1}>
+                Gezegen Saati • {liveHourData?.cityName || 'Konum'}
+              </Text>
+              <Text
+                style={{
+                  color: liveHourData?.info?.color || '#FFFFFF',
+                  fontSize: 15,
+                  fontWeight: '800',
+                  marginTop: 2,
+                }}
+                numberOfLines={1}
+              >
+                {liveHourData?.info?.name || 'Hesaplanıyor'}
+              </Text>
+            </TouchableOpacity>
+
+            {/* Sağ Üst: Ay & Gökyüzü */}
+            <TouchableOpacity
+              activeOpacity={0.78}
+              onPress={() => router.push('/(dashboard)/kisisel-analizler/ay-donguleri')}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(14, 17, 28, 0.86)',
+                borderRadius: 16,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: 'rgba(56, 189, 248, 0.32)',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 9,
+                    backgroundColor: 'rgba(56,189,248,0.16)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 14 }}>{liveMoonSummary.icon}</Text>
+                </View>
+                <View style={{ backgroundColor: 'rgba(56,189,248,0.15)', borderRadius: 7, paddingHorizontal: 6, paddingVertical: 2 }}>
+                  <Text style={{ color: '#7DD3FC', fontSize: 10, fontWeight: '800' }}>
+                    %{liveMoonSummary.illumination}
+                  </Text>
+                </View>
+              </View>
+              <Text style={{ color: '#9CA3AF', fontSize: 10.5, fontWeight: '600' }} numberOfLines={1}>
+                Ay &amp; Gökyüzü Fazı
+              </Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 2 }} numberOfLines={1}>
+                {liveMoonSummary.name}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {/* Sol Alt: Schumann Rezonansı */}
+            <TouchableOpacity
+              activeOpacity={0.78}
+              onPress={() => router.push('/(dashboard)/kisisel-analizler/schumann')}
+              style={{
+                flex: 1,
+                backgroundColor: 'rgba(14, 17, 28, 0.86)',
+                borderRadius: 16,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: 'rgba(212, 175, 55, 0.30)',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 9,
+                    backgroundColor: 'rgba(212,175,55,0.16)',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="pulse-outline" size={16} color={COLORS.primary} />
+                </View>
+                <Ionicons name="chevron-forward" size={14} color="#9CA3AF" />
+              </View>
+              <Text style={{ color: '#9CA3AF', fontSize: 10.5, fontWeight: '600' }} numberOfLines={1}>
+                Schumann Rezonansı
+              </Text>
+              <Text style={{ color: '#FFFFFF', fontSize: 14, fontWeight: '800', marginTop: 2 }} numberOfLines={1}>
+                Canlı Spektrogram
+              </Text>
+            </TouchableOpacity>
+
+            {/* Sağ Alt: Günün Enerjisi & Olumlaması (Dokununca açılır) */}
+            <TouchableOpacity
+              activeOpacity={0.78}
+              onPress={() => setIsTimelineExpanded(!isTimelineExpanded)}
+              style={{
+                flex: 1,
+                backgroundColor: isTimelineExpanded
+                  ? 'rgba(212, 175, 55, 0.14)'
+                  : 'rgba(14, 17, 28, 0.86)',
+                borderRadius: 16,
+                padding: 12,
+                borderWidth: 1,
+                borderColor: isTimelineExpanded
+                  ? '#D4AF37'
+                  : (selectedChakra?.color || COLORS.primary) + '45',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
+                <View
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 9,
+                    backgroundColor: (selectedChakra?.color || COLORS.primary) + '24',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ fontSize: 14, color: selectedChakra?.color || COLORS.primary, fontWeight: '800' }}>
+                    {selectedInfo.symbol}
+                  </Text>
+                </View>
+                <Ionicons
+                  name={isTimelineExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={15}
+                  color="#FDE68A"
+                />
+              </View>
+              <Text style={{ color: '#9CA3AF', fontSize: 10.5, fontWeight: '600' }} numberOfLines={1}>
+                Günün Enerjisi &amp; Sözü
+              </Text>
+              <Text
+                style={{
+                  color: selectedChakra?.color || '#FDE68A',
+                  fontSize: 13.5,
+                  fontWeight: '800',
+                  marginTop: 2,
+                }}
+                numberOfLines={1}
+              >
+                {selectedInfo.name} • {selectedInfo.planet.replace(' Günü', '')}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* Günün Enerjisi Açılır Detay Paneli */}
           {isTimelineExpanded && (
-            <View style={{ marginTop: 15 }}>
-              <Text style={[styles.hintText, { textAlign: 'left', fontSize: 14, color: COLORS.text, marginBottom: 20, fontStyle: 'normal' }]}>
-                {selectedDay === currentDay ? 'Bugün ' : ''}<Text style={{ color: selectedChakra?.color, fontWeight: 'bold' }}>{selectedChakra?.title}'nı</Text> onurlandırmak ve enerjisini aktive etmek için en verimli gün.
+            <View
+              style={{
+                marginTop: 10,
+                backgroundColor: 'rgba(14, 17, 28, 0.94)',
+                borderRadius: 18,
+                padding: 15,
+                borderWidth: 1,
+                borderColor: 'rgba(212, 175, 55, 0.35)',
+              }}
+            >
+              <Text style={{ fontSize: 13, color: COLORS.text, marginBottom: 14, lineHeight: 19 }}>
+                {selectedDay === currentDay ? 'Bugün ' : ''}
+                <Text style={{ color: selectedChakra?.color || '#FDE68A', fontWeight: 'bold' }}>
+                  {selectedChakra?.title}&apos;nı
+                </Text>{' '}
+                onurlandırmak ve enerjisini dengelemek için destekleyici gün.
               </Text>
 
-              {/* Haftanın Günleri Timeline */}
               <View style={styles.weekTimeline}>
-                {[1, 2, 3, 4, 5, 6, 0].map((dayIndex) => { // Pzt'den Pazara sıralama
+                {[1, 2, 3, 4, 5, 6, 0].map((dayIndex) => {
                   const info = DAY_CHAKRA_MAP[dayIndex];
-                  const chakra = MODULES.find(m => m.id === info.chakraId);
+                  const chakra = MODULES.find((m: any) => m.id === info.chakraId);
                   const isSelected = selectedDay === dayIndex;
                   const isToday = currentDay === dayIndex;
 
                   return (
-                    <TouchableOpacity key={dayIndex} style={styles.dayNode} onPress={() => setSelectedDay(dayIndex)} activeOpacity={0.7}>
-                      <View style={[
-                        styles.dayCircle, 
-                        isSelected ? { backgroundColor: chakra?.color, shadowColor: chakra?.color, shadowOpacity: 0.8, shadowRadius: 8, elevation: 5 } : { backgroundColor: 'rgba(255,255,255,0.1)' }
-                      ]}>
+                    <TouchableOpacity
+                      key={dayIndex}
+                      style={styles.dayNode}
+                      onPress={() => setSelectedDay(dayIndex)}
+                      activeOpacity={0.7}
+                    >
+                      <View
+                        style={[
+                          styles.dayCircle,
+                          isSelected
+                            ? {
+                                backgroundColor: chakra?.color || COLORS.primary,
+                                shadowColor: chakra?.color || COLORS.primary,
+                                shadowOpacity: 0.7,
+                                shadowRadius: 6,
+                                elevation: 4,
+                              }
+                            : { backgroundColor: 'rgba(255,255,255,0.08)' },
+                        ]}
+                      >
                         <Text style={[styles.dayInitial, isSelected && { color: '#000', fontWeight: 'bold' }]}>
                           {info.name.substring(0, 3)}
                         </Text>
                       </View>
-                      {isToday && <View style={[styles.activeDot, { backgroundColor: isSelected ? chakra?.color : COLORS.textMuted }]} />}
+                      {isToday && (
+                        <View
+                          style={[
+                            styles.activeDot,
+                            { backgroundColor: isSelected ? chakra?.color || COLORS.primary : COLORS.textMuted },
+                          ]}
+                        />
+                      )}
                     </TouchableOpacity>
                   );
                 })}
               </View>
 
-              {/* Günün Olumlaması (Birleştirildi) */}
               {dailyAffirmation && (
-                <View style={{ marginTop: 25, paddingTop: 20, borderTopWidth: 1, borderTopColor: 'rgba(212, 175, 55, 0.2)' }}>
-                  <Text style={{ fontSize: 36, color: selectedChakra?.color || COLORS.primary, alignSelf: 'center', marginBottom: 10, textShadowColor: selectedChakra?.color, textShadowOffset: { width: 0, height: 0 }, textShadowRadius: 10 }}>{selectedInfo.symbol}</Text>
-                  <Text style={styles.affirmationText}>"{dailyAffirmation.text}"</Text>
-                  <Text style={[styles.affirmationAuthor, { color: selectedChakra?.color || COLORS.primaryDark, marginBottom: 15 }]}>— {dailyAffirmation.author}</Text>
+                <View style={{ marginTop: 16, paddingTop: 14, borderTopWidth: 1, borderTopColor: 'rgba(212, 175, 55, 0.18)' }}>
+                  <Text style={[styles.affirmationText, { fontSize: 13.5 }]}>
+                    &ldquo;{dailyAffirmation.text}&rdquo;
+                  </Text>
+                  <Text
+                    style={[
+                      styles.affirmationAuthor,
+                      { color: selectedChakra?.color || COLORS.primaryDark, marginBottom: 12 },
+                    ]}
+                  >
+                    — {dailyAffirmation.author}
+                  </Text>
 
-                  {/* Planetary Day Guidelines */}
                   {(() => {
                     const planetKeys = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
                     const key = planetKeys[selectedDay];
                     const guide = PLANET_DAY_GUIDELINES[key];
                     if (!guide) return null;
                     return (
-                      <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.05)', paddingTop: 15, marginTop: 10 }}>
-                        <Text style={{ color: selectedChakra?.color || COLORS.primary, fontSize: 12, fontWeight: 'bold', textTransform: 'uppercase', marginBottom: 8, alignSelf: 'center' }}>
-                          {guide.symbol} {guide.name} Günü Enerjisi
-                        </Text>
-                        <View style={{ gap: 8 }}>
-                          <View>
-                            <Text style={{ color: '#34D399', fontSize: 11, fontWeight: 'bold', marginBottom: 2 }}>✓ Yapılması Önerilenler:</Text>
-                            <Text style={{ color: COLORS.textMuted, fontSize: 11, lineHeight: 15, textAlign: 'justify' }}>{guide.do}</Text>
-                          </View>
-                          <View>
-                            <Text style={{ color: '#F87171', fontSize: 11, fontWeight: 'bold', marginBottom: 2 }}>✗ Kaçınılması Gerekenler:</Text>
-                            <Text style={{ color: COLORS.textMuted, fontSize: 11, lineHeight: 15, textAlign: 'justify' }}>{guide.avoid}</Text>
-                          </View>
+                      <View style={{ borderTopWidth: 1, borderTopColor: 'rgba(255, 255, 255, 0.06)', paddingTop: 12, gap: 7 }}>
+                        <View>
+                          <Text style={{ color: '#34D399', fontSize: 11, fontWeight: 'bold', marginBottom: 2 }}>
+                            ✓ Yapılması Önerilenler:
+                          </Text>
+                          <Text style={{ color: COLORS.textMuted, fontSize: 11, lineHeight: 15 }}>
+                            {guide.do}
+                          </Text>
+                        </View>
+                        <View>
+                          <Text style={{ color: '#F87171', fontSize: 11, fontWeight: 'bold', marginBottom: 2 }}>
+                            ✗ Kaçınılması Gerekenler:
+                          </Text>
+                          <Text style={{ color: COLORS.textMuted, fontSize: 11, lineHeight: 15 }}>
+                            {guide.avoid}
+                          </Text>
                         </View>
                       </View>
                     );
@@ -2203,134 +2427,178 @@ export default function DashboardScreen() {
               )}
             </View>
           )}
-        </BlurView>
+        </View>
 
-        {/* Kozmik Widget Başlığı & Özelleştirme Butonu */}
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 10, paddingHorizontal: 4 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-            <Ionicons name="grid-outline" size={15} color={COLORS.primary} />
-            <Text style={{ color: COLORS.primary, fontSize: 12, fontWeight: '800', textTransform: 'uppercase', letterSpacing: 1 }}>
-              Canlı Kozmik Widget'lar
-            </Text>
-          </View>
+        {/* 3. BÖLÜM: ÖNE ÇIKAN GÜNLÜK REHBER & HIZLI ERİŞİM MERKEZİ (2x3) */}
+        <View style={{ marginBottom: 22 }}>
           <TouchableOpacity
-            onPress={() => setShowWidgetModal(true)}
+            activeOpacity={0.82}
+            onPress={() => router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any)}
             style={{
               flexDirection: 'row',
               alignItems: 'center',
-              gap: 4,
-              backgroundColor: 'rgba(212,175,55,0.12)',
+              backgroundColor: 'rgba(212, 175, 55, 0.13)',
               borderWidth: 1,
-              borderColor: 'rgba(212,175,55,0.35)',
-              borderRadius: 12,
-              paddingHorizontal: 10,
-              paddingVertical: 5,
+              borderColor: 'rgba(212, 175, 55, 0.45)',
+              borderRadius: 18,
+              paddingVertical: 13,
+              paddingHorizontal: 14,
+              marginBottom: 12,
             }}
           >
-            <Ionicons name="options-outline" size={13} color="#FDE68A" />
-            <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '700' }}>Widget Ayarları</Text>
-          </TouchableOpacity>
-        </View>
-
-        <CompactFrequencyBarWidget
-          visible={widgetPrefs.compactFreqBar}
-          configuredHz={customMiniHz}
-          configuredLabel={customMiniHzLabel}
-          onOpenSettings={() => setShowWidgetModal(true)}
-        />
-        {userRole === 'admin' && (
-          <QuickFrequencyPlayerWidget
-            visible={widgetPrefs.frequencyPlayer}
-            birthProfile={savedBirthProfile}
-            onOpenSettings={() => setShowWidgetModal(true)}
-            isAdmin={userRole === 'admin'}
-          />
-        )}
-        <PlanetaryHourWidget visible={widgetPrefs.planetaryHour} />
-        <CosmicMoonWeatherWidget visible={widgetPrefs.cosmicWeather} />
-        {widgetPrefs.schumann && <SchumannMiniWidget />}
-
-        {/* Ezoterik Meclis & Sohbet Odaları Kartı */}
-        {widgetPrefs.meclis && (
-        <TouchableOpacity
-          style={[
-            styles.schumannWidget,
-            {
-              borderLeftColor: unreadChatReplies > 0 ? '#F59E0B' : '#A855F7',
-              marginBottom: 20,
-            },
-          ]}
-          onPress={() =>
-            router.push(
-              latestReplyNotif?.roomId
-                ? (`/(dashboard)/meclis?room=${encodeURIComponent(latestReplyNotif.roomId)}` as any)
-                : '/(dashboard)/meclis'
-            )
-          }
-          activeOpacity={0.75}
-        >
-          <View style={styles.schumannRow}>
             <View
-              style={[
-                styles.planetIconWrapper,
-                {
-                  backgroundColor:
-                    unreadChatReplies > 0 ? 'rgba(245,158,11,0.22)' : 'rgba(168,85,247,0.18)',
-                  borderColor: unreadChatReplies > 0 ? '#F59E0B' : '#A855F7',
-                },
-              ]}
+              style={{
+                width: 40,
+                height: 40,
+                borderRadius: 12,
+                backgroundColor: 'rgba(212, 175, 55, 0.22)',
+                borderWidth: 1,
+                borderColor: 'rgba(212, 175, 55, 0.5)',
+                alignItems: 'center',
+                justifyContent: 'center',
+                marginRight: 12,
+              }}
             >
-              <Ionicons
-                name={unreadChatReplies > 0 ? 'notifications' : 'chatbubbles-outline'}
-                size={18}
-                color={unreadChatReplies > 0 ? '#FCD34D' : '#D8B4FE'}
-              />
+              <Ionicons name="sparkles" size={19} color="#FDE68A" />
             </View>
-            <View style={{ flex: 1, marginLeft: 15 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={[styles.schumannTitle, { color: '#D8B4FE' }]}>
-                  7Layers Kadim Meclis
-                </Text>
-                {unreadChatReplies > 0 && (
+            <View style={{ flex: 1 }}>
+              <Text style={{ color: '#FDE68A', fontSize: 13.5, fontWeight: '900' }} numberOfLines={1}>
+                Günlük Meditasyon Rehberi &amp; 4 Âlem
+              </Text>
+              <Text style={{ color: '#D1D5DB', fontSize: 11, marginTop: 2 }} numberOfLines={1}>
+                Kişisel Çakra Hz • Swara Nefes • Keldani Saatleri
+              </Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color="#FDE68A" />
+          </TouchableOpacity>
+
+          {/* 2x3 Hızlı Modül Izgarası */}
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+            {[
+              {
+                key: 'analizler',
+                title: 'Analizler',
+                sub: 'Harita & Kodlar',
+                icon: 'planet-outline' as const,
+                color: '#F59E0B',
+                onPress: () => router.push('/(dashboard)/kisisel-analizler'),
+              },
+              {
+                key: 'dersler',
+                title: 'Kadim Dersler',
+                sub: '11 İlim & Sesli',
+                icon: 'book-outline' as const,
+                color: '#38BDF8',
+                onPress: () => router.push('/(dashboard)/kadim-dersler'),
+              },
+              {
+                key: 'meclis',
+                title: 'Kadim Meclis',
+                sub: unreadChatReplies > 0 ? `${unreadChatReplies} Yeni Yanıt` : 'Sohbet Odaları',
+                icon: 'chatbubbles-outline' as const,
+                color: unreadChatReplies > 0 ? '#F59E0B' : '#C084FC',
+                badgeCount: unreadChatReplies,
+                onPress: () =>
+                  router.push(
+                    latestReplyNotif?.roomId
+                      ? (`/(dashboard)/meclis?room=${encodeURIComponent(latestReplyNotif.roomId)}` as any)
+                      : '/(dashboard)/meclis'
+                  ),
+              },
+              {
+                key: 'frekans',
+                title: 'Frekans Odası',
+                sub: 'Çakra & Organ Hz',
+                icon: 'musical-notes-outline' as const,
+                color: '#34D399',
+                onPress: () => router.push('/(dashboard)/meditation'),
+              },
+              {
+                key: 'nefes',
+                title: 'Nefes Pratiği',
+                sub: 'Pranayama',
+                icon: 'leaf-outline' as const,
+                color: '#FB923C',
+                onPress: () => router.push('/(dashboard)/breathwork'),
+              },
+              {
+                key: 'seviyeler',
+                title: 'Seviyeler',
+                sub: 'Derece & Sınav',
+                icon: 'ribbon-outline' as const,
+                color: '#D4AF37',
+                onPress: () => router.push('/(dashboard)/seviyeler'),
+              },
+            ].map((item) => (
+              <TouchableOpacity
+                key={item.key}
+                activeOpacity={0.78}
+                onPress={item.onPress}
+                style={{
+                  width: '31.6%',
+                  backgroundColor: 'rgba(14, 17, 28, 0.84)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255, 255, 255, 0.09)',
+                  borderRadius: 15,
+                  paddingVertical: 12,
+                  paddingHorizontal: 10,
+                  alignItems: 'center',
+                  position: 'relative',
+                }}
+              >
+                {!!item.badgeCount && item.badgeCount > 0 && (
                   <View
                     style={{
+                      position: 'absolute',
+                      top: 6,
+                      right: 6,
                       backgroundColor: '#F59E0B',
-                      borderRadius: 10,
-                      paddingHorizontal: 7,
-                      paddingVertical: 1.5,
+                      borderRadius: 8,
+                      minWidth: 16,
+                      height: 16,
+                      paddingHorizontal: 4,
+                      alignItems: 'center',
+                      justifyContent: 'center',
                     }}
                   >
-                    <Text style={{ color: '#000', fontSize: 10, fontWeight: '900' }}>
-                      {unreadChatReplies} Yeni Yanıt
+                    <Text style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}>
+                      {item.badgeCount > 9 ? '9+' : item.badgeCount}
                     </Text>
                   </View>
                 )}
-              </View>
-              <Text style={[styles.schumannStatusName, { color: '#fff' }]} numberOfLines={1}>
-                {latestReplyNotif
-                  ? `@${latestReplyNotif.senderName}: "${latestReplyNotif.messagePreview}"`
-                  : 'Ezoterik Sohbet Odaları (8 Oda)'}
-              </Text>
-            </View>
-            <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: 'rgba(255,255,255,0.05)', justifyContent: 'center', alignItems: 'center', borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
-              <Ionicons name="arrow-forward" size={14} color={unreadChatReplies > 0 ? '#FCD34D' : '#D8B4FE'} />
-            </View>
+                <View
+                  style={{
+                    width: 34,
+                    height: 34,
+                    borderRadius: 11,
+                    backgroundColor: item.color + '1E',
+                    borderWidth: 1,
+                    borderColor: item.color + '48',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    marginBottom: 7,
+                  }}
+                >
+                  <Ionicons name={item.icon} size={17} color={item.color} />
+                </View>
+                <Text style={{ color: '#FFFFFF', fontSize: 12, fontWeight: '800' }} numberOfLines={1}>
+                  {item.title}
+                </Text>
+                <Text
+                  style={{
+                    color: item.badgeCount ? '#FCD34D' : '#9CA3AF',
+                    fontSize: 9.8,
+                    marginTop: 2,
+                    fontWeight: item.badgeCount ? '800' : '500',
+                  }}
+                  numberOfLines={1}
+                >
+                  {item.sub}
+                </Text>
+              </TouchableOpacity>
+            ))}
           </View>
-          <View style={styles.schumannFooter}>
-            <Text style={styles.schumannFooterText} numberOfLines={1}>
-              {latestReplyNotif
-                ? `${latestReplyNotif.roomIcon || '🏛️'} ${latestReplyNotif.roomTitle} odasında mesajınıza yanıt geldi`
-                : '🏛️ Kabala, Sembolizm, Astroloji & Human Design'}
-            </Text>
-            <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-              <Text style={{ fontSize: 10, color: unreadChatReplies > 0 ? '#FCD34D' : '#D8B4FE', fontWeight: 'bold' }}>
-                {unreadChatReplies > 0 ? 'Yanıtı Gör' : 'Meclise Katıl'}
-              </Text>
-              <Ionicons name="chevron-forward" size={12} color={unreadChatReplies > 0 ? '#FCD34D' : '#D8B4FE'} style={{ marginLeft: 2 }} />
-            </View>
-          </View>
-        </TouchableOpacity>
-        )}
+        </View>
 
         {/* Modüller: Anatomik Çakra Haritası */}
         <Text style={styles.sectionTitle}>7 İnisiyasyon Katmanı</Text>
@@ -2392,11 +2660,8 @@ export default function DashboardScreen() {
           })}
         </View>
 
-        <View style={{height: 100}} />
+        <View style={{ height: 48 }} />
       </ScrollView>
-
-      {/* Ekranın Altında Akan Yazı */}
-      <MarqueeText text="Gerçek katman katmandır ve yapman gereken unuttuklarını hatırlayarak katmanları açmaktır. Hatırladıkça aydınlık artacak ve ışığın kaynağını bulacaksın..." />
 
       {/* Kozmik Widget Yöneticisi Modalı */}
       <Modal
