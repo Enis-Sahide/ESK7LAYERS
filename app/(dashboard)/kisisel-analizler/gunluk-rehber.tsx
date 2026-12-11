@@ -1360,7 +1360,7 @@ export default function GunlukRehberScreen() {
                   style={{ width: '100%', backgroundColor: 'rgba(88,28,135,0.35)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.45)', borderRadius: 12, padding: 10, marginBottom: 10 }}
                 >
                   <Text style={{ fontSize: 11, color: '#E9D5FF', textAlign: 'center', lineHeight: 16 }}>
-                    👑 <Text style={{ fontWeight: '900' }}>Usta Seviyesi (999 TL / Ay)</Text> üyelerine Günlük Meditasyon Rehberi ve tüm 4 boyutlu analizler ücretsiz dahildir. İncelemek için dokunun →
+                    👑 Sınav aşamalarını tamamlayarak <Text style={{ fontWeight: '900' }}>Usta Seviyesine (999 TL / Ay)</Text> yükselen üyelere Günlük Meditasyon Rehberi ve tüm analizler ücretsiz dahildir. Dereceleri inceleyin →
                   </Text>
                 </TouchableOpacity>
 

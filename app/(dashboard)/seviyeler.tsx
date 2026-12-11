@@ -18,6 +18,7 @@ import { useProgress } from '@/src/context/ProgressContext';
 import { ROLE_LEVELS } from '@/src/core/auth/roles';
 import {
   buyWithGooglePlay,
+  evaluateLocalSubscriptionEligibility,
   fetchGooglePlayStorePrices,
   findPlayItemByTarget,
   formatFallbackPrice,
@@ -33,6 +34,7 @@ interface LevelDetail {
   icon: keyof typeof Ionicons.glyphMap;
   color: string;
   badge: string;
+  prerequisiteNote?: string;
   accessList: string[];
 }
 
@@ -49,7 +51,7 @@ const LEVELS_DATA: LevelDetail[] = [
       'Doğum haritası, Numeroloji ve İnsan Tasarımı temel görünümleri',
       'Çakra analizi, çakra bilgileri ve şifalandırma frekansları',
       'Nefes egzersizleri',
-      'Hastalıkların duygusal nedenleri dersi ve başlangıç sınavları',
+      'Hastalıkların duygusal nedenleri dersi ve 2 başlangıç sınavı',
     ],
   },
   {
@@ -60,9 +62,10 @@ const LEVELS_DATA: LevelDetail[] = [
     icon: 'school-outline',
     color: '#EF4444',
     badge: '1. Aşama Tekamül Derecesi',
+    prerequisiteNote: 'Şart: 2 Başlangıç Sınavından (Aura & Çakra + Duygusal Nedenler) en az %80 başarı',
     accessList: [
       'Tüm Kadim Derslerin Çıraklık (1. Derece) içerikleri ve sesli anlatımları',
-      'Çıraklık derecesi sınavları',
+      '1. Derece Çıraklık sınavlarına giriş hakkı',
       'Ezoterik Meclis Çıraklık Özel Kitap & Tefekkür Locası',
       'Arayış derecesi içeriklerinin tamamı ve seviye kaynak önerileri',
     ],
@@ -75,9 +78,10 @@ const LEVELS_DATA: LevelDetail[] = [
     icon: 'git-commit-outline',
     color: '#22C55E',
     badge: '2. Aşama Derinleşme Derecesi',
+    prerequisiteNote: 'Şart: Çırak derecesinde olmak ve 7 adet 1. Derece sınavından en az %80 başarı',
     accessList: [
       'Tüm Kadim Derslerin Çıraklık ve Kalfalık (1. & 2. Derece) içerikleri',
-      'Kalfalık derecesi sınavları',
+      '2. Derece Kalfalık sınavlarına giriş hakkı',
       'Human Design kapsamlı analiz erişimi',
       'Ezoterik Meclis Kalfalık Özel Locası (ve alt dereceler)',
       'Seviyeye uygun ileri kaynak önerileri',
@@ -91,6 +95,7 @@ const LEVELS_DATA: LevelDetail[] = [
     icon: 'ribbon-outline',
     color: '#AF52DE',
     badge: '3. Aşama Mistik Üstatlık Derecesi',
+    prerequisiteNote: 'Şart: Kalfa derecesinde olmak ve 7 adet 2. Derece sınavından en az %80 başarı',
     accessList: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
       'Kabalistik 4 Âlem, Kariyer, Astroloji, Numeroloji ve tüm kapsamlı analizler açık',
@@ -111,7 +116,7 @@ const ROLE_TITLE_TR: Record<string, string> = {
 
 export default function LevelsScreen() {
   const router = useRouter();
-  const { role, refresh } = useProgress();
+  const { role, passedExams, isAdmin, refresh } = useProgress();
   const [storePrices, setStorePrices] = useState<Record<string, string>>({});
   const [buyingSku, setBuyingSku] = useState<string | null>(null);
   const [restoring, setRestoring] = useState(false);
@@ -140,6 +145,13 @@ export default function LevelsScreen() {
         Alert.alert('Giriş Gerekli', res.message, [
           { text: 'Vazgeç', style: 'cancel' },
           { text: 'Giriş Yap', onPress: () => router.push('/(auth)/login') },
+        ]);
+        return;
+      }
+      if (res.requireExams) {
+        Alert.alert('Sınav Şartı Tamamlanmadı', res.message, [
+          { text: 'Tamam', style: 'cancel' },
+          { text: 'Sınavlara Git', onPress: () => router.push('/(dashboard)/tests') },
         ]);
         return;
       }
@@ -188,18 +200,21 @@ export default function LevelsScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {/* Üyelik & Abonelik Bilgilendirme Kartı */}
+        {/* Kriterler & Abonelik Bilgilendirme Kartı */}
         <BlurView intensity={30} tint="dark" style={styles.criteriaCard}>
           <View style={styles.criteriaHeader}>
             <Ionicons name="shield-checkmark" size={22} color={COLORS.primary} />
-            <Text style={styles.criteriaTitle}>Seviye Üyelikleri &amp; Esnek Abonelik</Text>
+            <Text style={styles.criteriaTitle}>Derece Geçiş &amp; Sınav Kriterleri</Text>
           </View>
           <Text style={styles.criteriaText}>
-            • Seçtiğiniz tekamül derecesinin tüm kadim dersleri, sesli anlatımları, özel Meclis locaları ve analiz ayrıcalıkları hem <Text style={{ color: '#FDE68A', fontWeight: 'bold' }}>mobil uygulamada</Text> hem de <Text style={{ color: '#FDE68A', fontWeight: 'bold' }}>7layers.tr web platformunda</Text> anında aktif olur.
+            • 7Layers akademisinde üst dereceler doğrudan satın alınamaz; bir üst derecenin abonelik kilidini açabilmek için mevcut aşamanızın tüm sınavlarından <Text style={{ color: '#EF4444', fontWeight: 'bold' }}>en az %80</Text> başarı puanı almalısınız.
+          </Text>
+          <Text style={styles.criteriaText}>
+            • Sınav şartını tamamlayıp aktifleştirdiğiniz derece hem <Text style={{ color: '#FDE68A', fontWeight: 'bold' }}>mobil uygulamada</Text> hem de <Text style={{ color: '#FDE68A', fontWeight: 'bold' }}>7layers.tr web platformunda</Text> geçerli olur.
           </Text>
           {Platform.OS === 'android' && (
             <Text style={[styles.criteriaText, { marginBottom: 0, fontSize: 12, color: '#9CA3AF' }]}>
-              • Çırak, Kalfa ve Usta üyelikleri siz iptal edene kadar aylık olarak otomatik yenilenir. İstediğiniz an Google Play → Ödemeler ve Abonelikler ekranından tek dokunuşla iptal edebilirsiniz.
+              • Aktifleştirilen Çırak, Kalfa ve Usta abonelikleri siz iptal edene kadar aylık otomatik yenilenir; Google Play → Ödemeler ve Abonelikler ekranından istediğiniz an iptal edebilirsiniz.
             </Text>
           )}
         </BlurView>
@@ -208,13 +223,23 @@ export default function LevelsScreen() {
         {LEVELS_DATA.map((lvl) => {
           const cardLevelNum = ROLE_LEVELS[lvl.roleKey] ?? 0;
           const isCurrentRole = role === lvl.roleKey;
-          const isAlreadyIncluded = currentLevelNum > cardLevelNum;
+          const isAlreadyIncluded = !isAdmin && currentLevelNum > cardLevelNum;
           const playItem = lvl.sku ? findPlayItemByTarget(lvl.sku) : null;
           const priceLabel = playItem
             ? formatFallbackPrice(playItem, storePrices)
             : lvl.defaultMonthlyTry
               ? `${lvl.defaultMonthlyTry} TL / Ay`
               : 'Ücretsiz';
+
+          const eligibility =
+            lvl.roleKey !== 'free'
+              ? evaluateLocalSubscriptionEligibility(role, passedExams, lvl.roleKey)
+              : null;
+
+          const progressRatio =
+            eligibility && eligibility.requiredCount > 0
+              ? Math.min(1, eligibility.completedCount / eligibility.requiredCount)
+              : 0;
 
           return (
             <View
@@ -247,6 +272,13 @@ export default function LevelsScreen() {
                 </View>
               </View>
 
+              {lvl.prerequisiteNote && (
+                <View style={styles.prereqBanner}>
+                  <Ionicons name="ribbon-outline" size={14} color="#FDE68A" />
+                  <Text style={styles.prereqBannerText}>{lvl.prerequisiteNote}</Text>
+                </View>
+              )}
+
               <View style={styles.accessListContainer}>
                 <Text style={styles.accessTitle}>Derece Ayrıcalıkları:</Text>
                 {lvl.accessList.map((item, idx) => (
@@ -262,8 +294,42 @@ export default function LevelsScreen() {
                 ))}
               </View>
 
-              {lvl.sku && Platform.OS === 'android' && (
+              {lvl.sku && eligibility && (
                 <View style={styles.actionArea}>
+                  {/* Sınav İlerleme Çubuğu */}
+                  <View style={{ marginBottom: 10 }}>
+                    <View style={styles.progressHeaderRow}>
+                      <Text style={styles.progressLabelText}>{eligibility.progressLabel}</Text>
+                      <Text
+                        style={[
+                          styles.progressPercentText,
+                          {
+                            color:
+                              eligibility.completedCount === eligibility.requiredCount
+                                ? '#6EE7B7'
+                                : '#FDE68A',
+                          },
+                        ]}
+                      >
+                        {eligibility.completedCount}/{eligibility.requiredCount}
+                      </Text>
+                    </View>
+                    <View style={styles.progressTrack}>
+                      <View
+                        style={[
+                          styles.progressFill,
+                          {
+                            width: `${Math.round(progressRatio * 100)}%`,
+                            backgroundColor:
+                              eligibility.completedCount === eligibility.requiredCount
+                                ? '#10B981'
+                                : lvl.color,
+                          },
+                        ]}
+                      />
+                    </View>
+                  </View>
+
                   {isCurrentRole ? (
                     <View style={{ gap: 8 }}>
                       <View style={[styles.activeBadgeBox, { borderColor: lvl.color }]}>
@@ -272,15 +338,17 @@ export default function LevelsScreen() {
                           Mevcut Aktif Dereceniz
                         </Text>
                       </View>
-                      <TouchableOpacity
-                        activeOpacity={0.85}
-                        onPress={() => openGooglePlaySubscriptionManagement(lvl.sku)}
-                        style={styles.manageSubBtn}
-                      >
-                        <Text style={styles.manageSubBtnText}>
-                          Google Play&apos;de Aboneliği Yönet / İptal Et
-                        </Text>
-                      </TouchableOpacity>
+                      {Platform.OS === 'android' && (
+                        <TouchableOpacity
+                          activeOpacity={0.85}
+                          onPress={() => openGooglePlaySubscriptionManagement(lvl.sku)}
+                          style={styles.manageSubBtn}
+                        >
+                          <Text style={styles.manageSubBtnText}>
+                            Google Play&apos;de Aboneliği Yönet / İptal Et
+                          </Text>
+                        </TouchableOpacity>
+                      )}
                     </View>
                   ) : isAlreadyIncluded ? (
                     <View style={styles.includedBox}>
@@ -288,7 +356,23 @@ export default function LevelsScreen() {
                         ✓ Üst dereceniz bu seviyenin tüm ayrıcalıklarını kapsıyor
                       </Text>
                     </View>
-                  ) : (
+                  ) : !eligibility.eligible ? (
+                    <View style={styles.lockedExamBox}>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 5 }}>
+                        <Ionicons name="lock-closed" size={15} color="#F59E0B" />
+                        <Text style={styles.lockedExamTitle}>Sınav Şartı Bekleniyor</Text>
+                      </View>
+                      <Text style={styles.lockedExamDesc}>{eligibility.lockReason}</Text>
+                      <TouchableOpacity
+                        activeOpacity={0.85}
+                        onPress={() => router.push('/(dashboard)/tests')}
+                        style={styles.goExamsBtn}
+                      >
+                        <Ionicons name="create-outline" size={15} color="#0B0B10" />
+                        <Text style={styles.goExamsBtnText}>Sınavlara Git &amp; Tamamla →</Text>
+                      </TouchableOpacity>
+                    </View>
+                  ) : Platform.OS === 'android' ? (
                     <>
                       <TouchableOpacity
                         activeOpacity={0.86}
@@ -302,15 +386,24 @@ export default function LevelsScreen() {
                           <>
                             <Ionicons name="logo-google-playstore" size={16} color="#FFFFFF" />
                             <Text style={styles.subscribeBtnText}>
-                              {currentLevelNum > 0 ? 'Bu Dereceye Yükselt' : 'Google Play ile Abone Ol'} • {priceLabel}
+                              {currentLevelNum > 0 && !isAdmin
+                                ? 'Bu Dereceye Yükselt'
+                                : 'Google Play ile Abone Ol'}{' '}
+                              • {priceLabel}
                             </Text>
                           </>
                         )}
                       </TouchableOpacity>
                       <Text style={styles.autoRenewNote}>
-                        İptal edilene kadar aylık otomatik yenilenir • İstediğiniz an iptal edebilirsiniz
+                        ✓ Sınav şartı sağlandı • İptal edilene kadar aylık otomatik yenilenir
                       </Text>
                     </>
+                  ) : (
+                    <View style={styles.includedBox}>
+                      <Text style={styles.includedBoxText}>
+                        ✓ Sınav şartlarını tamamladınız
+                      </Text>
+                    </View>
                   )}
                 </View>
               )}
@@ -440,8 +533,27 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '900',
   },
+  prereqBanner: {
+    marginTop: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    backgroundColor: 'rgba(212,175,55,0.10)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.28)',
+    borderRadius: 9,
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+  },
+  prereqBannerText: {
+    flex: 1,
+    fontSize: 11,
+    color: '#FDE68A',
+    fontWeight: '700',
+    lineHeight: 15.5,
+  },
   accessListContainer: {
-    marginTop: 13,
+    marginTop: 12,
   },
   accessTitle: {
     fontSize: 12.5,
@@ -466,6 +578,64 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.08)',
   },
+  progressHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 5,
+  },
+  progressLabelText: {
+    fontSize: 11,
+    color: '#D1D5DB',
+    fontWeight: '700',
+  },
+  progressPercentText: {
+    fontSize: 11,
+    fontWeight: '900',
+  },
+  progressTrack: {
+    height: 6,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255,255,255,0.10)',
+    overflow: 'hidden',
+  },
+  progressFill: {
+    height: '100%',
+    borderRadius: 999,
+  },
+  lockedExamBox: {
+    backgroundColor: 'rgba(245, 158, 11, 0.09)',
+    borderWidth: 1,
+    borderColor: 'rgba(245, 158, 11, 0.35)',
+    borderRadius: 12,
+    padding: 12,
+  },
+  lockedExamTitle: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: '#FCD34D',
+  },
+  lockedExamDesc: {
+    fontSize: 11.5,
+    color: '#E5E7EB',
+    lineHeight: 16.5,
+    marginBottom: 10,
+  },
+  goExamsBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    backgroundColor: '#D4AF37',
+    paddingVertical: 10,
+    paddingHorizontal: 14,
+    borderRadius: 10,
+  },
+  goExamsBtnText: {
+    fontSize: 12,
+    fontWeight: '900',
+    color: '#0B0B10',
+  },
   subscribeBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -483,8 +653,9 @@ const styles = StyleSheet.create({
   autoRenewNote: {
     marginTop: 7,
     fontSize: 10.5,
-    color: '#9CA3AF',
+    color: '#6EE7B7',
     textAlign: 'center',
+    fontWeight: '600',
   },
   activeBadgeBox: {
     flexDirection: 'row',

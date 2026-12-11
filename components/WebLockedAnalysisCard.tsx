@@ -144,7 +144,7 @@ export default function WebLockedAnalysisCard({
           onPress={() => router.push('/(dashboard)/seviyeler')}
           activeOpacity={0.8}
         >
-          <Text style={styles.footerLinkGold}>👑 Usta Üyelikle Tümünü Aç</Text>
+          <Text style={styles.footerLinkGold}>👑 Tekamül Dereceleri &amp; Usta Ayrıcalıkları</Text>
         </TouchableOpacity>
 
         <TouchableOpacity onPress={handleRestore} disabled={restoring} activeOpacity={0.8}>

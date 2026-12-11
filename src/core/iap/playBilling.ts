@@ -1,5 +1,92 @@
 import { NativeModules, Platform, Linking } from 'react-native';
 import { apiFetch, isAuthenticated } from '@/src/core/api/client';
+import { ROLE_LEVELS } from '@/src/core/auth/roles';
+
+export const ENTRY_EXAMS = ['aura', 'duygusal_hastaliklar_50'] as const;
+export const LEVEL_1_EXAMS = [
+  'akupunktur_1',
+  'kabbalah_1',
+  'astroloji_1',
+  'human_1',
+  'numeroloji_1',
+  'rune1',
+  'yoga_1',
+] as const;
+export const LEVEL_2_EXAMS = [
+  'akupunktur_2',
+  'kabbalah_2',
+  'astroloji_2',
+  'human_2',
+  'numeroloji_2',
+  'rune2',
+  'yoga_2',
+] as const;
+
+export interface LocalExamEligibility {
+  eligible: boolean;
+  completedCount: number;
+  requiredCount: number;
+  progressLabel: string;
+  lockReason: string;
+}
+
+export function evaluateLocalSubscriptionEligibility(
+  currentRole: string,
+  passedExams: string[],
+  targetRole: 'apprentice' | 'journeyman' | 'master'
+): LocalExamEligibility {
+  const isAdmin = currentRole === 'admin';
+  const currentLvl = ROLE_LEVELS[currentRole] ?? 0;
+  const targetLvl = ROLE_LEVELS[targetRole] ?? 0;
+  const passedSet = new Set(passedExams || []);
+
+  if (targetRole === 'apprentice') {
+    const done = ENTRY_EXAMS.filter((id) => passedSet.has(id)).length;
+    const total = ENTRY_EXAMS.length;
+    const ok = isAdmin || currentLvl >= targetLvl || done === total;
+    return {
+      eligible: ok,
+      completedCount: done,
+      requiredCount: total,
+      progressLabel: `Başlangıç Sınavları: ${done} / ${total} Tamamlandı (En az %80)`,
+      lockReason:
+        'Çırak Seviyesi aboneliğini açabilmek için Aura & Çakra ve Hastalıkların Duygusal Nedenleri sınavlarını en az %80 başarıyla tamamlamalısınız.',
+    };
+  }
+
+  if (targetRole === 'journeyman') {
+    const entryOk = ENTRY_EXAMS.every((id) => passedSet.has(id));
+    const done = LEVEL_1_EXAMS.filter((id) => passedSet.has(id)).length;
+    const total = LEVEL_1_EXAMS.length;
+    const stepOk = currentLvl >= 1;
+    const ok = isAdmin || currentLvl >= targetLvl || (stepOk && entryOk && done === total);
+    return {
+      eligible: ok,
+      completedCount: done,
+      requiredCount: total,
+      progressLabel: `1. Derece Çıraklık Sınavları: ${done} / ${total} Tamamlandı (En az %80)`,
+      lockReason: !stepOk
+        ? 'Kalfa Seviyesine geçebilmek için önce Çırak Seviyesi aşamasında olmalı ve tüm 1. Derece sınavlarını tamamlamalısınız.'
+        : `Kalfa Seviyesi aboneliğini açabilmek için tüm 1. Derece Çıraklık sınavlarını (%80+) geçmelisiniz (${done}/${total} tamamlandı).`,
+    };
+  }
+
+  const entryOk = ENTRY_EXAMS.every((id) => passedSet.has(id));
+  const l1Ok = LEVEL_1_EXAMS.every((id) => passedSet.has(id));
+  const done = LEVEL_2_EXAMS.filter((id) => passedSet.has(id)).length;
+  const total = LEVEL_2_EXAMS.length;
+  const stepOk = currentLvl >= 2;
+  const ok = isAdmin || currentLvl >= targetLvl || (stepOk && entryOk && l1Ok && done === total);
+  return {
+    eligible: ok,
+    completedCount: done,
+    requiredCount: total,
+    progressLabel: `2. Derece Kalfalık Sınavları: ${done} / ${total} Tamamlandı (En az %80)`,
+    lockReason: !stepOk
+      ? 'Usta Seviyesine geçebilmek için önce Kalfa Seviyesi aşamasında olmalı ve tüm 2. Derece sınavlarını tamamlamalısınız.'
+      : `Usta Seviyesi aboneliğini açabilmek için tüm 2. Derece Kalfalık sınavlarını (%80+) geçmelisiniz (${done}/${total} tamamlandı).`,
+  };
+}
 
 export type PlayProductKind = 'inapp' | 'subs';
 
@@ -275,6 +362,7 @@ export interface BuyWithGooglePlayResult {
   cancelled?: boolean;
   pending?: boolean;
   requireLogin?: boolean;
+  requireExams?: boolean;
   message: string;
   role?: string;
   expiryTime?: string | null;
@@ -314,6 +402,25 @@ export async function buyWithGooglePlay(targetOrSku: string): Promise<BuyWithGoo
   }
 
   try {
+    // Seviye aboneliklerinde Google Play ödeme ekranı açılmadan ÖNCE sunucudan sınav şartını doğrula
+    if (item.kind === 'subs') {
+      const checkRes = await apiFetch<{
+        success: boolean;
+        eligible: boolean;
+        reason?: string | null;
+      }>(`/api/payment/google-play/verify?checkSku=${encodeURIComponent(item.sku)}`);
+
+      if (checkRes && checkRes.eligible === false) {
+        return {
+          ok: false,
+          requireExams: true,
+          message:
+            checkRes.reason ||
+            'Bu derece aboneliğini satın alabilmek için gerekli sınav şartlarını (%80+) tamamlamanız gerekmektedir.',
+        };
+      }
+    }
+
     // Abonelik yükseltmesi/değişikliği varsa mevcut abonelik token'ını bul
     let oldSubToken: string | null = null;
     if (item.kind === 'subs') {
