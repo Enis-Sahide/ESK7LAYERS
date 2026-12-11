@@ -283,7 +283,7 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
             val cacheKey = "${productType}:${sku}"
             val cachedPd = productDetailsCache[cacheKey]
 
-            val launchWithDetails: (ProductDetails) -> Unit = { pd ->
+            val launchWithDetails: (ProductDetails) -> Unit = launch@{ pd ->
                 val pdParamsBuilder = BillingFlowParams.ProductDetailsParams.newBuilder()
                     .setProductDetails(pd)
 
@@ -294,7 +294,7 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                             "E_NO_SUB_OFFER",
                             "Bu abonelik paketi için Google Play üzerinde aktif bir temel plan (Base Plan) bulunamadı."
                         )
-                        return@withConnectedClient
+                        return@launch
                     }
                     pdParamsBuilder.setOfferToken(offer.offerToken)
                 }
