@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useRef, useCallback } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Animated, Easing, Image, ImageBackground, ActivityIndicator, Platform, BackHandler, Modal, Switch, TextInput, NativeModules, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Dimensions, Animated, Easing, Image, ImageBackground, ActivityIndicator, Platform, BackHandler, Modal, Switch, TextInput, NativeModules, Alert, Linking } from 'react-native';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
@@ -3188,6 +3188,16 @@ export default function DashboardScreen() {
                  <TouchableOpacity style={styles.fabMenuItem} onPress={() => { router.push('/(dashboard)/admin-dashboard'); setIsToolsExpanded(false); }}>
                    <Ionicons name="shield-checkmark-outline" size={20} color="#FFD700" style={{ marginRight: 10 }} />
                    <Text style={styles.fabMenuText}>Admin Paneli</Text>
+                 </TouchableOpacity>
+                 <TouchableOpacity
+                   style={styles.fabMenuItem}
+                   onPress={() => {
+                     setIsToolsExpanded(false);
+                     void Linking.openURL('https://www.7layers.tr/admin/instagram?quickShare=1');
+                   }}
+                 >
+                   <Ionicons name="logo-whatsapp" size={20} color="#25D366" style={{ marginRight: 10 }} />
+                   <Text style={styles.fabMenuText}>WhatsApp Durum &amp; Hikaye Paylaş</Text>
                  </TouchableOpacity>
                  <View style={styles.fabMenuDivider} />
                </>
