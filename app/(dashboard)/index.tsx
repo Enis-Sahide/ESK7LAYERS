@@ -2618,7 +2618,7 @@ export default function DashboardScreen() {
         </View>
 
         {/* Modüller: Anatomik Çakra Haritası */}
-        <Text style={styles.sectionTitle}>7 İnisiyasyon Katmanı</Text>
+        <Text style={[styles.sectionTitle, { textAlign: 'center', width: '100%' }]}>7 İnisiyasyon Katmanı</Text>
         
         <View style={styles.anatomicalContainer}>
           <Image 
