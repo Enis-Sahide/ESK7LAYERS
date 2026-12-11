@@ -2120,15 +2120,7 @@ export default function DashboardScreen() {
         </View>
       </View>
 
-        {/* 1. BÖLÜM: TEK VE SADE HIZLI FREKANS ÇALAR */}
-        <CompactFrequencyBarWidget
-          visible={widgetPrefs.compactFreqBar}
-          configuredHz={customMiniHz}
-          configuredLabel={customMiniHzLabel}
-          onOpenSettings={() => setShowWidgetModal(true)}
-        />
-
-        {/* 2. BÖLÜM: 2x2 KOMPAKT GÜNÜN KOZMİK ÖZETİ */}
+        {/* 1. BÖLÜM: 2x2 KOMPAKT GÜNÜN KOZMİK ÖZETİ */}
         <View style={{ marginBottom: 14 }}>
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 10 }}>
             {/* Sol Üst: Gezegen Saati */}
@@ -2886,51 +2878,11 @@ export default function DashboardScreen() {
                 </View>
               </View>
 
-              <Text style={{ color: '#9CA3AF', fontSize: 12, lineHeight: 17, marginBottom: 10 }}>
-                Ana sayfanızda ve telefonunuzun kilit/bildirim ekranında görmek istediğiniz kozmik araçları özelleştirin:
+              <Text style={{ color: '#9CA3AF', fontSize: 12, lineHeight: 17, marginBottom: 6 }}>
+                Telefonunuzun kendi ana ekranı ve kilit/bildirim paneli için widget ayarları:
               </Text>
 
               {[
-                {
-                  key: 'compactFreqBar' as const,
-                  storageKey: '@show_compact_freq_widget',
-                  title: `🎧 Mini Frekans Çalar Widget'ı (${customMiniHz} Hz • 2x1)`,
-                  sub: 'Ekranda çok az yer kaplayan 2x1 mini çalar; seçtiğiniz tek favori frekansı (örn. 432 Hz, 528 Hz) tek tuşla açar ve durdurur.',
-                },
-                ...(userRole === 'admin'
-                  ? [
-                      {
-                        key: 'frequencyPlayer' as const,
-                        storageKey: '@show_frequency_widget',
-                        title: '🎵 7Layers Kişisel Çakra & Rehber Widget\'ı (Admin)',
-                        sub: 'Doğum tarihinize göre o gün yoğunlaşmanız gereken çakra frekansını hesaplar ve Günlük Meditasyon Rehberi kısayolu sunar.',
-                      },
-                    ]
-                  : []),
-                {
-                  key: 'planetaryHour' as const,
-                  storageKey: '@show_planetary_widget',
-                  title: '🪐 Anlık Gezegen Saati Widget\'ı',
-                  sub: 'Bulunduğunuz konuma göre aktif Keldani gezegen saatini ve kalan süreyi gösterir.',
-                },
-                {
-                  key: 'cosmicWeather' as const,
-                  storageKey: '@show_cosmic_weather_widget',
-                  title: '🌙 Gökyüzü & Ay Fazı Widget\'ı',
-                  sub: 'Canlı Ay fazını, aydınlanma oranını ve günün kozmik akışını gösterir.',
-                },
-                {
-                  key: 'schumann' as const,
-                  storageKey: '@show_schumann_widget',
-                  title: '⚡ Schumann Rezonansı Widget\'ı',
-                  sub: 'Dünya\'nın elektromanyetik kalp atışı spektrogramına hızlı erişim sağlar.',
-                },
-                {
-                  key: 'meclis' as const,
-                  storageKey: '@show_meclis_widget',
-                  title: '🏛️ 7Layers Kadim Meclis Widget\'ı',
-                  sub: '8 ezoterik sohbet odasına ve gelen yanıt bildirimlerine hızlı erişim kartı.',
-                },
                 {
                   key: 'lockScreenNotif' as const,
                   storageKey: '@show_lockscreen_widget',
