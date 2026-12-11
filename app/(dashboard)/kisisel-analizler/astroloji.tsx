@@ -10,7 +10,7 @@ import * as moment from 'moment-timezone';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
 import { fetchAstrologyChart, NatalChartData, ASTRO_CITIES, ZodiacSign, AstroCity } from '@/src/features/astrology/api/astrologyClient';
-import { useAnalysisAccess, showAnalysisLockedAlert } from '@/src/hooks/useAnalysisAccess';
+import { useAnalysisAccess, showAnalysisLockedAlert, promptMobileLoginAlert } from '@/src/hooks/useAnalysisAccess';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
@@ -82,11 +82,22 @@ export default function AstrolojiAnalysisScreen() {
     country?: string;
     autoCalculate?: string;
   }>();
-  const { isUnlocked } = useAnalysisAccess('astrology');
+  const { isUnlocked, isLoggedIn } = useAnalysisAccess('astrology');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = React.useRef(false);
 
-  const handleInterpClick = (interp: any) => {
+  const isFreeCorePoint = (pointName?: string) =>
+    pointName === 'Güneş' || pointName === 'Ay' || Boolean(pointName?.includes('ASC'));
+
+  const handleInterpClick = (interp: any, allowFreeSummary = false) => {
+    if (!isLoggedIn) {
+      promptMobileLoginAlert(() => router.push('/(auth)/login'));
+      return;
+    }
+    if (!isUnlocked && !allowFreeSummary) {
+      showAnalysisLockedAlert('Doğum Haritası Kapsamlı Görünüm', 'astrology');
+      return;
+    }
     setSelectedInterp(interp || null);
   };
   const [dateStr, setDateStr] = useState('');
@@ -638,13 +649,23 @@ export default function AstrolojiAnalysisScreen() {
                       <Text style={styles.tableHeader}>Derece</Text>
                       <Text style={styles.tableHeader}>Ev</Text>
                     </View>
-                    {[...chart.planets, chart.ascendant, chart.midheaven].map((p, i) => (
+                    {[...chart.planets, chart.ascendant, chart.midheaven].map((p, i) => {
+                      const freeCore = isFreeCorePoint(p.name);
+                      return (
                       <TouchableOpacity 
                         key={i} 
                         style={styles.tableRow}
-                      onPress={() => handleInterpClick((p as any).interpretation || { title: `${p.name} ${p.sign} Burcunda (${p.house}. Ev)`, content: '' })}
+                        onPress={() =>
+                          handleInterpClick(
+                            (p as any).interpretation || { title: `${p.name} ${p.sign} Burcunda (${p.house}. Ev)`, content: '' },
+                            freeCore
+                          )
+                        }
                       >
-                        <Text style={styles.tableCell}><Text style={{color: COLORS.primary}}>{PLANET_SYMBOLS[p.name] || ''}</Text> {p.name}</Text>
+                        <Text style={styles.tableCell}>
+                          <Text style={{color: COLORS.primary}}>{PLANET_SYMBOLS[p.name] || ''}</Text> {p.name}
+                          {!isUnlocked ? (isLoggedIn && freeCore ? ' ✨' : ' 🔒') : ''}
+                        </Text>
                         <Text style={[styles.tableCell, {color: ZODIAC_COLORS[p.sign]}]}>{p.sign}</Text>
                         <Text style={styles.tableCell}>
                           {`${String(p.degreeInSign).padStart(2,'0')}° ${String(p.minutes).padStart(2,'0')}'`}
@@ -652,7 +673,8 @@ export default function AstrolojiAnalysisScreen() {
                         </Text>
                         <Text style={styles.tableCell}>{p.house}.</Text>
                       </TouchableOpacity>
-                    ))}
+                      );
+                    })}
                   </View>
                 )}
 
@@ -671,9 +693,9 @@ export default function AstrolojiAnalysisScreen() {
                       <TouchableOpacity 
                         key={i} 
                         style={styles.tableRow}
-                        onPress={() => handleInterpClick((h as any).interpretation || { title: `${h.house}. Ev ${h.sign} Burcunda`, content: '' })}
+                        onPress={() => handleInterpClick((h as any).interpretation || { title: `${h.house}. Ev ${h.sign} Burcunda`, content: '' }, false)}
                       >
-                        <Text style={styles.tableCell}>{h.house}. Ev {h.house===1?'(ASC)':h.house===10?'(MC)':h.house===4?'(IC)':h.house===7?'(DSC)':''}</Text>
+                        <Text style={styles.tableCell}>{h.house}. Ev {h.house===1?'(ASC)':h.house===10?'(MC)':h.house===4?'(IC)':h.house===7?'(DSC)':''} {!isUnlocked ? '🔒' : ''}</Text>
                         <Text style={[styles.tableCell, {color: ZODIAC_COLORS[h.sign]}]}>{h.sign}</Text>
                         <Text style={styles.tableCell}>{`${String(h.degreeInSign).padStart(2,'0')}° ${String(h.minutes).padStart(2,'0')}'`}</Text>
                       </TouchableOpacity>

@@ -11,7 +11,7 @@ import moment from 'moment-timezone';
 import tzlookup from 'tz-lookup';
 import { useContent } from '@/src/core/content/useContent';
 import WebLockedAnalysisCard from '@/components/WebLockedAnalysisCard';
-import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useAnalysisAccess, showAnalysisLockedAlert, promptMobileLoginAlert } from '@/src/hooks/useAnalysisAccess';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import { API_BASE_URL } from '@/src/core/config';
 
@@ -368,8 +368,28 @@ const getIncarnationCrossDetails = (cross: string) => {
 };
 
 export default function HumanDesignScreen() {
-  const { isUnlocked } = useAnalysisAccess('human-design');
+  const { isUnlocked, isLoggedIn } = useAnalysisAccess('human-design');
   const router = useRouter();
+
+  const guardDeepAccess = (onAllowed: () => void) => {
+    if (!isLoggedIn) {
+      promptMobileLoginAlert(() => router.push('/(auth)/login'));
+      return;
+    }
+    if (!isUnlocked) {
+      showAnalysisLockedAlert('Human Design Kapsamlı Görünüm', 'human-design');
+      return;
+    }
+    onAllowed();
+  };
+
+  const guardBasicSummaryAccess = (onAllowed: () => void) => {
+    if (!isLoggedIn) {
+      promptMobileLoginAlert(() => router.push('/(auth)/login'));
+      return;
+    }
+    onAllowed();
+  };
   const [dateStr, setDateStr] = useState('');
   const [timeStr, setTimeStr] = useState('');
   
@@ -677,13 +697,15 @@ export default function HumanDesignScreen() {
         <G
           key={center}
           onPress={() => {
-            setActiveGateId(null);
-            const cName = CENTER_NAMES[cCode] || center;
-            const cDesc = CENTER_DESCRIPTIONS[cCode];
-            setActiveDetail({
-              title: cName,
-              subtitle: isDefined ? 'Tanımlı (Sabit Enerji Merkezi)' : 'Tanımsız / Açık Merkez (Alıcı & Bilgelik Alanı)',
-              description: isDefined ? (cDesc?.defined || '') : (cDesc?.undefined || ''),
+            guardDeepAccess(() => {
+              setActiveGateId(null);
+              const cName = CENTER_NAMES[cCode] || center;
+              const cDesc = CENTER_DESCRIPTIONS[cCode];
+              setActiveDetail({
+                title: cName,
+                subtitle: isDefined ? 'Tanımlı (Sabit Enerji Merkezi)' : 'Tanımsız / Açık Merkez (Alıcı & Bilgelik Alanı)',
+                description: isDefined ? (cDesc?.defined || '') : (cDesc?.undefined || ''),
+              });
             });
           }}
         >
@@ -705,7 +727,7 @@ export default function HumanDesignScreen() {
       const textY = coords.y;
 
       return (
-        <G key={`glabel-${gateId}`} onPress={() => setActiveGateId(gNum)}>
+        <G key={`glabel-${gateId}`} onPress={() => guardDeepAccess(() => setActiveGateId(gNum))}>
           {isActive && <Circle cx={textX} cy={textY} r={5.5} fill="#000" stroke="none" />}
           <SvgText x={textX} y={textY + 3.0} fontSize="8" fill={isActive ? "#FFF" : "#64748B"} fontWeight={isActive ? "900" : "bold"} textAnchor="middle">{gNum}</SvgText>
         </G>
@@ -837,7 +859,7 @@ export default function HumanDesignScreen() {
                 <View style={styles.sidebarColumn}>
                   <Text style={[styles.sidebarTitle, {color: COLORS.accent}]}>Design</Text>
                   {chart.unconscious.map((p, i) => (
-                    <View key={`unc-${i}`} style={styles.planetRow}>
+                    <TouchableOpacity key={`unc-${i}`} style={styles.planetRow} activeOpacity={0.75} onPress={() => guardDeepAccess(() => setActiveGateId(p.gate))}>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
                         <Text style={[styles.planetIcon, {color: COLORS.accent}]}>{PLANET_SYMBOLS[p.planet] || '?'}</Text>
                         {p.isRetrograde && (
@@ -846,7 +868,7 @@ export default function HumanDesignScreen() {
                       </View>
                       <Text style={[styles.planetGate, {color: COLORS.accent}]}>{p.gate}.{p.line}</Text>
                       <View style={{ width: 12, alignItems: 'center' }}>{getFixationArrow(p.fixation)}</View>
-                    </View>
+                    </TouchableOpacity>
                   ))}
                 </View>
 
@@ -864,7 +886,7 @@ export default function HumanDesignScreen() {
                 <View style={styles.sidebarColumn}>
                   <Text style={[styles.sidebarTitle, {color: COLORS.conscious}]}>Personality</Text>
                   {chart.conscious.map((p, i) => (
-                    <View key={`con-${i}`} style={styles.planetRow}>
+                    <TouchableOpacity key={`con-${i}`} style={styles.planetRow} activeOpacity={0.75} onPress={() => guardDeepAccess(() => setActiveGateId(p.gate))}>
                       <View style={{ width: 12, alignItems: 'center' }}>{getFixationArrow(p.fixation)}</View>
                       <Text style={[styles.planetGate, {color: COLORS.conscious}]}>{p.gate}.{p.line}</Text>
                       <View style={{ flexDirection: 'row', alignItems: 'center' }}>
@@ -873,7 +895,7 @@ export default function HumanDesignScreen() {
                         )}
                         <Text style={[styles.planetIcon, {color: COLORS.conscious}]}>{PLANET_SYMBOLS[p.planet] || '?'}</Text>
                       </View>
-                    </View>
+                    </TouchableOpacity>
                   ))}
                 </View>
               </View>
@@ -913,100 +935,114 @@ export default function HumanDesignScreen() {
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = getProfileDetails(chart.profile);
-                    setActiveDetail({
-                      title: `Profil ${chart.profile}`,
-                      subtitle: match.subtitle,
-                      description: match.description
+                    guardBasicSummaryAccess(() => {
+                      const match = HD_DETAILS_MAP[normalizeHDKey(chart.type)];
+                      setActiveDetail({
+                        title: chart.type,
+                        subtitle: match?.subtitle || "Tür / Tip (Ücretsiz Özet)",
+                        description: match?.description || ""
+                      });
+                    });
+                  }}
+                >
+                  <Text style={styles.textLabel}>Tür {isLoggedIn && !isUnlocked ? '(Ücretsiz Özet)' : ''}:</Text>
+                  <Text style={styles.textValue}>{chart.type} {!isLoggedIn ? '🔒' : ''}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity 
+                  style={styles.textRow}
+                  onPress={() => {
+                    guardDeepAccess(() => {
+                      const match = getProfileDetails(chart.profile);
+                      setActiveDetail({
+                        title: `Profil ${chart.profile}`,
+                        subtitle: match.subtitle,
+                        description: match.description
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>Profil:</Text>
-                  <Text style={styles.textValue}>{chart.profile}</Text>
+                  <Text style={styles.textValue}>{chart.profile} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = HD_DETAILS_MAP[normalizeHDKey(chart.type)];
-                    setActiveDetail({
-                      title: chart.type,
-                      subtitle: match?.subtitle || "Tür / Tip",
-                      description: match?.description || ""
-                    });
-                  }}
-                >
-                  <Text style={styles.textLabel}>Tür:</Text>
-                  <Text style={styles.textValue}>{chart.type}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity 
-                  style={styles.textRow}
-                  onPress={() => {
-                    const match = HD_DETAILS_MAP[normalizeHDKey(chart.strategy)];
-                    setActiveDetail({
-                      title: chart.strategy,
-                      subtitle: match?.subtitle || "Strateji",
-                      description: match?.description || ""
+                    guardDeepAccess(() => {
+                      const match = HD_DETAILS_MAP[normalizeHDKey(chart.strategy)];
+                      setActiveDetail({
+                        title: chart.strategy,
+                        subtitle: match?.subtitle || "Strateji",
+                        description: match?.description || ""
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>Strateji:</Text>
-                  <Text style={styles.textValue}>{chart.strategy}</Text>
+                  <Text style={styles.textValue}>{chart.strategy} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = HD_DETAILS_MAP[normalizeHDKey(chart.signature)];
-                    setActiveDetail({
-                      title: chart.signature,
-                      subtitle: match?.subtitle || "İmza (Hizalanma Ödülü)",
-                      description: match?.description || ""
+                    guardDeepAccess(() => {
+                      const match = HD_DETAILS_MAP[normalizeHDKey(chart.signature)];
+                      setActiveDetail({
+                        title: chart.signature,
+                        subtitle: match?.subtitle || "İmza (Hizalanma Ödülü)",
+                        description: match?.description || ""
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>İmza:</Text>
-                  <Text style={styles.textValue}>{chart.signature}</Text>
+                  <Text style={styles.textValue}>{chart.signature} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = HD_DETAILS_MAP[normalizeHDKey(chart.notSelfTheme, chart.type)];
-                    setActiveDetail({
-                      title: chart.notSelfTheme,
-                      subtitle: match?.subtitle || "Benlik Olmayan Tema",
-                      description: match?.description || ""
+                    guardDeepAccess(() => {
+                      const match = HD_DETAILS_MAP[normalizeHDKey(chart.notSelfTheme, chart.type)];
+                      setActiveDetail({
+                        title: chart.notSelfTheme,
+                        subtitle: match?.subtitle || "Benlik Olmayan Tema",
+                        description: match?.description || ""
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>Benlik Olmayan Tema:</Text>
-                  <Text style={styles.textValue}>{chart.notSelfTheme}</Text>
+                  <Text style={styles.textValue}>{chart.notSelfTheme} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = HD_DETAILS_MAP[normalizeHDKey(chart.authority)];
-                    setActiveDetail({
-                      title: chart.authority,
-                      subtitle: match?.subtitle || "İç Otorite",
-                      description: match?.description || ""
+                    guardDeepAccess(() => {
+                      const match = HD_DETAILS_MAP[normalizeHDKey(chart.authority)];
+                      setActiveDetail({
+                        title: chart.authority,
+                        subtitle: match?.subtitle || "İç Otorite",
+                        description: match?.description || ""
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>İç Otorite:</Text>
-                  <Text style={styles.textValue}>{chart.authority}</Text>
+                  <Text style={styles.textValue}>{chart.authority} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity 
                   style={styles.textRow}
                   onPress={() => {
-                    const match = getIncarnationCrossDetails(chart.incarnationCross);
-                    setActiveDetail({
-                      title: chart.incarnationCross,
-                      subtitle: match.subtitle,
-                      description: match.description
+                    guardDeepAccess(() => {
+                      const match = getIncarnationCrossDetails(chart.incarnationCross);
+                      setActiveDetail({
+                        title: chart.incarnationCross,
+                        subtitle: match.subtitle,
+                        description: match.description
+                      });
                     });
                   }}
                 >
                   <Text style={styles.textLabel}>Enkarnasyon Haçı:</Text>
-                  <Text style={styles.textValue}>{chart.incarnationCross}</Text>
+                  <Text style={styles.textValue}>{chart.incarnationCross} {!isUnlocked ? '🔒' : ''}</Text>
                 </TouchableOpacity>
               </BlurView>
             </View>

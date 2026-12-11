@@ -688,6 +688,41 @@ export default function NumerolojiKisiselAnalizScreen() {
               </TouchableOpacity>
             )}
 
+            {!isLoggedIn ? (
+              <View style={styles.authGateCard}>
+                <View style={styles.authGateIconBox}>
+                  <Ionicons name="lock-closed" size={30} color={COLORS.primary} />
+                </View>
+                <Text style={styles.authGateBadge}>ÜCRETSİZ TEMEL ÖZET</Text>
+                <Text style={styles.authGateTitle}>Hayat Kulvarı Özetinizi Açmak İçin Giriş Yapın</Text>
+                <Text style={styles.authGateDesc}>
+                  Sayısal matrisiniz oluşturuldu! Ana Hayat Kulvarı (Yaşam Yolu) özetinizi ücretsiz okumak ve kapsamlı analizlere erişmek için giriş yapın veya ücretsiz hesap açın.
+                </Text>
+                <View style={styles.authGateBtnRow}>
+                  <TouchableOpacity
+                    style={styles.authGatePrimaryBtn}
+                    onPress={() => router.push('/(auth)/login')}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="log-in-outline" size={18} color="#000" style={{ marginRight: 6 }} />
+                    <Text style={styles.authGatePrimaryBtnText}>Giriş Yap</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.authGateSecondaryBtn}
+                    onPress={() => router.push('/(auth)/register')}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="person-add-outline" size={18} color="#FFF" style={{ marginRight: 6 }} />
+                    <Text style={styles.authGateSecondaryBtnText}>Ücretsiz Hesap Aç</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : !isUnlocked ? (
+              <View style={styles.detailedAnalysisSection}>
+                {renderAnalysisCard("Hayat Kulvarı (Yaşam Yolu) • Ücretsiz Özet", results.lifePath, "lifePathDetails")}
+              </View>
+            ) : (
+              <>
             {/* ÇAKRA SÜTUNU VE AÇIKLAMASI */}
             <View style={styles.chakraSection}>
               <View style={styles.chakraTable}>
@@ -1013,6 +1048,8 @@ export default function NumerolojiKisiselAnalizScreen() {
                 </View>
               </View>
             ) : null}
+              </>
+            )}
 
           </View>
         )}
@@ -1049,6 +1086,8 @@ export default function NumerolojiKisiselAnalizScreen() {
                   </TouchableOpacity>
                 </View>
               </View>
+            ) : !isUnlocked ? (
+              <WebLockedAnalysisCard title="Marka & Numeroloji Kapsamlı Görünüm" analysisType="numerology" />
             ) : (
               <>
                 {/* Brand Header */}
@@ -1277,24 +1316,61 @@ export default function NumerolojiKisiselAnalizScreen() {
             <Text style={styles.mainHeading}>DOĞUM TARİHİ SAYISAL ANALİZİ</Text>
             
             {/* Yaşam Yolu Numarası */}
-            <CollapsibleCard 
-              title={`Yaşam Yolu Numarası - ${dateResults.lifePath.number}`}
-              badgeNumber={dateResults.lifePath.number}
-              subtitle={dateResults.lifePath.calculationString}
-            >
-              <View style={styles.webDetailSection}>
-                <Text style={styles.webDetailHeading}>Karakter ve Potansiyeller:</Text>
-                <Text style={styles.webDetailText}>
-                  {lifePathData[dateResults.lifePath.number]?.character}
+            {!isLoggedIn ? (
+              <View style={styles.authGateCard}>
+                <View style={styles.authGateIconBox}>
+                  <Ionicons name="lock-closed" size={30} color={COLORS.primary} />
+                </View>
+                <Text style={styles.authGateBadge}>YAŞAM YOLU {dateResults.lifePath.number}</Text>
+                <Text style={styles.authGateTitle}>Temel Özetinizi Açmak İçin Giriş Yapın</Text>
+                <Text style={styles.authGateDesc}>
+                  Yaşam Yolu numaranız ({dateResults.lifePath.number}) hesaplandı! Karakter özetinizi ücretsiz okumak için giriş yapın veya ücretsiz hesap açın.
                 </Text>
-                
-                <Text style={[styles.webDetailHeading, { marginTop: 12 }]}>Zayıf Yönler ve Öğrenilmesi Gerekenler:</Text>
-                <Text style={styles.webDetailText}>
-                  {lifePathData[dateResults.lifePath.number]?.weakness}
-                </Text>
+                <View style={styles.authGateBtnRow}>
+                  <TouchableOpacity
+                    style={styles.authGatePrimaryBtn}
+                    onPress={() => router.push('/(auth)/login')}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="log-in-outline" size={18} color="#000" style={{ marginRight: 6 }} />
+                    <Text style={styles.authGatePrimaryBtnText}>Giriş Yap</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={styles.authGateSecondaryBtn}
+                    onPress={() => router.push('/(auth)/register')}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="person-add-outline" size={18} color="#FFF" style={{ marginRight: 6 }} />
+                    <Text style={styles.authGateSecondaryBtnText}>Ücretsiz Hesap Aç</Text>
+                  </TouchableOpacity>
+                </View>
               </View>
-            </CollapsibleCard>
+            ) : (
+              <>
+                <CollapsibleCard 
+                  title={`Yaşam Yolu Numarası - ${dateResults.lifePath.number}${!isUnlocked ? ' (Ücretsiz Özet)' : ''}`}
+                  badgeNumber={dateResults.lifePath.number}
+                  subtitle={dateResults.lifePath.calculationString}
+                >
+                  <View style={styles.webDetailSection}>
+                    <Text style={styles.webDetailHeading}>Karakter ve Potansiyeller:</Text>
+                    <Text style={styles.webDetailText}>
+                      {lifePathData[dateResults.lifePath.number]?.character}
+                    </Text>
+                    
+                    {isUnlocked && (
+                      <>
+                        <Text style={[styles.webDetailHeading, { marginTop: 12 }]}>Zayıf Yönler ve Öğrenilmesi Gerekenler:</Text>
+                        <Text style={styles.webDetailText}>
+                          {lifePathData[dateResults.lifePath.number]?.weakness}
+                        </Text>
+                      </>
+                    )}
+                  </View>
+                </CollapsibleCard>
 
+                {isUnlocked && (
+                  <>
             {/* Doğum Günü Numarası */}
             <CollapsibleCard 
               title={`Doğum Günü Numarası - ${dateResults.birthday} (Yetenek)`}
@@ -1371,6 +1447,10 @@ export default function NumerolojiKisiselAnalizScreen() {
                 </Text>
               </View>
             </CollapsibleCard>
+                  </>
+                )}
+              </>
+            )}
           </View>
         )}
 

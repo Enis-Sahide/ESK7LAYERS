@@ -18,6 +18,7 @@ interface UnlockedResponse {
 export function useAnalysisAccess(analysisType: string) {
   const { role, isAdmin } = useProgress();
   const [isUnlocked, setIsUnlocked] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [expiresAt, setExpiresAt] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
@@ -25,6 +26,7 @@ export function useAnalysisAccess(analysisType: string) {
 
   const checkAccess = useCallback(() => {
     if (isMasterOrAdmin) {
+      setIsLoggedIn(true);
       setIsUnlocked(true);
       setLoading(false);
       return () => {};
@@ -33,6 +35,7 @@ export function useAnalysisAccess(analysisType: string) {
     let isMounted = true;
 
     isAuthenticated().then((authed) => {
+      if (isMounted) setIsLoggedIn(authed);
       if (!authed) {
         if (isMounted) {
           setIsUnlocked(false);
@@ -80,7 +83,17 @@ export function useAnalysisAccess(analysisType: string) {
     };
   }, [checkAccess]);
 
-  return { isUnlocked, loading, expiresAt, refreshAccess: checkAccess };
+  return { isUnlocked, isLoggedIn, loading, expiresAt, refreshAccess: checkAccess };
+}
+
+export function promptMobileLoginAlert(
+  onNavigateLogin: () => void,
+  message = 'Harita görseliniz oluşturuldu! Ücretsiz temel özetinizi okumak ve kapsamlı raporlara erişmek için lütfen giriş yapın veya ücretsiz üye olun.'
+) {
+  Alert.alert('Ücretsiz Üyelik Gerekli', message, [
+    { text: 'Vazgeç', style: 'cancel' },
+    { text: 'Giriş Yap / Üye Ol', onPress: onNavigateLogin },
+  ]);
 }
 
 export function showAnalysisLockedAlert(
