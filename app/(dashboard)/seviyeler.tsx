@@ -64,10 +64,11 @@ const LEVELS_DATA: LevelDetail[] = [
     badge: '1. Aşama Tekamül Derecesi',
     prerequisiteNote: 'Şart: 2 Başlangıç Sınavından (Aura & Çakra + Duygusal Nedenler) en az %80 başarı',
     accessList: [
-      'Tüm Kadim Derslerin Çıraklık (1. Derece) içerikleri ve sesli anlatımları',
+      'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
       '1. Derece Çıraklık sınavlarına giriş hakkı',
-      'Ezoterik Meclis Çıraklık Özel Kitap & Tefekkür Locası',
-      'Arayış derecesi içeriklerinin tamamı ve seviye kaynak önerileri',
+      'Ezoterik Meclis — Çıraklık Özel Kitap & Tefekkür Locası',
+      'Çıraklık derecesine özel kadim kitap ve kaynak önerileri',
+      'Arayış derecesindeki tüm temel araç ve pratiklere erişim',
     ],
   },
   {
@@ -80,11 +81,11 @@ const LEVELS_DATA: LevelDetail[] = [
     badge: '2. Aşama Derinleşme Derecesi',
     prerequisiteNote: 'Şart: Çırak derecesinde olmak ve 7 adet 1. Derece sınavından en az %80 başarı',
     accessList: [
-      'Tüm Kadim Derslerin Çıraklık ve Kalfalık (1. & 2. Derece) içerikleri',
+      'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
       '2. Derece Kalfalık sınavlarına giriş hakkı',
-      'Human Design kapsamlı analiz erişimi',
-      'Ezoterik Meclis Kalfalık Özel Locası (ve alt dereceler)',
-      'Seviyeye uygun ileri kaynak önerileri',
+      'İleri seviye nefes pratiği: Tummo (İçsel Ateş) Nefes Tekniği',
+      'Ezoterik Meclis — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
+      'Kalfalık derecesine özel ileri kaynak ve eser önerileri',
     ],
   },
   {
@@ -98,10 +99,12 @@ const LEVELS_DATA: LevelDetail[] = [
     prerequisiteNote: 'Şart: Kalfa derecesinde olmak ve 7 adet 2. Derece sınavından en az %80 başarı',
     accessList: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
-      'Kabalistik 4 Âlem, Kariyer, Astroloji, Numeroloji ve tüm kapsamlı analizler açık',
-      'Kadim Uygulamalar (Mikrokozmik Yörünge vb.)',
-      'Tüm derslerin Çıraklık, Kalfalık ve Ustalık (1., 2. & 3. Derece) içerikleri ve sınavları',
-      'Ezoterik Meclis Ustalık Özel Locası ve tüm alt localara tam erişim',
+      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
+      'Kadim Uygulamalar (Mikrokozmik Yörünge ve ileri inisiyasyon pratikleri)',
+      'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
+      '3. Derece Ustalık sınavlarına giriş hakkı',
+      'Ezoterik Meclis — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',
+      'Ustalık derecesine özel başucu kaynak ve eser önerileri',
     ],
   },
 ];
