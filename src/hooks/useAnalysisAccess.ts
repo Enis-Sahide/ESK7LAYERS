@@ -1,7 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Alert, Platform } from 'react-native';
 import { useProgress } from '@/src/context/ProgressContext';
 import { apiFetch, isAuthenticated } from '@/src/core/api/client';
+import {
+  buyWithGooglePlay,
+  findPlayItemByTarget,
+  onPlayPurchaseVerified,
+} from '@/src/core/iap/playBilling';
 
 interface UnlockedResponse {
   success: boolean;
@@ -18,12 +23,11 @@ export function useAnalysisAccess(analysisType: string) {
 
   const isMasterOrAdmin = role === 'admin' || role === 'master' || isAdmin;
 
-  useEffect(() => {
-    // Admin veya Master için tüm analizler doğrudan açık
+  const checkAccess = useCallback(() => {
     if (isMasterOrAdmin) {
       setIsUnlocked(true);
       setLoading(false);
-      return;
+      return () => {};
     }
 
     let isMounted = true;
@@ -63,22 +67,54 @@ export function useAnalysisAccess(analysisType: string) {
     return () => {
       isMounted = false;
     };
-  }, [role, isMasterOrAdmin, analysisType]);
+  }, [isMasterOrAdmin, analysisType]);
 
-  return { isUnlocked, loading, expiresAt };
+  useEffect(() => {
+    const cleanup = checkAccess();
+    const unsubPlay = onPlayPurchaseVerified(() => {
+      checkAccess();
+    });
+    return () => {
+      cleanup();
+      unsubPlay();
+    };
+  }, [checkAccess]);
+
+  return { isUnlocked, loading, expiresAt, refreshAccess: checkAccess };
 }
 
-export function showAnalysisLockedAlert(title = "Kapsamlı Analiz Görünümü") {
+export function showAnalysisLockedAlert(
+  title = 'Kapsamlı Analiz Görünümü',
+  analysisType?: string
+) {
+  if (Platform.OS === 'android' && analysisType) {
+    const item = findPlayItemByTarget(analysisType);
+    if (item) {
+      Alert.alert(
+        title,
+        `${item.title} (${item.defaultPriceTry} TL) paketini Google Play ile açarak 24 saat boyunca sınırsız analiz yapabilirsiniz. Süre sonunda otomatik yenilenmez.`,
+        [
+          { text: 'Vazgeç', style: 'cancel' },
+          {
+            text: `Google Play ile Aç (${item.defaultPriceTry} TL)`,
+            onPress: async () => {
+              const res = await buyWithGooglePlay(item.sku);
+              if (!res.cancelled) {
+                Alert.alert(res.ok ? 'Erişim Açıldı' : 'Bilgilendirme', res.message);
+              }
+            },
+          },
+        ]
+      );
+      return;
+    }
+  }
+
   Alert.alert(
     title,
     Platform.OS === 'ios'
-      ? "Bu kapsamlı analiz raporu ve ileri seviye katmanlar 7Layers ileri seviye üyelik hesabınıza tanımlandığında otomatik olarak açılır."
-      : "Daha detaylı analiz ve tüm katmanları incelemek için 7Layers web sitesini ziyaret edin.",
-    [
-      {
-        text: "Tamam",
-        style: "default",
-      },
-    ]
+      ? 'Bu kapsamlı analiz raporu ve ileri seviye katmanlar 7Layers ileri seviye üyelik hesabınıza tanımlandığında otomatik olarak açılır.'
+      : 'Bu kapsamlı analiz raporunu üstteki Google Play satın alma kartından veya Usta Seviyesi üyelikle anında açabilirsiniz.',
+    [{ text: 'Tamam', style: 'default' }]
   );
 }

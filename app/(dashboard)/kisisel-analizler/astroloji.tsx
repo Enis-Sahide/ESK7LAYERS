@@ -606,7 +606,7 @@ export default function AstrolojiAnalysisScreen() {
                 </TouchableOpacity>
               </View>
               {!isUnlocked && (
-                <WebLockedAnalysisCard title="Doğum Haritası Kapsamlı Görünüm" />
+                <WebLockedAnalysisCard title="Doğum Haritası Kapsamlı Görünüm" analysisType="astrology" />
               )}
               <Text style={styles.chartTitle}>Kişisel Doğum Haritanız</Text>
               <Text style={styles.chartInfoText}>{dateStr} • {timeStr} • {searchQuery}</Text>

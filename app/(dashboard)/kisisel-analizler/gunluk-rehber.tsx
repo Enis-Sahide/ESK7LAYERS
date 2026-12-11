@@ -11,6 +11,7 @@ import {
   Keyboard,
   ActivityIndicator,
   Linking,
+  Platform,
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
@@ -21,6 +22,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import tzlookup from 'tz-lookup';
 import { apiFetch } from '@/src/core/config';
 import { getMe } from '@/src/core/api/client';
+import {
+  buyWithGooglePlay,
+  fetchGooglePlayStorePrices,
+  findPlayItemByTarget,
+  formatFallbackPrice,
+  onPlayPurchaseVerified,
+  restoreAndSyncGooglePlayPurchases,
+} from '@/src/core/iap/playBilling';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import {
   generate7LayersDailyGuide,
@@ -174,6 +183,42 @@ export default function GunlukRehberScreen() {
   const [showResonanceHistory, setShowResonanceHistory] = useState(false);
   const [resonanceYearFilter, setResonanceYearFilter] = useState<string>('ALL');
   const [resonanceSyncState, setResonanceSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
+  const [playStorePrices, setPlayStorePrices] = useState<Record<string, string>>({});
+  const [buyingPlanId, setBuyingPlanId] = useState<string | null>(null);
+  const [restoringPlay, setRestoringPlay] = useState(false);
+
+  const refreshDailyGuideAccess = React.useCallback(async () => {
+    try {
+      const me: any = await getMe();
+      if (me?.user?.email) setUserEmail(me.user.email);
+      if (me?.role === 'admin' || me?.role === 'master') {
+        setHasAccess(true);
+        setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
+      } else {
+        const res = await apiFetch('/api/user/unlocked-analyses');
+        const data = await res.json();
+        const types: string[] = data?.unlockedTypes || [];
+        const unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
+        setHasAccess(unlocked);
+        if (data?.dailyGuidePlanLabel) setAccessPlanLabel(data.dailyGuidePlanLabel);
+        if (data?.dailyGuideExpiresAt) setAccessExpiresAt(data.dailyGuideExpiresAt);
+      }
+    } catch {
+      // mevcut durumu koru
+    }
+  }, []);
+
+  useEffect(() => {
+    if (Platform.OS === 'android') {
+      fetchGooglePlayStorePrices('inapp')
+        .then((prices) => setPlayStorePrices(prices))
+        .catch(() => {});
+    }
+    const unsub = onPlayPurchaseVerified(() => {
+      void refreshDailyGuideAccess();
+    });
+    return unsub;
+  }, [refreshDailyGuideAccess]);
 
   useEffect(() => {
     (async () => {
@@ -1240,44 +1285,106 @@ export default function GunlukRehberScreen() {
 
                 <View style={{ width: '100%', gap: 8, marginBottom: 12 }}>
                   {[
-                    { id: 'daily-guide-1m', title: '1 Aylık Lansman (30 Gün)', oldPrice: '528 TL', price: '369 TL', sub: 'Kurucu üye %30 indirimli', featured: false },
-                    { id: 'daily-guide-3m', title: '3 Aylık Mevsimlik (90 Gün)', oldPrice: '1.584 TL', price: '1.050 TL', sub: 'Aylık 350 TL • 1 Mevsim Döngüsü', featured: false },
-                    { id: 'daily-guide-12m', title: '⭐ Yıllık 365 Günlük Takvim', oldPrice: '3.960 TL', price: '2.999 TL', sub: 'Aylık 249 TL • 4 Ay Hediye', featured: true },
-                  ].map((p) => (
-                    <TouchableOpacity
-                      key={p.id}
-                      onPress={() => {
-                        const emailParam = userEmail ? `&email=${encodeURIComponent(userEmail)}` : '';
-                        void Linking.openURL(`https://www.7layers.tr/checkout/guest?type=${p.id}${emailParam}`);
-                      }}
-                      style={{
-                        flexDirection: 'row',
-                        alignItems: 'center',
-                        justifyContent: 'space-between',
-                        padding: 12,
-                        borderRadius: 12,
-                        borderWidth: p.featured ? 1.5 : 1,
-                        borderColor: p.featured ? '#D4AF37' : 'rgba(255,255,255,0.16)',
-                        backgroundColor: p.featured ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.06)',
-                      }}
-                    >
-                      <View style={{ flex: 1 }}>
-                        <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF' }}>{p.title}</Text>
-                        <Text style={{ fontSize: 10.5, color: '#6EE7B7', fontWeight: '700', marginTop: 2 }}>{p.sub}</Text>
-                      </View>
-                      <View style={{ alignItems: 'flex-end' }}>
-                        <Text style={{ fontSize: 10, color: '#9CA3AF', textDecorationLine: 'line-through' }}>{p.oldPrice}</Text>
-                        <Text style={{ fontSize: 15, fontWeight: '900', color: '#FDE68A' }}>{p.price}</Text>
-                      </View>
-                    </TouchableOpacity>
-                  ))}
+                    { id: 'daily-guide-1m', title: '1 Aylık Lansman (30 Gün)', oldPrice: '528 TL', price: '369 TL', sub: 'Kurucu üye %30 indirimli • Tek seferlik, otomatik yenilenmez', featured: false },
+                    { id: 'daily-guide-3m', title: '3 Aylık Mevsimlik (90 Gün)', oldPrice: '1.584 TL', price: '1.050 TL', sub: 'Aylık 350 TL • Tek seferlik, otomatik yenilenmez', featured: false },
+                    { id: 'daily-guide-12m', title: '⭐ Yıllık 365 Günlük Takvim', oldPrice: '3.960 TL', price: '2.999 TL', sub: 'Aylık 249 TL • Tek seferlik, otomatik yenilenmez', featured: true },
+                  ].map((p) => {
+                    const playItem = findPlayItemByTarget(p.id);
+                    const displayPrice = playItem ? formatFallbackPrice(playItem, playStorePrices) : p.price;
+                    const isBuyingThis = buyingPlanId === p.id;
+                    return (
+                      <TouchableOpacity
+                        key={p.id}
+                        disabled={!!buyingPlanId}
+                        onPress={async () => {
+                          if (Platform.OS !== 'android') {
+                            Alert.alert(
+                              'Bilgilendirme',
+                              'Günlük Meditasyon Rehberi paketiniz hesabınıza tanımlandığında bu ekran otomatik olarak açılır.'
+                            );
+                            return;
+                          }
+                          setBuyingPlanId(p.id);
+                          try {
+                            const res = await buyWithGooglePlay(p.id);
+                            if (res.requireLogin) {
+                              Alert.alert('Giriş Gerekli', res.message, [
+                                { text: 'Vazgeç', style: 'cancel' },
+                                { text: 'Giriş Yap', onPress: () => router.push('/(auth)/login') },
+                              ]);
+                              return;
+                            }
+                            if (res.ok) {
+                              await refreshDailyGuideAccess();
+                              Alert.alert('✨ Erişim Açıldı', res.message);
+                            } else if (!res.cancelled) {
+                              Alert.alert('Bilgilendirme', res.message);
+                            }
+                          } finally {
+                            setBuyingPlanId(null);
+                          }
+                        }}
+                        style={{
+                          flexDirection: 'row',
+                          alignItems: 'center',
+                          justifyContent: 'space-between',
+                          padding: 12,
+                          borderRadius: 12,
+                          borderWidth: p.featured ? 1.5 : 1,
+                          borderColor: p.featured ? '#D4AF37' : 'rgba(255,255,255,0.16)',
+                          backgroundColor: p.featured ? 'rgba(212,175,55,0.18)' : 'rgba(255,255,255,0.06)',
+                        }}
+                      >
+                        <View style={{ flex: 1, paddingRight: 8 }}>
+                          <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF' }}>{p.title}</Text>
+                          <Text style={{ fontSize: 10.5, color: '#6EE7B7', fontWeight: '700', marginTop: 2 }}>{p.sub}</Text>
+                        </View>
+                        <View style={{ alignItems: 'flex-end', minWidth: 68 }}>
+                          {isBuyingThis ? (
+                            <ActivityIndicator size="small" color="#FDE68A" />
+                          ) : (
+                            <>
+                              <Text style={{ fontSize: 10, color: '#9CA3AF', textDecorationLine: 'line-through' }}>{p.oldPrice}</Text>
+                              <Text style={{ fontSize: 15, fontWeight: '900', color: '#FDE68A' }}>{displayPrice}</Text>
+                            </>
+                          )}
+                        </View>
+                      </TouchableOpacity>
+                    );
+                  })}
                 </View>
 
-                <View style={{ width: '100%', backgroundColor: 'rgba(88,28,135,0.35)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.45)', borderRadius: 12, padding: 10, marginBottom: 12 }}>
+                <TouchableOpacity
+                  activeOpacity={0.85}
+                  onPress={() => router.push('/(dashboard)/seviyeler')}
+                  style={{ width: '100%', backgroundColor: 'rgba(88,28,135,0.35)', borderWidth: 1, borderColor: 'rgba(168,85,247,0.45)', borderRadius: 12, padding: 10, marginBottom: 10 }}
+                >
                   <Text style={{ fontSize: 11, color: '#E9D5FF', textAlign: 'center', lineHeight: 16 }}>
-                    👑 <Text style={{ fontWeight: '900' }}>Usta Seviyesi (999 TL / Ay)</Text> üyelerine Günlük Meditasyon Rehberi ve tüm 4 boyutlu analizler ücretsiz dahildir.
+                    👑 <Text style={{ fontWeight: '900' }}>Usta Seviyesi (999 TL / Ay)</Text> üyelerine Günlük Meditasyon Rehberi ve tüm 4 boyutlu analizler ücretsiz dahildir. İncelemek için dokunun →
                   </Text>
-                </View>
+                </TouchableOpacity>
+
+                {Platform.OS === 'android' && (
+                  <TouchableOpacity
+                    activeOpacity={0.8}
+                    disabled={restoringPlay}
+                    onPress={async () => {
+                      setRestoringPlay(true);
+                      try {
+                        const res = await restoreAndSyncGooglePlayPurchases();
+                        await refreshDailyGuideAccess();
+                        Alert.alert('Senkronizasyon', res.message);
+                      } finally {
+                        setRestoringPlay(false);
+                      }
+                    }}
+                    style={{ marginBottom: 12 }}
+                  >
+                    <Text style={{ fontSize: 11.5, color: '#9CA3AF', textDecorationLine: 'underline' }}>
+                      {restoringPlay ? 'Satın alımlar kontrol ediliyor...' : 'Google Play Satın Alımını Geri Yükle'}
+                    </Text>
+                  </TouchableOpacity>
+                )}
 
                 <TouchableOpacity
                   style={[styles.calcBtn, { paddingHorizontal: 24, backgroundColor: 'rgba(255,255,255,0.12)' }]}

@@ -6,6 +6,7 @@ import {
   unlockTierRemote,
   isAuthenticated,
 } from '@/src/core/api/client';
+import { onPlayPurchaseVerified } from '@/src/core/iap/playBilling';
 import { ROLE_LEVELS } from '@/src/core/auth/roles';
 
 interface ProgressContextType {
@@ -50,10 +51,16 @@ export function ProgressProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     refresh();
-    const unsub = onAuthChange(() => {
+    const unsubAuth = onAuthChange(() => {
       refresh();
     });
-    return unsub;
+    const unsubPlay = onPlayPurchaseVerified(() => {
+      refresh();
+    });
+    return () => {
+      unsubAuth();
+      unsubPlay();
+    };
   }, [refresh]);
 
   const unlockTier = async (tierId: string) => {

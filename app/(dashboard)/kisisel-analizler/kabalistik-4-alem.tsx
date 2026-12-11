@@ -420,7 +420,7 @@ export default function KabbalahAnalysisScreen() {
               </TouchableOpacity>
 
               {!isUnlocked && (
-                <WebLockedAnalysisCard title="Kabalistik 4 Alem Kapsamlı Görünüm" />
+                <WebLockedAnalysisCard title="Kabalistik 4 Alem Kapsamlı Görünüm" analysisType="kabbalah" />
               )}
 
               {/* Ascendant banner */}

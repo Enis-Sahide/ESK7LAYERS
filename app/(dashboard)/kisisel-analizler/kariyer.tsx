@@ -356,7 +356,7 @@ export default function KariyerAnaliziScreen() {
               </View>
 
               {!isEffectiveUnlocked && (
-                <WebLockedAnalysisCard title="Mesleki Yatkınlık & Kariyer Kapsamlı Görünüm" />
+                <WebLockedAnalysisCard title="Mesleki Yatkınlık & Kariyer Kapsamlı Görünüm" analysisType="career" />
               )}
 
               {/* Katman Seçici: Maddi Kariyer vs Ruhsal/Drakonik Kariyer */}
@@ -479,7 +479,7 @@ export default function KariyerAnaliziScreen() {
                     <TouchableOpacity
                       style={styles.lockedBanner}
                       activeOpacity={0.85}
-                      onPress={() => showAnalysisLockedAlert('Kapsamlı Kariyer Raporu Kilitli')}
+                      onPress={() => showAnalysisLockedAlert('Kapsamlı Kariyer Raporu Kilitli', 'career')}
                     >
                       <Ionicons name="lock-closed" size={26} color={COLORS.gold} style={{ marginBottom: 8 }} />
                       <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginBottom: 6 }}>
@@ -539,7 +539,7 @@ export default function KariyerAnaliziScreen() {
                     {!isEffectiveUnlocked ? (
                       <TouchableOpacity
                         style={[styles.lockedBanner, { marginTop: 14 }]}
-                        onPress={() => showAnalysisLockedAlert('Drakonik Ruh Kariyeri Kilitli')}
+                        onPress={() => showAnalysisLockedAlert('Drakonik Ruh Kariyeri Kilitli', 'career')}
                       >
                         <Ionicons name="lock-closed" size={24} color={COLORS.gold} style={{ marginBottom: 6 }} />
                         <Text style={{ fontSize: 14.5, fontWeight: 'bold', color: '#FFF', textAlign: 'center' }}>

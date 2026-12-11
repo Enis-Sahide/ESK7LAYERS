@@ -626,7 +626,7 @@ export default function NumerolojiKisiselAnalizScreen() {
         {results && activeTab === 'name' && (
           <View style={styles.resultsContainer}>
             {!isUnlocked && (
-              <WebLockedAnalysisCard title="Numeroloji Kapsamlı Görünüm" />
+              <WebLockedAnalysisCard title="Numeroloji Kapsamlı Görünüm" analysisType="numerology" />
             )}
             <Text style={styles.mainHeading}>{name.toLocaleUpperCase('tr-TR')} ÖZEL KISA NUMEROLOJİ ANALİZİ</Text>
 
@@ -1272,7 +1272,7 @@ export default function NumerolojiKisiselAnalizScreen() {
         {dateResults && activeTab === 'date' && (
           <View style={styles.resultsContainer}>
             {!isUnlocked && (
-              <WebLockedAnalysisCard title="Numeroloji Kapsamlı Görünüm" />
+              <WebLockedAnalysisCard title="Numeroloji Kapsamlı Görünüm" analysisType="numerology" />
             )}
             <Text style={styles.mainHeading}>DOĞUM TARİHİ SAYISAL ANALİZİ</Text>
             

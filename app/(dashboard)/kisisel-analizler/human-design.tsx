@@ -827,7 +827,7 @@ export default function HumanDesignScreen() {
               </TouchableOpacity>
 
               {!isUnlocked && (
-                <WebLockedAnalysisCard title="Human Design Kapsamlı Görünüm" />
+                <WebLockedAnalysisCard title="Human Design Kapsamlı Görünüm" analysisType="human-design" />
               )}
               <Text style={styles.chartNameTitle}>Kişisel Haritanız</Text>
               <Text style={styles.chartInfoText}>{dateStr} • {timeStr} • {selectedCityData.name}</Text>

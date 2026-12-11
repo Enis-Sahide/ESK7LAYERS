@@ -1,10 +1,17 @@
 import SacredBackground from '@/components/SacredBackground';
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, ActivityIndicator, Alert, Linking } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView, Modal, TextInput, ActivityIndicator, Alert, Linking, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { COLORS, SIZES } from '@/src/theme';
 import { getMe, apiFetch } from '@/src/core/api/client';
+import {
+  buyWithGooglePlay,
+  fetchGooglePlayStorePrices,
+  findPlayItemByTarget,
+  formatFallbackPrice,
+  onPlayPurchaseVerified,
+} from '@/src/core/iap/playBilling';
 
 interface AnalysisTool {
   id: string;
@@ -191,32 +198,46 @@ export default function AnalysisHubScreen() {
     'Merhaba, Günlük Meditasyon Rehberi analizinden faydalanmak istiyorum. Erişim açıldığında bilgilendirilmek üzere talebimi iletmek isterim.'
   );
   const [sendingReq, setSendingReq] = useState(false);
+  const [buyingModalPlan, setBuyingModalPlan] = useState(false);
+  const [buyingWebTool, setBuyingWebTool] = useState(false);
+  const [playStorePrices, setPlayStorePrices] = useState<Record<string, string>>({});
+
+  const refreshHubAccess = React.useCallback(async () => {
+    try {
+      const me: any = await getMe();
+      const isMasterOrAdmin = me?.role === 'admin' || me?.role === 'master';
+      setIsAdmin(me?.role === 'admin');
+      if (me?.user?.fullName) setReqName(me.user.fullName);
+      if (me?.user?.email) setReqEmail(me.user.email);
+      if (isMasterOrAdmin) {
+        setHasDailyGuideAccess(true);
+      } else {
+        try {
+          const unlocked: any = await apiFetch('/api/user/unlocked-analyses');
+          const types: string[] = unlocked?.unlockedTypes || [];
+          setHasDailyGuideAccess(!!unlocked?.isAllUnlocked || types.includes('daily-guide'));
+        } catch {
+          setHasDailyGuideAccess(false);
+        }
+      }
+    } catch {
+      setIsAdmin(false);
+      setHasDailyGuideAccess(false);
+    }
+  }, []);
 
   useEffect(() => {
-    (async () => {
-      try {
-        const me: any = await getMe();
-        const isMasterOrAdmin = me?.role === 'admin' || me?.role === 'master';
-        setIsAdmin(me?.role === 'admin');
-        if (me?.user?.fullName) setReqName(me.user.fullName);
-        if (me?.user?.email) setReqEmail(me.user.email);
-        if (isMasterOrAdmin) {
-          setHasDailyGuideAccess(true);
-        } else {
-          try {
-            const unlocked: any = await apiFetch('/api/user/unlocked-analyses');
-            const types: string[] = unlocked?.unlockedTypes || [];
-            setHasDailyGuideAccess(!!unlocked?.isAllUnlocked || types.includes('daily-guide'));
-          } catch {
-            setHasDailyGuideAccess(false);
-          }
-        }
-      } catch {
-        setIsAdmin(false);
-        setHasDailyGuideAccess(false);
-      }
-    })();
-  }, []);
+    void refreshHubAccess();
+    if (Platform.OS === 'android') {
+      fetchGooglePlayStorePrices('inapp')
+        .then((prices) => setPlayStorePrices(prices))
+        .catch(() => {});
+    }
+    const unsub = onPlayPurchaseVerified(() => {
+      void refreshHubAccess();
+    });
+    return unsub;
+  }, [refreshHubAccess]);
 
   const handlePress = (tool: AnalysisTool) => {
     if (!tool.isAvailable) return;
@@ -491,16 +512,56 @@ export default function AnalysisHubScreen() {
                   </TouchableOpacity>
                   <TouchableOpacity
                     style={[styles.modalCloseBtn, { flex: 1.4 }]}
-                    onPress={() => {
-                      const emailParam = reqEmail ? `&email=${encodeURIComponent(reqEmail)}` : '';
-                      setShowDailyGuideLockModal(false);
-                      void Linking.openURL(`https://www.7layers.tr/checkout/guest?type=${selectedDailyGuidePlan}${emailParam}`);
+                    disabled={buyingModalPlan}
+                    onPress={async () => {
+                      if (Platform.OS !== 'android') {
+                        setShowDailyGuideLockModal(false);
+                        Alert.alert(
+                          'Bilgilendirme',
+                          'Günlük Meditasyon Rehberi paketiniz hesabınıza tanımlandığında otomatik olarak açılır.'
+                        );
+                        return;
+                      }
+                      setBuyingModalPlan(true);
+                      try {
+                        const res = await buyWithGooglePlay(selectedDailyGuidePlan);
+                        if (res.requireLogin) {
+                          setShowDailyGuideLockModal(false);
+                          Alert.alert('Giriş Gerekli', res.message, [
+                            { text: 'Vazgeç', style: 'cancel' },
+                            { text: 'Giriş Yap', onPress: () => router.push('/(auth)/login') },
+                          ]);
+                          return;
+                        }
+                        if (res.ok) {
+                          setHasDailyGuideAccess(true);
+                          setShowDailyGuideLockModal(false);
+                          Alert.alert('✨ Erişim Açıldı', res.message, [
+                            {
+                              text: 'Rehberi Aç',
+                              onPress: () => router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any),
+                            },
+                          ]);
+                        } else if (!res.cancelled) {
+                          Alert.alert('Bilgilendirme', res.message);
+                        }
+                      } finally {
+                        setBuyingModalPlan(false);
+                      }
                     }}
                     activeOpacity={0.85}
                   >
-                    <Text style={[styles.modalCloseBtnText, { fontSize: 11.5 }]}>
-                      Paketi Aç ({selectedDailyGuidePlan === 'daily-guide-12m' ? '2.999 TL' : selectedDailyGuidePlan === 'daily-guide-3m' ? '1.050 TL' : '369 TL'})
-                    </Text>
+                    {buyingModalPlan ? (
+                      <ActivityIndicator size="small" color="#000" />
+                    ) : (
+                      <Text style={[styles.modalCloseBtnText, { fontSize: 11.5 }]}>
+                        Google Play ile Aç ({(() => {
+                          const item = findPlayItemByTarget(selectedDailyGuidePlan);
+                          if (item) return formatFallbackPrice(item, playStorePrices);
+                          return selectedDailyGuidePlan === 'daily-guide-12m' ? '2.999 TL' : selectedDailyGuidePlan === 'daily-guide-3m' ? '1.050 TL' : '369 TL';
+                        })()})
+                      </Text>
+                    )}
                   </TouchableOpacity>
                 </View>
               </>
@@ -608,14 +669,71 @@ export default function AnalysisHubScreen() {
             </View>
             <Text style={styles.modalTitle}>{selectedWebTool?.title}</Text>
             <Text style={styles.modalDesc}>
-              Daha detaylı analiz ve tüm katmanları incelemek için lütfen <Text style={{ color: '#FDE68A', fontWeight: '700' }}>7Layers web sitesini</Text> ziyaret edin.
+              Bu kapsamlı çok katmanlı PDF sentez raporu geniş ekran okuma deneyimi için <Text style={{ color: '#FDE68A', fontWeight: '700' }}>7Layers web platformunda</Text> görüntülenir ve indirilir.
+              {Platform.OS === 'android'
+                ? ' Dilerseniz 24 saatlik sınırsız erişim hakkınızı Google Play üzerinden hemen hesabınıza tanımlayabilirsiniz (otomatik yenilenmez).'
+                : ''}
             </Text>
+            {Platform.OS === 'android' && selectedWebTool?.id && findPlayItemByTarget(selectedWebTool.id) && (
+              <TouchableOpacity
+                style={[styles.modalCloseBtn, { marginBottom: 8, width: '100%' }]}
+                disabled={buyingWebTool}
+                activeOpacity={0.85}
+                onPress={async () => {
+                  if (!selectedWebTool?.id) return;
+                  setBuyingWebTool(true);
+                  try {
+                    const res = await buyWithGooglePlay(selectedWebTool.id);
+                    if (res.requireLogin) {
+                      setSelectedWebTool(null);
+                      Alert.alert('Giriş Gerekli', res.message, [
+                        { text: 'Vazgeç', style: 'cancel' },
+                        { text: 'Giriş Yap', onPress: () => router.push('/(auth)/login') },
+                      ]);
+                      return;
+                    }
+                    if (res.ok) {
+                      setSelectedWebTool(null);
+                      Alert.alert(
+                        '✨ Erişim Hesabınıza Tanımlandı',
+                        `${res.message} Aynı e-posta hesabınızla 7layers.tr web sitemize giriş yaparak 24 saat boyunca sınırsız rapor oluşturabilirsiniz.`
+                      );
+                    } else if (!res.cancelled) {
+                      Alert.alert('Bilgilendirme', res.message);
+                    }
+                  } finally {
+                    setBuyingWebTool(false);
+                  }
+                }}
+              >
+                {buyingWebTool ? (
+                  <ActivityIndicator size="small" color="#000" />
+                ) : (
+                  <Text style={styles.modalCloseBtnText}>
+                    Google Play ile 24 Saat Aç •{' '}
+                    {formatFallbackPrice(findPlayItemByTarget(selectedWebTool.id)!, playStorePrices)}
+                  </Text>
+                )}
+              </TouchableOpacity>
+            )}
             <TouchableOpacity
-              style={styles.modalCloseBtn}
+              style={[
+                styles.modalCloseBtn,
+                Platform.OS === 'android'
+                  ? { backgroundColor: 'rgba(255,255,255,0.12)', width: '100%' }
+                  : {},
+              ]}
               onPress={() => setSelectedWebTool(null)}
               activeOpacity={0.85}
             >
-              <Text style={styles.modalCloseBtnText}>Tamam</Text>
+              <Text
+                style={[
+                  styles.modalCloseBtnText,
+                  Platform.OS === 'android' ? { color: '#FFF' } : {},
+                ]}
+              >
+                Kapat
+              </Text>
             </TouchableOpacity>
           </View>
         </View>
