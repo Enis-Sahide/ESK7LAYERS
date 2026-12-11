@@ -21,7 +21,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
 import { apiFetch } from '@/src/core/config';
-import { getMe } from '@/src/core/api/client';
+import { getMe, apiFetch as authedApiFetch } from '@/src/core/api/client';
 import {
   buyWithGooglePlay,
   fetchGooglePlayStorePrices,
@@ -195,8 +195,7 @@ export default function GunlukRehberScreen() {
         setHasAccess(true);
         setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
       } else {
-        const res = await apiFetch('/api/user/unlocked-analyses');
-        const data = await res.json();
+        const data: any = await authedApiFetch('/api/user/unlocked-analyses');
         const types: string[] = data?.unlockedTypes || [];
         const unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
         setHasAccess(unlocked);
@@ -245,8 +244,7 @@ export default function GunlukRehberScreen() {
           setHasAccess(true);
           setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
         } else {
-          const res = await apiFetch('/api/user/unlocked-analyses');
-          const data = await res.json();
+          const data: any = await authedApiFetch('/api/user/unlocked-analyses');
           const types: string[] = data?.unlockedTypes || [];
           const unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
           setHasAccess(unlocked);
@@ -734,19 +732,16 @@ export default function GunlukRehberScreen() {
         }
       } catch { }
       try {
-        const res = await apiFetch('/api/user/daily-resonance');
-        if (res.ok) {
-          const data = await res.json();
-          if (data?.success && Array.isArray(data.entries)) {
-            setResonanceLog((prev) => {
-              const merged: Record<string, ResonanceEntry> = { ...prev };
-              for (const item of data.entries) {
-                merged[item.dateStr] = item;
-              }
-              void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(merged)).catch(() => {});
-              return merged;
-            });
-          }
+        const data: any = await authedApiFetch('/api/user/daily-resonance');
+        if (data?.success && Array.isArray(data.entries)) {
+          setResonanceLog((prev) => {
+            const merged: Record<string, ResonanceEntry> = { ...prev };
+            for (const item of data.entries) {
+              merged[item.dateStr] = item;
+            }
+            void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(merged)).catch(() => {});
+            return merged;
+          });
         }
       } catch { }
     };
@@ -776,12 +771,11 @@ export default function GunlukRehberScreen() {
     });
     setResonanceSyncState('saving');
     try {
-      const res = await apiFetch('/api/user/daily-resonance', {
+      const data: any = await authedApiFetch('/api/user/daily-resonance', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(entry),
       });
-      setResonanceSyncState(res.ok ? 'saved' : 'local');
+      setResonanceSyncState(data?.success ? 'saved' : 'local');
     } catch {
       setResonanceSyncState('local');
     }
@@ -799,7 +793,7 @@ export default function GunlukRehberScreen() {
       setResonanceSyncState('idle');
     }
     try {
-      await apiFetch(`/api/user/daily-resonance?dateStr=${encodeURIComponent(targetDateStr)}`, {
+      await authedApiFetch(`/api/user/daily-resonance?dateStr=${encodeURIComponent(targetDateStr)}`, {
         method: 'DELETE',
       });
     } catch { }

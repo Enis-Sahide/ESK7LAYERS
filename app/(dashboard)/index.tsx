@@ -1043,7 +1043,7 @@ const QuickFrequencyPlayerWidget = ({
           })}
         </ScrollView>
 
-        {/* 7Layers Günlük Uygulama Rehberi Kısayolu (Yalnızca Admin) */}
+        {/* 7Layers Günlük Uygulama Rehberi Kısayolu */}
         {isAdmin && (
           <TouchableOpacity
             activeOpacity={0.85}
@@ -1064,7 +1064,7 @@ const QuickFrequencyPlayerWidget = ({
             <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 6 }}>
               <Ionicons name="book-outline" size={15} color="#FDE68A" style={{ marginRight: 7 }} />
               <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FDE68A', flex: 1 }}>
-                📖 Günlük Meditasyon Rehberi (Admin • Saat • Nefes • Mudra • Yön • Taş)
+                📖 Günlük Meditasyon Rehberi (Saat • Nefes • Mudra • Yön • Taş)
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={15} color="#FDE68A" />
@@ -1400,6 +1400,7 @@ export default function DashboardScreen() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [userTitle, setUserTitle] = useState('Arayışta');
   const [userRole, setUserRole] = useState('free');
+  const [hasDailyGuideAccess, setHasDailyGuideAccess] = useState(false);
   const [isToolsExpanded, setIsToolsExpanded] = useState(false);
   const [isLessonsExpanded, setIsLessonsExpanded] = useState(false);
   const [isTimelineExpanded, setIsTimelineExpanded] = useState(false);
@@ -1857,31 +1858,55 @@ export default function DashboardScreen() {
   const liveHourData = useLivePlanetaryHourSummary(true);
   const liveMoonSummary = getLiveMoonPhaseSummary(new Date());
 
-  useEffect(() => {
-    const loadUser = async () => {
-      try {
-        const me: any = await getMe();
-        if (me?.user) {
-          setUserName(me.user.fullName?.split(' ')[0] || 'Yolcu');
-          setIsLoggedIn(true);
-          setUserRole(me.role || 'free');
-          const roleLabels: Record<string, string> = {
-            free: 'Arayışta',
-            apprentice: 'Çırak',
-            journeyman: 'Kalfa',
-            master: 'Usta',
-            admin: 'Yönetici',
-          };
-          setUserTitle(roleLabels[me.role] || 'Arayışta');
-        } else {
-          setIsLoggedIn(false);
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      const loadUser = async () => {
+        try {
+          const me: any = await getMe();
+          if (!active) return;
+          if (me?.user) {
+            setUserName(me.user.fullName?.split(' ')[0] || 'Yolcu');
+            setIsLoggedIn(true);
+            const role = me.role || 'free';
+            setUserRole(role);
+            const roleLabels: Record<string, string> = {
+              free: 'Arayışta',
+              apprentice: 'Çırak',
+              journeyman: 'Kalfa',
+              master: 'Usta',
+              admin: 'Yönetici',
+            };
+            setUserTitle(roleLabels[role] || 'Arayışta');
+            if (role === 'admin' || role === 'master') {
+              setHasDailyGuideAccess(true);
+            } else {
+              try {
+                const unlocked: any = await apiFetch('/api/user/unlocked-analyses');
+                if (!active) return;
+                const types: string[] = unlocked?.unlockedTypes || [];
+                setHasDailyGuideAccess(Boolean(unlocked?.isAllUnlocked || types.includes('daily-guide')));
+              } catch {
+                if (active) setHasDailyGuideAccess(false);
+              }
+            }
+          } else {
+            setIsLoggedIn(false);
+            setHasDailyGuideAccess(false);
+          }
+        } catch {
+          if (active) {
+            setIsLoggedIn(false); // misafir
+            setHasDailyGuideAccess(false);
+          }
         }
-      } catch {
-        setIsLoggedIn(false); // misafir
-      }
-    };
-    loadUser();
-  }, []);
+      };
+      void loadUser();
+      return () => {
+        active = false;
+      };
+    }, [])
+  );
 
   useEffect(() => {
     if (!isLoggedIn) {
@@ -3101,17 +3126,18 @@ export default function DashboardScreen() {
                     title: '⏳ Canlı Gezegen Saatleri Akışı',
                     desc: 'Aktif gezegen saati anlamı ve sıradaki 3 gezegen saatinin gerçek geçiş vakitleri.',
                   },
-                  ...(userRole === 'admin'
-                    ? [
-                        {
-                          type: 'chakra' as const,
-                          badge: '6. SEÇENEK • 4x2 KİŞİSEL REHBER (ADMİN)',
-                          title: '🎵 7Layers Kişisel Çakra & Frekans Widget\'ı',
-                          desc: 'Doğum tarihinize göre o gün yoğunlaşmanız gereken çakra frekansını ayarlı gösterir ve tek tuşla ana ekrandan çalar.',
-                        },
-                      ]
-                    : []),
-                ].map((w) => (
+                  {
+                    type: 'chakra' as const,
+                    badge: hasDailyGuideAccess
+                      ? '6. SEÇENEK • 4x2 KİŞİSEL MEDİTASYON REHBERİ • AKTİF'
+                      : '6. SEÇENEK • 4x2 KİŞİSEL MEDİTASYON REHBERİ',
+                    title: '🧘 Kişisel Meditasyon & Çakra Frekans Widget\'ı',
+                    desc: 'Günlük Meditasyon Rehberi ile senkron çalışır; doğum haritanıza göre o gün yoğunlaşmanız gereken çakra frekansını ana ekrandan tek tuşla çalar.',
+                    requiresDailyGuide: true,
+                  },
+                ].map((w) => {
+                  const isLockedGuideWidget = Boolean((w as any).requiresDailyGuide && !hasDailyGuideAccess);
+                  return (
                   <View
                     key={w.type}
                     style={{
@@ -3120,7 +3146,10 @@ export default function DashboardScreen() {
                       padding: 10,
                       marginBottom: 10,
                       borderWidth: 1,
-                      borderColor: w.type === 'mini' || w.type === 'schumann' ? 'rgba(212,175,55,0.45)' : 'rgba(255,255,255,0.1)',
+                      borderColor:
+                        w.type === 'mini' || w.type === 'schumann' || w.type === 'chakra'
+                          ? 'rgba(212,175,55,0.45)'
+                          : 'rgba(255,255,255,0.1)',
                     }}
                   >
                     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -3130,9 +3159,18 @@ export default function DashboardScreen() {
                         <Text style={{ color: '#9CA3AF', fontSize: 10, marginTop: 2, lineHeight: 13.5 }}>{w.desc}</Text>
                       </View>
                       <TouchableOpacity
-                        onPress={() => handlePinHomeWidget(w.type, w.title)}
+                        onPress={() => {
+                          if (isLockedGuideWidget) {
+                            setShowWidgetModal(false);
+                            router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any);
+                            return;
+                          }
+                          handlePinHomeWidget(w.type, w.title);
+                        }}
                         style={{
-                          backgroundColor: '#D4AF37',
+                          backgroundColor: isLockedGuideWidget ? 'rgba(212,175,55,0.18)' : '#D4AF37',
+                          borderWidth: isLockedGuideWidget ? 1 : 0,
+                          borderColor: 'rgba(212,175,55,0.55)',
                           paddingHorizontal: 12,
                           paddingVertical: 8,
                           borderRadius: 9,
@@ -3140,7 +3178,15 @@ export default function DashboardScreen() {
                           justifyContent: 'center',
                         }}
                       >
-                        <Text style={{ color: '#000000', fontSize: 10.5, fontWeight: '800' }}>+ Ekle</Text>
+                        <Text
+                          style={{
+                            color: isLockedGuideWidget ? '#FDE68A' : '#000000',
+                            fontSize: 10.5,
+                            fontWeight: '800',
+                          }}
+                        >
+                          {isLockedGuideWidget ? '🔒 Rehberi Aç' : '+ Ekle'}
+                        </Text>
                       </TouchableOpacity>
                     </View>
 
@@ -3287,7 +3333,8 @@ export default function DashboardScreen() {
                       )}
                     </View>
                   </View>
-                ))}
+                  );
+                })}
               </View>
             </ScrollView>
           </View>
