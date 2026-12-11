@@ -2510,7 +2510,7 @@ export default function DashboardScreen() {
               },
               {
                 key: 'meclis',
-                title: 'Kadim Meclis',
+                title: 'Bilgelik Meydanı',
                 sub: unreadChatReplies > 0 ? `${unreadChatReplies} Yeni Yanıt` : 'Sohbet Odaları',
                 icon: 'chatbubbles-outline' as const,
                 color: unreadChatReplies > 0 ? '#F59E0B' : '#C084FC',
@@ -3393,10 +3393,10 @@ export default function DashboardScreen() {
 
              <View style={styles.fabMenuDivider} />
 
-             {/* Ezoterik Meclis (Sohbet Odaları) */}
+             {/* Bilgelik Meydanı (Sohbet Odaları) */}
              <TouchableOpacity style={styles.fabMenuItem} onPress={() => { router.push('/(dashboard)/meclis'); setIsToolsExpanded(false); }}>
                <Ionicons name="chatbubbles-outline" size={20} color="#D8B4FE" style={{ marginRight: 10 }} />
-               <Text style={styles.fabMenuText}>Ezoterik Meclis (Sohbet)</Text>
+               <Text style={styles.fabMenuText}>Bilgelik Meydanı (Sohbet)</Text>
              </TouchableOpacity>
 
              <View style={styles.fabMenuDivider} />

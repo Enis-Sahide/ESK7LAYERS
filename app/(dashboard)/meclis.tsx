@@ -142,6 +142,7 @@ export default function MobileEsotericCouncilScreen() {
 
   const scrollRef = useRef<ScrollView>(null);
   const prevCountRef = useRef<number>(0);
+  const pendingInitialScrollRef = useRef<boolean>(true);
 
   const scrollToEnd = (animated = true) => {
     setTimeout(() => {
@@ -189,8 +190,8 @@ export default function MobileEsotericCouncilScreen() {
       setLockedRoomInfo(null);
       if (data?.success && Array.isArray(data.messages)) {
         setMessages(data.messages);
-        if (!silent || data.messages.length > prevCountRef.current) {
-          scrollToEnd(silent);
+        if (silent && data.messages.length > prevCountRef.current) {
+          scrollToEnd(true);
         }
         prevCountRef.current = data.messages.length;
       }
@@ -235,6 +236,7 @@ export default function MobileEsotericCouncilScreen() {
 
   useEffect(() => {
     prevCountRef.current = 0;
+    pendingInitialScrollRef.current = true;
     setReplyTarget(null);
     fetchMessages(activeRoomId, false);
 
@@ -254,6 +256,18 @@ export default function MobileEsotericCouncilScreen() {
     return () => clearInterval(timer);
   }, [activeRoomId, fetchMessages, isLoggedIn, fetchNotifications]);
 
+  useEffect(() => {
+    if (!isLoadingMessages && messages.length > 0 && pendingInitialScrollRef.current) {
+      requestAnimationFrame(() => {
+        scrollRef.current?.scrollToEnd({ animated: false });
+      });
+      const t = setTimeout(() => {
+        scrollRef.current?.scrollToEnd({ animated: false });
+      }, 100);
+      return () => clearTimeout(t);
+    }
+  }, [isLoadingMessages, messages.length, activeRoomId]);
+
   const handleSend = async () => {
     const trimmed = inputText.trim();
     if (!trimmed || isSending) return;
@@ -269,7 +283,7 @@ export default function MobileEsotericCouncilScreen() {
         }),
       });
       if (!data?.success) {
-        Alert.alert('Meclis Uyarısı', data?.error || 'Mesaj gönderilemedi.');
+        Alert.alert('Bilgelik Meydanı', data?.error || 'Mesaj gönderilemedi.');
         return;
       }
 
@@ -286,14 +300,14 @@ export default function MobileEsotericCouncilScreen() {
         scrollToEnd(true);
       }
     } catch (err: any) {
-      Alert.alert('Meclis Uyarısı', err?.message || 'Mesaj gönderilirken sunucuya ulaşılamadı.');
+      Alert.alert('Bilgelik Meydanı', err?.message || 'Mesaj gönderilirken sunucuya ulaşılamadı.');
     } finally {
       setIsSending(false);
     }
   };
 
   const handleDelete = (msgId: string) => {
-    Alert.alert('Mesajı Sil', 'Bu mesajı meclis odasından silmek istediğinize emin misiniz?', [
+    Alert.alert('Mesajı Sil', 'Bu mesajı sohbet odasından silmek istediğinize emin misiniz?', [
       { text: 'Vazgeç', style: 'cancel' },
       {
         text: 'Sil',
@@ -369,7 +383,7 @@ export default function MobileEsotericCouncilScreen() {
             <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
           </TouchableOpacity>
           <View style={{ flex: 1, marginLeft: 8 }}>
-            <Text style={styles.headerTitle}>Ezoterik Meclis</Text>
+            <Text style={styles.headerTitle}>Bilgelik Meydanı</Text>
             <Text style={styles.headerSub}>Kadim İlimler & Sohbet Odaları</Text>
           </View>
           {isLoggedIn && (
@@ -494,6 +508,20 @@ export default function MobileEsotericCouncilScreen() {
           style={{ flex: 1 }}
           contentContainerStyle={styles.messagesContainer}
           keyboardShouldPersistTaps="handled"
+          onContentSizeChange={() => {
+            if (pendingInitialScrollRef.current && !isLoadingMessages && messages.length > 0) {
+              scrollRef.current?.scrollToEnd({ animated: false });
+              setTimeout(() => {
+                scrollRef.current?.scrollToEnd({ animated: false });
+                pendingInitialScrollRef.current = false;
+              }, 120);
+            }
+          }}
+          onLayout={() => {
+            if (pendingInitialScrollRef.current && !isLoadingMessages && messages.length > 0) {
+              scrollRef.current?.scrollToEnd({ animated: false });
+            }
+          }}
         >
           {/* Prestijli Meclis Dipnotu (kaydırılabilir) */}
           {unreadAnnouncement && (
@@ -563,15 +591,15 @@ export default function MobileEsotericCouncilScreen() {
           >
             <Ionicons name="sparkles-outline" size={12} color="rgba(251, 191, 36, 0.8)" style={{ marginTop: 2 }} />
             <Text style={{ flex: 1, fontSize: 10.5, color: 'rgba(156, 163, 175, 0.92)', lineHeight: 15 }}>
-              <Text style={{ fontWeight: '700', color: 'rgba(253, 230, 138, 0.9)' }}>Meclis Notu: </Text>
-              7Layers Kadim Meclisi, tekâmül yolcularının paylaşımlarına ek olarak müfredata ve günlük gökyüzü döngülerine hâkim{' '}
+              <Text style={{ fontWeight: '700', color: 'rgba(253, 230, 138, 0.9)' }}>Meydan Notu: </Text>
+              7Layers Bilgelik Meydanı, tekâmül yolcularının paylaşımlarına ek olarak müfredata ve günlük gökyüzü döngülerine hâkim{' '}
               <Text style={{ fontWeight: '700', color: '#5EEAD4' }}>AI Rehber</Text> hesaplarını barındırır. Aklınıza takılanları rehberlere yöneltebilir ya da diğer yolcularla tefekkür edebilirsiniz. Akışın berraklığı için 7 günü aşan otomatik rehber notları temizlenir; üye yazışmaları kalıcıdır.
             </Text>
           </View>
           {isLoadingMessages ? (
             <View style={styles.centerBox}>
               <ActivityIndicator size="large" color="#D4AF37" />
-              <Text style={styles.emptySubText}>Meclis mesajları yükleniyor...</Text>
+              <Text style={styles.emptySubText}>Sohbet mesajları yükleniyor...</Text>
             </View>
           ) : activeRoom?.isLocked || lockedRoomInfo ? (
             <View style={styles.centerBox}>
@@ -747,7 +775,7 @@ export default function MobileEsotericCouncilScreen() {
                 style={styles.textInput}
                 value={inputText}
                 onChangeText={setInputText}
-                placeholder={`${activeRoom?.title || 'Meclis'} odasına yazın...`}
+                placeholder={`${activeRoom?.title || 'Meydan'} odasına yazın...`}
                 placeholderTextColor="#6B7280"
                 multiline
                 maxLength={500}
@@ -792,7 +820,7 @@ export default function MobileEsotericCouncilScreen() {
           <View style={styles.modalOverlay}>
             <View style={styles.modalCard}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-                <Text style={styles.modalTitle}>Meclis Rumuzu Belirle</Text>
+                <Text style={styles.modalTitle}>Meydan Rumuzu Belirle</Text>
                 <TouchableOpacity onPress={() => setShowNicknameModal(false)}>
                   <Ionicons name="close" size={22} color="#9CA3AF" />
                 </TouchableOpacity>
