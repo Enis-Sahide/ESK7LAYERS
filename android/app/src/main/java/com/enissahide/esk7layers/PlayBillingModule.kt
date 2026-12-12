@@ -211,7 +211,7 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                 .setProductList(productList)
                 .build()
 
-            client.queryProductDetailsAsync(params) { billingResult, detailsList ->
+            client.queryProductDetailsAsync(params) { billingResult, queryResult ->
                 if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
                     promise.reject(
                         "E_QUERY_PRODUCTS",
@@ -220,6 +220,7 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                     return@queryProductDetailsAsync
                 }
 
+                val detailsList = queryResult.productDetailsList
                 val out = Arguments.createArray()
                 for (pd in detailsList) {
                     productDetailsCache["${productType}:${pd.productId}"] = pd
@@ -240,12 +241,13 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                         item.putString("offerToken", firstOffer?.offerToken ?: "")
                         item.putString("basePlanId", firstOffer?.basePlanId ?: "")
                     } else {
-                        val offer = pd.oneTimePurchaseOfferDetails
+                        val offer = pd.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                            ?: pd.oneTimePurchaseOfferDetails
                         item.putString("formattedPrice", offer?.formattedPrice ?: "")
                         item.putString("currency", offer?.priceCurrencyCode ?: "TRY")
                         item.putDouble("priceMicros", (offer?.priceAmountMicros ?: 0L).toDouble())
-                        item.putString("offerToken", "")
-                        item.putString("basePlanId", "")
+                        item.putString("offerToken", offer?.offerToken ?: "")
+                        item.putString("basePlanId", offer?.purchaseOptionId ?: "")
                     }
                     out.pushMap(item)
                 }
@@ -297,6 +299,13 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                         return@launch
                     }
                     pdParamsBuilder.setOfferToken(offer.offerToken)
+                } else {
+                    val inappOffer = pd.oneTimePurchaseOfferDetailsList?.firstOrNull()
+                        ?: pd.oneTimePurchaseOfferDetails
+                    val inappToken = inappOffer?.offerToken
+                    if (!inappToken.isNullOrEmpty()) {
+                        pdParamsBuilder.setOfferToken(inappToken)
+                    }
                 }
 
                 val flowBuilder = BillingFlowParams.newBuilder()
@@ -344,8 +353,8 @@ class PlayBillingModule(reactContext: ReactApplicationContext) :
                     )
                     .build()
 
-                client.queryProductDetailsAsync(queryParams) { res, list ->
-                    val found = list.firstOrNull()
+                client.queryProductDetailsAsync(queryParams) { res, queryResult ->
+                    val found = queryResult.productDetailsList.firstOrNull()
                     if (res.responseCode == BillingClient.BillingResponseCode.OK && found != null) {
                         productDetailsCache[cacheKey] = found
                         launchWithDetails(found)
