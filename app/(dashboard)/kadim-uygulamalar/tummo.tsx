@@ -178,7 +178,7 @@ export default function MobileTummoScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.accordionTitle}>
-                Hiç Bilmeyenler İçin Tummo Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+                Tummo (Vazo Nefesi) Uygulama Protokolü ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
               </Text>
               <Text style={styles.accordionSub}>
                 15 körük nefesi, Vazo Kilidi (Kumbhaka) ve hayati güvenlik uyarıları

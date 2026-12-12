@@ -113,7 +113,7 @@ export default function MobileSilvaThetaScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.accordionTitle}>
-                Hiç Bilmeyenler İçin Silva Teta Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+                Silva Teta Ekranı Uygulama Protokolü ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
               </Text>
               <Text style={styles.accordionSub}>
                 20° göz açısı sırrı, 3 Parmak Çapası ve Koyu → Beyaz Çerçeve kodlaması

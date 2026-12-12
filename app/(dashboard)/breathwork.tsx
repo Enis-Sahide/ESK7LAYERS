@@ -225,7 +225,7 @@ export default function BreathworkScreen() {
                   </Text>
                   <View style={styles.techStepsBox}>
                     <Text style={{ color: '#FDE68A', fontWeight: '800', fontSize: 12, marginBottom: 4 }}>
-                      🌬️ Hiç Bilmeyenler İçin Adım Adım:
+                      🌬️ Adım Adım Uygulama Protokolü:
                     </Text>
                     {ANCIENT_BREATH_GUIDES[selectedTech.id].steps.map((st, idx) => (
                       <Text key={idx} style={styles.techStepItem}>

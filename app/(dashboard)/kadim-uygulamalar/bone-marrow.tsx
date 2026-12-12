@@ -157,7 +157,7 @@ export default function MobileBoneMarrowScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.accordionTitle}>
-                Hiç Bilmeyenler İçin Kemik İliği Nefesi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+                Kemik İliği Nefesi Uygulama Protokolü ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
               </Text>
               <Text style={styles.accordionSub}>
                 Xi Sui Jing kökeni, gözenek emilimi ve 6-6-6 Chi presleme adımları

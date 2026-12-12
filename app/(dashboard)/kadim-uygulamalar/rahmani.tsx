@@ -210,7 +210,7 @@ export default function MobileCymaticDhikrScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.accordionTitle}>
-                Hiç Bilmeyenler İçin Kimatik Zikir Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+                Kimatik Zikir &amp; Sufi Nefes Protokolü ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
               </Text>
               <Text style={styles.accordionSub}>
                 Kimatik su geometrisi, 4-4-8 Habs-i Dem kalp nefesi ve esma rezonansı

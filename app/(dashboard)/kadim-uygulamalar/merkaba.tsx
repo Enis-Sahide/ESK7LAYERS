@@ -336,7 +336,7 @@ export default function MobileMerkabaScreen() {
             <View style={{ flex: 1 }}>
               <View style={styles.accordionTitleRow}>
                 <Text style={styles.accordionTitle}>
-                  Hiç Bilmeyenler İçin Merkaba Rehberi
+                  Merkaba Uygulama Protokolü &amp; Rehber
                 </Text>
                 <View style={styles.accordionBadge}>
                   <Text style={styles.accordionBadgeText}>

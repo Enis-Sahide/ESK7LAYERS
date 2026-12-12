@@ -197,7 +197,7 @@ export default function MicrocosmicOrbitScreen() {
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.accordionTitle}>
-                Hiç Bilmeyenler İçin Mikrokozmik Yörünge ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+                Mikrokozmik Yörünge Uygulama Protokolü ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
               </Text>
               <Text style={styles.accordionSub}>
                 Dil köprüsü sırrı, Du Mai / Ren Mai kanalları ve 6-2-6-2 döngüsü
