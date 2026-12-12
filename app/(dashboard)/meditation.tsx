@@ -34,75 +34,163 @@ interface MeditationApiData {
   planetary?: FreqItem[];
 }
 
-type OctaveShift = -1 | 0 | 1;
-type ToneMode = 'bowl' | 'pure';
-
 function formatHz(val: number): string {
   if (Number.isInteger(val)) return String(val);
   return Number(val.toFixed(2)).toString();
 }
 
-function getHardwareAndVibrationGuidance(baseHz: number, octaveShift: OctaveShift) {
-  if (baseHz <= 35) {
-    const rightEar = formatHz(432 + baseHz);
+function getNaturalSourceAndDigitalGuidance(hz: number) {
+  if (hz <= 35) {
+    const rightEar = formatHz(432 + hz);
     return {
-      badge: '🎧 Stereo Kulaklık Zorunlu (Binaural)',
+      badge: '⚠️ Hoparlörden Üretilemez • Kulaklık veya Topraklanma',
       badgeBg: 'rgba(16,185,129,0.16)',
       badgeBorder: 'rgba(52,211,153,0.45)',
       badgeColor: '#A7F3D0',
-      shortNote: `Telefon hoparlörü ${formatHz(baseHz)} Hz tekil ses üretemez. Sağ-sol kulaklıkla dinleyin (Sol: 432 Hz • Sağ: ${rightEar} Hz → Beyinde gerçek ${formatHz(baseHz)} Hz fark dalgası).`,
+      digitalStatus: `Telefon hoparlörü 20 Hz altını tekil ses olarak üretemez. Dijitalde yalnızca sağ-sol kulaklıkla (Sol: 432 Hz • Sağ: ${rightEar} Hz) beyinde fark dalgası olarak simüle edilir.`,
+      naturalSource:
+        'Çıplak ayakla doğrudan toprağa, çimene, kayaya veya deniz suyuna 20–30 dk temas etmek (Topraklanma) ve doğada bulunmak.',
       vibrationNote:
-        'Derin Beyin Dalgası Alanı: Yalnızca oturarak veya uzanarak dinleyin; araç kullanırken dinlemeyin.',
+        'Derin Alfa-Teta alanı • Araç kullanırken kulaklıkla dinlemeyin.',
     };
   }
 
-  const effectiveHz = baseHz * Math.pow(2, octaveShift);
-
-  if (effectiveHz < 195) {
+  if (Math.abs(hz - 128) < 0.5) {
     return {
-      badge: '🎧 Kulaklık / Hoparlör veya +1 Oktav Önerilir',
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Fiziksel Kemik İletimi',
       badgeBg: 'rgba(245,158,11,0.16)',
       badgeBorder: 'rgba(251,191,36,0.45)',
       badgeColor: '#FDE68A',
-      shortNote: `${formatHz(effectiveHz)} Hz derin bas bandındadır; telefonun küçük hoparlörü zayıf iletebilir. Tam kalite için kulaklık takın veya üst panelden "+1 Oktav (×2)" seçin.`,
+      digitalStatus:
+        'Telefon hoparlörü iskelete mekanik kemik iletimi yapamaz; telefonda yalnızca kulaklıkla işitsel referans tonu olarak dinlenebilir.',
+      naturalSource:
+        'Göğüs kemiğine ve eklemlere değdirilen "128 Hz Metal Diyapazon Çatalı (Otto)", kendi sesinizle göğüsten derin "MMMM / HÛ" tonlaması ve kedi mırıltısı.',
       vibrationNote:
-        'Topraklama & Fiziksel Beden Bandı: Kaygı, stres, ağrı ve köklenme ihtiyacı olan her seviye için güvenlidir.',
+        'Fiziksel Beden, İskelet & Vagus Bandı • Her seviye için güvenlidir.',
     };
   }
 
-  if (effectiveHz > 680) {
+  if (Math.abs(hz - 111) < 0.5) {
     return {
-      badge: '🔊 Hoparlöre Uygun • Kısık Ses (%30) Önerilir',
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Akustik Kubbe & Ses',
+      badgeBg: 'rgba(245,158,11,0.16)',
+      badgeBorder: 'rgba(251,191,36,0.45)',
+      badgeColor: '#FDE68A',
+      digitalStatus:
+        'Telefonun küçük hoparlörü 111 Hz göğüs/kafatası rezonansını tam veremez; dijitalde kulaklıkla dinlenmesi önerilir.',
+      naturalSource:
+        'Doğal taş/kubbeli akustik mekanlarda kendi göğüs sesinizle pes perdeden "HÛ / AUM" tonlamak, deri bendir/şaman davulu ve akustik çello tınısı.',
+      vibrationNote:
+        'Sağ-Beyin & Derin Sezgi Bandı • Analitik zihni susturmak için idealdir.',
+    };
+  }
+
+  if (Math.abs(hz - 136.1) < 0.3) {
+    return {
+      badge: '🎧 Dijitalde Kulaklık • Asıl Kaynak Canlı "OM" Tonlaması',
+      badgeBg: 'rgba(245,158,11,0.16)',
+      badgeBorder: 'rgba(251,191,36,0.45)',
+      badgeColor: '#FDE68A',
+      digitalStatus:
+        '136.1 Hz alt-bas sınırındadır; telefon hoparlörü yerine kulaklıkla dinlendiğinde doğru işitsel akort referansı verir.',
+      naturalSource:
+        'Kendi nefesinizle göğüs kafesini titreterek sesli "Oooo-mmmm / HÛ" zikri yapmak, 136.1 Hz OM diyapazon çatalı, el dövmesi Tibet çanağı ve tanpura/sitar.',
+      vibrationNote:
+        'Kalp & Dünya Yılı Uyum Bandı • Her seviyede derin kalp sükûneti sağlar.',
+    };
+  }
+
+  if (hz < 195) {
+    return {
+      badge: '🎧 Kulaklık Önerilir • Derin Bas & Vokal Kaynak Bandı',
+      badgeBg: 'rgba(245,158,11,0.16)',
+      badgeBorder: 'rgba(251,191,36,0.45)',
+      badgeColor: '#FDE68A',
+      digitalStatus: `${formatHz(hz)} Hz derin bas bandındadır; telefonun küçük hoparlörü zayıf kalır. Dijitalde kulaklık veya harici hoparlör kullanın.`,
+      naturalSource:
+        'Kendi ses tellerinizle karın ve göğsü titreterek derin vokal tonlama (Arı Nefesi "MMMM" / 6 Şifalı Organ Sesi), deri bendir davulu, el dövmesi çanak ve toprak teması.',
+      vibrationNote:
+        'Topraklama & Fiziksel Organ Bandı • Stres, kaygı ve gerginlikte her seviye için güvenlidir.',
+    };
+  }
+
+  if (hz > 680) {
+    return {
+      badge: '🔊 Hoparlöre Uygun • Kısık Ses (%30) Referans Tonu',
       badgeBg: 'rgba(139,92,246,0.18)',
       badgeBorder: 'rgba(196,181,253,0.45)',
       badgeColor: '#DDD6FE',
-      shortNote:
-        'Telefon hoparlöründen %100 gerçek kalitede üretilir. Tiz frekans olduğu için kulağı yormamak adına orta-kısık seste (%25–40) dinleyin.',
+      digitalStatus:
+        'Telefon hoparlöründen saf matematiksel referans tonu olarak doğru üretilir. Tiz frekans olduğu için %25–35 kısık seste dinleyin.',
+      naturalSource:
+        'Saf kuvars kristal çanaklar, Tibet tingsha zilleri, kamış ney üst oktav armonikleri, sabah güneş ışığı ve sessiz tefekkür.',
       vibrationNote:
-        'Üst Çakra & Epifiz Bandı Uyarısı: Uzun süreli yüksek ses baş basıncı yapabilir; bitişte 2 dk 432 Hz veya 174 Hz ile topraklanın.',
+        '⚠️ Üst Çakra & Epifiz Bandı • Uzun süre yüksek seste dinlemek baş basıncı yapabilir; bitişte 2 dk 432 Hz veya toprak temasıyla dengeleyin.',
     };
   }
 
   return {
-    badge: '🔊 Telefon Hoparlöründe %100 Gerçek Kalite',
+    badge: '🔊 Telefon Hoparlöründe Doğru Referans Tonu',
     badgeBg: 'rgba(6,182,212,0.16)',
     badgeBorder: 'rgba(103,232,249,0.45)',
     badgeColor: '#A5F3FC',
-    shortNote:
-      'Telefonun dahili hoparlörü veya kulaklıkla kayıpsız, tam temel frekansında dinlenebilir (ses seviyesini %40–60 aralığında tutun).',
+    digitalStatus:
+      'Telefonun dahili hoparlöründen veya kulaklıktan saf matematiksel akort referansı olarak doğru üretilir (%40–50 orta ses yeterlidir).',
+    naturalSource:
+      '432 Hz akortlu akustik nefesli ve telli sazlar (kamış ney, ud, tambur, arp), gerçek el dövmesi Tibet çanağı, doğal akan kaynak suyu ve kendi nefesinizle eşlik etmek.',
     vibrationNote:
-      'Kalp, Duygu & Organ Denge Bandı: Hücresel su uyumu ve duygusal regülasyon için tüm seviyelerde güvenle uygulanabilir.',
+      'Kalp, Duygu & Organ Denge Bandı • Günlük uyumlanma için tüm seviyelere uygundur.',
   };
 }
 
-const DEFAULT_432_INFO: FreqItem = {
-  id: 'cos_432',
-  hz: 432,
-  name: 'Doğal Evren Akordu (Pisagor)',
-  desc: 'Güneş, Dünya presesyon döngüsü ve Schumann baz oktavıyla uyumlu doğal akort. Yapay 440 Hz gerginliğini çözerek kalp-beyin koheransı kurar.',
-  intent: 'Zihnim, kalbim ve tüm hücrelerim evrenin doğal altın oranıyla ve ilahi matematiğiyle tam uyum içinde titreşiyor.',
-  color: '#D4AF37',
-};
+const FALLBACK_COSMIC: FreqItem[] = [
+  { id: 'cos_432', hz: 432, name: 'Doğal Evren Akordu (Pisagor)', desc: 'Güneş, Dünya presesyon döngüsü ve Schumann baz oktavıyla uyumlu doğal akort. Yapay 440 Hz gerginliğini çözerek kalp-beyin koheransı kurar.', intent: 'Zihnim, kalbim ve tüm hücrelerim evrenin doğal altın oranıyla ve ilahi matematiğiyle tam uyum içinde titreşiyor.', color: '#D4AF37' },
+  { id: 'cos_136', hz: 136.1, name: 'Kadim "OM" & Dünya Yılı Kalp Frekansı', desc: 'Dünya’nın Güneş etrafındaki 365.242 günlük yörüngesinin 32. oktavı. Hint tapınak çanları ve sitarların kutsal OM (Sadja) akordudur; kalp merkezini derin huzura indirir.', intent: 'Kalbim Dünya’nın ritmiyle ve sonsuz OM titreşimiyle birleşiyor; içimde sarsılmaz bir sükûnet var.', color: '#34D399' },
+  { id: 'cos_128', hz: 128, name: 'Pisagor "Otto" Vagus & Nitrik Oksit', desc: 'Dünya nabzının (8 Hz × 16) temel şifa oktavı. Göğüs kemiği ve iskelet rezonansıyla damarlarda nitrik oksit salınımını ve parasempatik gevşemeyi tetikler.', intent: 'Sinir sistemim, damarlarım ve iskeletim derin bir hücresel gevşemeyle yenileniyor.', color: '#38BDF8' },
+  { id: 'cos_111', hz: 111, name: 'Kadim Tapınak & Kutsal Trans (Arkeoakustik)', desc: 'Malta Hypogeum ve antik megalitik tapınak odalarının ortak akustik rezonansı. Analitik sol beyni yavaşlatıp sağ beyin sezgi ve derin meditasyon kapısını açar.', intent: 'Zihinsel gürültüyü geride bırakıyor, kadim bilgelik ve saf sezgi alanına adım atıyorum.', color: '#F59E0B' },
+  { id: 'cos_783', hz: 7.83, name: 'Gaia Schumann Rezonansı (Binaural)', desc: 'Dünya’nın elektromanyetik kalp atışı (Alfa-Teta eşiği). Hoparlörden tekil ses çıkmaz; sol kulağa 432 Hz, sağ kulağa 439.83 Hz göndererek beyninizde gerçek 7.83 Hz üretir.', intent: 'Gaia’nın şifalı elektromanyetik kalp atışıyla topraklanıyor, hücresel dengeme geri dönüyorum.', color: '#10B981' },
+];
+
+const FALLBACK_CHAKRA: FreqItem[] = [
+  { id: 'sol_174', hz: 174, name: 'Topraklama & Fiziksel Ağrı Yatıştırma', desc: '9’lu kadim Solfeggio dizisinin en alt kök basamağı. Bedensel kasılmaları gevşetir ve tüm organlara derin biyolojik güven sinyali verir.', intent: 'Bedenimdeki tüm fiziksel gerginlik eriyor; varlığımda tam bir güven ve rahatlık içindeyim.', color: '#DC2626' },
+  { id: 'sol_285', hz: 285, name: 'Eterik Aura & Hücresel Hafıza Onarımı', desc: '9’lu Solfeggio dizisinin 2. basamağı. Enerji alanındaki (auradaki) kaçakları onarır ve dokuların sağlıklı şablonunu hatırlamasını destekler.', intent: 'Eterik kalkanım ve tüm dokularım orijinal kusursuz şablonuna göre onarılıyor ve güçleniyor.', color: '#EA580C' },
+  { id: '1', hz: 396, name: '1. Kök Çakra • Korku ve Suçluluktan Arınma', desc: 'Kök çakrayı temizler, bilinçaltı savunma engellerini kaldırır ve yaşama güvenle köklenmeyi sağlar.', intent: 'Tüm eski korkularımı ve suçluluk duygularımı sevgiyle serbest bırakıyorum. Evrende tamamen güvendeyim.', color: '#FF3B30' },
+  { id: '2', hz: 417, name: '2. Sakral Çakra • Değişimi Kolaylaştırma', desc: 'Sakral çakrayı arındırır, geçmişin duygusal travma izlerini ve durgun negatif enerjiyi çözer.', intent: 'Geçmişin yüklerinden özgürleşiyorum. Hayatımdaki yaratıcı değişimleri sevgiyle kabul ediyorum.', color: '#FF9500' },
+  { id: '3', hz: 528, name: '3. Solar Pleksus • DNA Onarımı ve Mucize', desc: 'Solar pleksus merkezini dengeler, hücresel yaşam enerjisini ve içsel öz-değer frekansını yükseltir.', intent: 'Hücrelerim evrenin sevgi frekansıyla yenileniyor. Kendi içimdeki mucizevi şifa gücüne uyanıyorum.', color: '#FFCC00' },
+  { id: '4', hz: 639, name: '4. Kalp Çakrası • İlişkiler ve Gönül Bağı', desc: 'Kalp çakrasını açar, kırgınlıkları şifalandırır ve tüm varoluşla şefkatli uyum kurar.', intent: 'Kendimi ve tüm varoluşu şefkatle kucaklıyorum. İlişkilerim saf sevgi, uyum ve denge içinde akıyor.', color: '#34C759' },
+  { id: '5', hz: 741, name: '5. Boğaz Çakrası • Sezgi, İfade ve Arınma', desc: 'Boğaz çakrasını açar, zihinsel toksinleri ve yanılsamaları dağıtarak hakikati ifade etme gücü verir.', intent: 'Zihnimdeki tüm yanılsamalar çözülüyor. İçsel rehberliğimi net biçimde duyuyor ve ifade ediyorum.', color: '#32ADE6' },
+  { id: '6', hz: 852, name: '6. Üçüncü Göz (Epifiz) • Kozmik İçgörü', desc: 'Üçüncü göz ve epifiz merkezini uyarır, durugörü/sezgi perdesini aralar ve üst benlikle bağ kurdurur.', intent: 'Yüksek bilincimle tam bir bütünlük içindeyim. Evrensel gerçeği kalbimin ve ruhumun gözüyle görebiliyorum.', color: '#6366F1' },
+  { id: '7', hz: 963, name: '7. Taç Çakra • İlahi Bütünlük & Saf Bilinç', desc: 'Taç çakrasını açar, ikilik (dualite) algısını aşarak evrensel birlik bilinciyle bütünleştirir.', intent: 'İlahi kaynakla aramdaki tüm perdeler kalktı; sonsuz ışık ve birlik bilincindeyim.', color: '#AF52DE' },
+];
+
+const FALLBACK_ORGAN: FreqItem[] = [
+  { id: 'org_1', hz: 110.0, name: 'Mide Şifası', desc: 'Mide sağlığını destekler, endişe kaynaklı mide kasılmasını ve sindirimi rahatlatır.', intent: 'Hayatın deneyimlerini huzurla sindiriyor, midemi sevgiyle şifalandırıyorum.', color: '#FBBF24' },
+  { id: 'org_2', hz: 117.3, name: 'Pankreas Şifası', desc: 'Pankreası dengeler, yaşamın tatlılığını özümsemeyi ve metabolik uyumu destekler.', intent: 'Pankreasım sağlıklı ve dengede; yaşamın neşesini ve tatlılığını güvenle kabul ediyorum.', color: '#F59E0B' },
+  { id: 'org_8', hz: 164.3, name: 'Safra Kesesi Şifası', desc: 'Bastırılmış öfke, kararsızlık gerginliği ve safra meridyeni tıkanıklıklarını yumuşatır.', intent: 'Kararsızlığı ve acılığı bırakıyor, hayatımda net ve huzurlu seçimler yapıyorum.', color: '#84CC16' },
+  { id: 'org_9', hz: 176.0, name: 'Kalın Bağırsak (Kolon) Şifası', desc: 'Geçmişe tutunma ve bırakamama yükünü çözer; sindirim sonu arınma ve detoksu destekler.', intent: 'Bana hizmet etmeyen tüm eski yükleri kolayca ve sağlıkla serbest bırakıyorum.', color: '#D97706' },
+  { id: 'org_3', hz: 220.0, name: 'Akciğer & Solunum Şifası', desc: 'Akciğer kapasitesini açar, birikmiş keder/hüzün duygusunu çözer ve nefesi derinleştirir.', intent: 'Hayatın yaşam nefesini tam, özgür ve derinden içime çekiyorum.', color: '#34D399' },
+  { id: 'org_10', hz: 281.0, name: 'İnce Bağırsak ("İkinci Beyin") Şifası', desc: 'Serotonin merkezi olan karın sinir ağını (enterik sistem) ve besin/bilgi özümsemesini dengeler.', intent: 'Karnımdaki bilge sinir ağı sakin; yalnızca bana şifa veren özü içime alıyorum.', color: '#FACC15' },
+  { id: 'org_4', hz: 315.8, name: 'Beyin & Nöral Denge Şifası', desc: 'Zihinsel aşırı yüklenmeyi giderir, sağ ve sol beyin yarımküre fonksiyonlarını dengeler.', intent: 'Zihnim berrak, nöronlarım dingin ve yüksek bilincimle tam uyum içinde.', color: '#A78BFA' },
+  { id: 'org_5', hz: 317.8, name: 'Karaciğer & Detoks Şifası', desc: 'Karaciğerin hücresel yenilenmesini, kan arınmasını ve birikmiş öfkenin dönüşümünü destekler.', intent: 'Bedenimdeki tüm toksinlerden ve öfkeden arınıyor, içsel ferahlığa kavuşuyorum.', color: '#10B981' },
+  { id: 'org_6', hz: 319.9, name: 'Böbrek & Yaşam Özü (Jing) Şifası', desc: 'Böbrek enerjisini besler, derin korkulardan arınmaya ve yaşam özünü korumaya yardımcı olur.', intent: 'Korkuyu serbest bırakıyor, yaşam özümü (Jing) derin bir güvenle besliyorum.', color: '#38BDF8' },
+  { id: 'org_7', hz: 321.9, name: 'Kan ve Dolaşım Şifası', desc: 'Kan hücrelerinin canlılığını destekler, yaşam sevincinin tüm damarlarda özgürce akmasını sağlar.', intent: 'Saf yaşam enerjisi ve neşe tüm damarlarımda özgürce dolaşıyor.', color: '#F43F5E' },
+  { id: 'org_11', hz: 324.0, name: 'Kas & Bağ Dokusu Şifası', desc: 'Bedende biriken stres zırhını, omuz/sırt kas tutulmalarını ve fiziksel yorgunluğu çözer.', intent: 'Kaslarım savunma zırhını bırakıyor; esnek, güçlü ve tamamen gevşemiş haldeyim.', color: '#FB923C' },
+  { id: 'org_12', hz: 330.0, name: 'Kalp & Perikard Şifası', desc: 'Kalp kasını ve perikard koruyucu zarını yatıştırır, duygusal sıkışma ve ritim gerginliğini dengeler.', intent: 'Kalbim sevgiyle, güvenle ve kusursuz bir doğal ritimle atıyor.', color: '#FB7185' },
+  { id: 'org_13', hz: 352.0, name: 'Mesane & Su Dengesi Şifası', desc: 'Su elementini, pelvik taban gevşemesini ve bedenin sıvı-elektrolit akışını destekler.', intent: 'Duygularım ve bedenimin kutsal suyu dingin bir nehir gibi dengede akıyor.', color: '#60A5FA' },
+  { id: 'org_14', hz: 418.3, name: 'Kemik, İskelet & İlik Şifası', desc: 'İskelet yapısının dayanıklılığını, kök güvenini ve kemik iliği rezonansını güçlendirir.', intent: 'Kemiklerim ve iliğim yaşam ışığıyla güçleniyor; sarsılmaz bir omurgaya sahibim.', color: '#E2E8F0' },
+  { id: 'org_15', hz: 492.8, name: 'Böbrek Üstü Bezleri (Adrenal) Şifası', desc: 'Kronik tükenmişliği, sürekli tetikte olma halini ve aşırı kortizol (stres hormonu) yükünü sıfırlar.', intent: 'Savaş ya da kaç alarmını kapatıyorum; adrenal bezlerim derin dinlenme ve yenilenmede.', color: '#C084FC' },
+];
+
+const FALLBACK_PLANETARY: FreqItem[] = [
+  { id: 'pln_sun', hz: 126.22, name: 'Güneş Frekansı (Tiferet • Yaşam Gücü)', desc: 'Güneş’in astronomik oktavı. Güneş saatinde veya düşük enerjide öz-güveni, iradeyi ve içsel ateşi uyandırır.', intent: 'İçimdeki merkez güneş parlıyor; yaşam gücüm, neşem ve öz-değerim tam.', color: '#FBBF24' },
+  { id: 'pln_moon', hz: 210.42, name: 'Sinodik Ay Frekansı (Yesod • Dişil Akış)', desc: 'Ay döngüsü oktavı. Duygusal dalgalanmaları, bedenin su/lenf dengesini ve rüya/sezgi kanalını düzenler.', intent: 'Ay’ın dingin bilgeliğiyle uyumlanıyor, sezgilerime ve doğal döngülerime güveniyorum.', color: '#BAE6FD' },
+  { id: 'pln_mercury', hz: 141.27, name: 'Merkür Frekansı (Hod • İdrak & İfade)', desc: 'Merkür yörünge oktavı. Öğrenme, yazma, hitabet ve analitik odaklanma çalışmalarında zihni keskinleştirir.', intent: 'Zihnim kristal berraklığında; bilgiyi hızla kavrıyor ve hikmetle ifade ediyorum.', color: '#38BDF8' },
+  { id: 'pln_venus', hz: 221.23, name: 'Venüs Frekansı (Netzah • Sevgi & Zarafet)', desc: 'Venüs yörünge oktavı. Kalp çekimini, sanatsal ilhamı, estetik uyumu ve hücresel zarafeti besler.', intent: 'Hayatıma güzelliği, uyumu, zarafeti ve karşılıklı saf sevgiyi davet ediyorum.', color: '#F472B6' },
+  { id: 'pln_mars', hz: 144.72, name: 'Mars Frekansı (Gevurah • İrade & Cesaret)', desc: 'Mars yörünge oktavı. Erteleme ataletini kırar, sağlıklı sınır koyma gücünü ve kararlı eylemi ateşler.', intent: 'Ataleti geride bırakıyor, enerjimi cesaret ve bilgece kararlılıkla eyleme dönüştürüyorum.', color: '#EF4444' },
+  { id: 'pln_jupiter', hz: 183.58, name: 'Jüpiter Frekansı (Hesed • Bolluk & Bilgelik)', desc: 'Jüpiter yörünge oktavı. Bereket bilincini, yüksek felsefi kavrayışı, cömertliği ve ruhsal genişlemeyi açar.', intent: 'Evrenin sonsuz bolluğuna, yüksek bilgeliğine ve hayırlı fırsatlarına kalbimi açıyorum.', color: '#F59E0B' },
+  { id: 'pln_saturn', hz: 147.85, name: 'Satürn Frekansı (Binah • Disiplin & Yapı)', desc: 'Satürn yörünge oktavı. Dağınık dikkati toplar, sabır, ustalık disiplini ve kalıcı köklenme sağlar.', intent: 'Zamanımı ve enerjimi ustalıkla yönetiyor, hedeflerimi sabır ve sağlamlıkla inşa ediyorum.', color: '#94A3B8' },
+  { id: 'pln_neptune', hz: 211.44, name: 'Neptün Frekansı (Rüya & Mistik İlham)', desc: 'Neptün yörünge oktavı. Derin meditasyon, berrak rüya (lucid dream) hazırlığı ve ruhsal sezgi kapısını aralar.', intent: 'Görünenin ötesindeki ilahi ilhamı ve berrak rüya bilincini huzurla alıyorum.', color: '#818CF8' },
+];
 
 const WEBVIEW_HTML = `
 <!DOCTYPE html>
@@ -139,13 +227,12 @@ const WEBVIEW_HTML = `
       }, 65);
     }
 
-    function startAudio(baseHz, oct, mode) {
+    function startAudio(baseHz) {
       const AudioContextClass = window.AudioContext || window.webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      // Immediate cleanup of previous nodes
       activeOscs.forEach(function(o) {
         try { o.stop(); o.disconnect(); } catch (e) {}
       });
@@ -162,7 +249,6 @@ const WEBVIEW_HTML = `
       activeGains.push(master);
 
       if (baseHz <= 35) {
-        // Stereo Binaural: Left 432 Hz, Right (432 + baseHz) Hz
         const merger = audioCtx.createChannelMerger(2);
         const leftOsc = audioCtx.createOscillator();
         const rightOsc = audioCtx.createOscillator();
@@ -187,60 +273,19 @@ const WEBVIEW_HTML = `
         activeOscs.push(leftOsc, rightOsc);
         activeGains.push(leftGain, rightGain);
 
-        master.gain.linearRampToValueAtTime(0.44, audioCtx.currentTime + 0.14);
+        master.gain.linearRampToValueAtTime(0.44, audioCtx.currentTime + 0.12);
       } else {
-        const effHz = Math.min(4000, Math.max(20, baseHz * Math.pow(2, oct || 0)));
-        const peakGain = effHz > 680 ? 0.30 : 0.45;
+        const safeHz = Math.min(4000, Math.max(20, baseHz));
+        const peakGain = safeHz > 680 ? 0.30 : 0.45;
 
         const mainOsc = audioCtx.createOscillator();
-        const mainGain = audioCtx.createGain();
         mainOsc.type = 'sine';
-        mainOsc.frequency.setValueAtTime(effHz, audioCtx.currentTime);
-        mainGain.gain.setValueAtTime(1.0, audioCtx.currentTime);
-        mainOsc.connect(mainGain);
-        mainGain.connect(master);
+        mainOsc.frequency.setValueAtTime(safeHz, audioCtx.currentTime);
+        mainOsc.connect(master);
         mainOsc.start();
         activeOscs.push(mainOsc);
-        activeGains.push(mainGain);
 
-        if (mode === 'bowl') {
-          if (effHz < 195) {
-            const upperOsc = audioCtx.createOscillator();
-            const upperGain = audioCtx.createGain();
-            upperOsc.type = 'sine';
-            upperOsc.frequency.setValueAtTime(effHz * 2, audioCtx.currentTime);
-            upperGain.gain.setValueAtTime(0.24, audioCtx.currentTime);
-            upperOsc.connect(upperGain);
-            upperGain.connect(master);
-            upperOsc.start();
-            activeOscs.push(upperOsc);
-            activeGains.push(upperGain);
-          } else if (effHz > 680) {
-            const subOsc = audioCtx.createOscillator();
-            const subGain = audioCtx.createGain();
-            subOsc.type = 'sine';
-            subOsc.frequency.setValueAtTime(effHz * 0.5, audioCtx.currentTime);
-            subGain.gain.setValueAtTime(0.22, audioCtx.currentTime);
-            subOsc.connect(subGain);
-            subGain.connect(master);
-            subOsc.start();
-            activeOscs.push(subOsc);
-            activeGains.push(subGain);
-          }
-
-          const lfo = audioCtx.createOscillator();
-          const lfoGain = audioCtx.createGain();
-          lfo.type = 'sine';
-          lfo.frequency.setValueAtTime(0.35, audioCtx.currentTime);
-          lfoGain.gain.setValueAtTime(0.06, audioCtx.currentTime);
-          lfo.connect(lfoGain);
-          lfoGain.connect(master.gain);
-          lfo.start();
-          activeOscs.push(lfo);
-          activeGains.push(lfoGain);
-        }
-
-        master.gain.linearRampToValueAtTime(peakGain, audioCtx.currentTime + 0.14);
+        master.gain.linearRampToValueAtTime(peakGain, audioCtx.currentTime + 0.12);
       }
     }
 
@@ -248,7 +293,7 @@ const WEBVIEW_HTML = `
       try {
         const data = JSON.parse(event.data);
         if (data.type === 'PLAY') {
-          startAudio(data.freq, data.oct, data.mode);
+          startAudio(data.freq);
         } else if (data.type === 'STOP') {
           stopAudio();
         }
@@ -270,11 +315,15 @@ export default function MeditationScreen() {
   const [webViewReady, setWebViewReady] = useState(false);
   const autoPlayedRef = useRef(false);
 
-  const { data: medData } = useContent<MeditationApiData>('/api/content/meditation?v=2');
-  const COSMIC_FREQUENCIES = medData?.cosmic ?? [DEFAULT_432_INFO];
-  const CHAKRA_FREQUENCIES = medData?.chakra ?? [];
-  const ORGAN_FREQUENCIES = medData?.organ ?? [];
-  const PLANETARY_FREQUENCIES = medData?.planetary ?? [];
+  const { data: medData } = useContent<MeditationApiData>('/api/content/meditation?v=3');
+  const COSMIC_FREQUENCIES = medData?.cosmic?.length ? medData.cosmic : FALLBACK_COSMIC;
+  const CHAKRA_FREQUENCIES =
+    medData?.chakra && medData.chakra.length >= 9 ? medData.chakra : FALLBACK_CHAKRA;
+  const ORGAN_FREQUENCIES =
+    medData?.organ && medData.organ.length >= 15 ? medData.organ : FALLBACK_ORGAN;
+  const PLANETARY_FREQUENCIES = medData?.planetary?.length
+    ? medData.planetary
+    : FALLBACK_PLANETARY;
 
   const allPresets = useMemo(
     () => [
@@ -291,8 +340,6 @@ export default function MeditationScreen() {
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
-  const [octaveShift, setOctaveShift] = useState<OctaveShift>(0);
-  const [toneMode, setToneMode] = useState<ToneMode>('bowl');
   const [customTimerStr, setCustomTimerStr] = useState<string>('');
 
   const [selectedDuration, setSelectedDuration] = useState<number | null>(null);
@@ -314,8 +361,8 @@ export default function MeditationScreen() {
   }, [sendToWebView]);
 
   const playSound = useCallback(
-    (hz: number, oct: OctaveShift, mode: ToneMode) => {
-      sendToWebView({ type: 'PLAY', freq: hz, oct, mode });
+    (hz: number) => {
+      sendToWebView({ type: 'PLAY', freq: hz });
       setIsPlaying(true);
     },
     [sendToWebView]
@@ -340,11 +387,11 @@ export default function MeditationScreen() {
       setActiveFreq(matched ?? 'CUSTOM');
       if (params?.autoPlay === '1' || params?.autoPlay === 'true') {
         setTimeout(() => {
-          playSound(targetHz, 0, toneMode);
+          playSound(targetHz);
         }, 180);
       }
     }
-  }, [webViewReady, params?.hz, params?.autoPlay, allPresets, playSound, toneMode]);
+  }, [webViewReady, params?.hz, params?.autoPlay, allPresets, playSound]);
 
   useEffect(() => {
     if (isPlaying) {
@@ -381,19 +428,14 @@ export default function MeditationScreen() {
     if (activeFreq && activeFreq !== 'CUSTOM') return activeFreq;
     return (
       allPresets.find((f) => Math.abs(f.hz - customHz) < 0.05) ??
-      (Math.abs(customHz - 432) < 0.05 ? DEFAULT_432_INFO : null)
+      (Math.abs(customHz - 432) < 0.05 ? FALLBACK_COSMIC[0] : null)
     );
   }, [activeFreq, allPresets, customHz]);
 
   const currentGuidance = useMemo(
-    () => getHardwareAndVibrationGuidance(customHz, octaveShift),
-    [customHz, octaveShift]
+    () => getNaturalSourceAndDigitalGuidance(customHz),
+    [customHz]
   );
-
-  const effectiveDisplayHz =
-    customHz <= 35
-      ? `Sol 432 Hz • Sağ ${formatHz(432 + customHz)} Hz`
-      : `${formatHz(customHz * Math.pow(2, octaveShift))} Hz`;
 
   const toggleMainPlay = () => {
     if (isPlaying) {
@@ -403,7 +445,7 @@ export default function MeditationScreen() {
       if (selectedDuration !== null && timeRemaining <= 0) {
         setTimeRemaining(Math.round(selectedDuration * 60));
       }
-      playSound(customHz, octaveShift, toneMode);
+      playSound(customHz);
     }
   };
 
@@ -412,7 +454,7 @@ export default function MeditationScreen() {
     setCustomHz(rounded);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
-      playSound(rounded, octaveShift, toneMode);
+      playSound(rounded);
     }
   };
 
@@ -422,21 +464,7 @@ export default function MeditationScreen() {
     setCustomHz(newHz);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
-      playSound(newHz, octaveShift, toneMode);
-    }
-  };
-
-  const handleOctaveChange = (nextOct: OctaveShift) => {
-    setOctaveShift(nextOct);
-    if (isPlaying) {
-      playSound(customHz, nextOct, toneMode);
-    }
-  };
-
-  const handleToneModeChange = (nextMode: ToneMode) => {
-    setToneMode(nextMode);
-    if (isPlaying) {
-      playSound(customHz, octaveShift, nextMode);
+      playSound(newHz);
     }
   };
 
@@ -449,8 +477,6 @@ export default function MeditationScreen() {
 
     setActiveFreq(freq);
     setCustomHz(freq.hz);
-    const nextOct: OctaveShift = freq.hz <= 35 ? 0 : octaveShift;
-    if (freq.hz <= 35 && octaveShift !== 0) setOctaveShift(0);
 
     if (autoFifteenMin) {
       setSelectedDuration(15);
@@ -460,7 +486,7 @@ export default function MeditationScreen() {
       setTimeRemaining(Math.round(selectedDuration * 60));
     }
 
-    playSound(freq.hz, nextOct, toneMode);
+    playSound(freq.hz);
   };
 
   const handleDurationChange = (val: number | null) => {
@@ -501,10 +527,7 @@ export default function MeditationScreen() {
 
   const renderFrequencyCard = (freq: FreqItem, autoFifteenMin = false) => {
     const isActive = activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id;
-    const cardGuidance = getHardwareAndVibrationGuidance(
-      freq.hz,
-      freq.hz <= 35 ? 0 : octaveShift
-    );
+    const cardGuidance = getNaturalSourceAndDigitalGuidance(freq.hz);
 
     return (
       <TouchableOpacity
@@ -561,6 +584,11 @@ export default function MeditationScreen() {
 
           <Text style={styles.freqDesc}>{freq.desc}</Text>
 
+          <Text style={styles.naturalSourceLine}>
+            <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>🌿 Doğal / Fiziksel Kaynağı: </Text>
+            {cardGuidance.naturalSource}
+          </Text>
+
           {isActive && (
             <>
               <View style={[styles.intentContainer, { borderColor: freq.color + '45' }]}>
@@ -570,8 +598,8 @@ export default function MeditationScreen() {
 
               <View style={styles.guidanceBox}>
                 <Text style={styles.guidanceLine}>
-                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dinleme Kalitesi: </Text>
-                  {cardGuidance.shortNote}
+                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dijital Kapasite: </Text>
+                  {cardGuidance.digitalStatus}
                 </Text>
                 <Text style={[styles.guidanceLine, { marginTop: 4 }]}>
                   <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>Titreşim Notu: </Text>
@@ -629,12 +657,12 @@ export default function MeditationScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Frekans Odası</Text>
-          <Text style={styles.headerSub}>Pisagor Oktavları • Solfeggio • Organ • Gezegen</Text>
+          <Text style={styles.headerSub}>Saf Referans Tonları &amp; Doğal Kaynak Rehberi</Text>
         </View>
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        {/* Tıklanınca Açılır Hoparlör / Kulaklık Kalitesi & Titreşim Seviyesi Rehberi */}
+        {/* Tıklanınca Açılır Dijital Sınırlar & Doğal Kaynaklar Rehberi */}
         <View style={styles.guideWrap}>
           <TouchableOpacity
             activeOpacity={0.85}
@@ -642,14 +670,14 @@ export default function MeditationScreen() {
             style={styles.guideHeader}
           >
             <View style={styles.guideIconBox}>
-              <Ionicons name="headset-outline" size={18} color="#FDE68A" />
+              <Ionicons name="leaf-outline" size={18} color="#6EE7B7" />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.guideTitle}>
-                Hoparlör / Kulaklık Kalitesi &amp; Titreşim Rehberi ({guideOpen ? 'Kapat' : 'Oku'})
+                Dijital Sesin Sınırı &amp; Doğal Kaynak Rehberi ({guideOpen ? 'Kapat' : 'Oku'})
               </Text>
               <Text style={styles.guideSub}>
-                Hangi frekans telefondan doğrudan dinlenir, hangisi kulaklık veya +1 Oktav ister?
+                Hangi frekans telefondan dinlenir, hangisi doğadan veya kendi sesinizden alınır?
               </Text>
             </View>
             <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#FDE68A" />
@@ -658,28 +686,28 @@ export default function MeditationScreen() {
           {guideOpen && (
             <View style={styles.guideBody}>
               <Text style={styles.guideBodyText}>
-                <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>• 195–1000 Hz (432 Hz, Çakralar &amp; Çoğu Organ): </Text>
-                Telefonun kendi hoparlöründen bile %100 gerçek kalitede üretilir.{'\n\n'}
-                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>• 100–190 Hz (Derin Bas Organ &amp; Gezegen Oktavları): </Text>
-                Telefon çipi kusursuz üretir ancak minik telefon hoparlörü bası zayıf iletir. Kulaklıkla dinleyin veya kulaklığınız yoksa üst panelden &ldquo;+1 Oktav (×2)&rdquo; tuşuna basın.{'\n\n'}
-                <Text style={{ color: '#A7F3D0', fontWeight: '800' }}>• 1–35 Hz (7.83 Hz Schumann &amp; Beyin Dalgaları): </Text>
-                İnsan kulağı 20 Hz altını tekil ses olarak duyamaz. Sistem otomatik Stereo Binaural Mod açar (Sol 432 Hz, Sağ 432 + hedef Hz); sağ-sol kulaklık zorunludur.{'\n\n'}
+                <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>• 7.83 Hz Schumann &amp; 1–35 Hz Alanı: </Text>
+                Dünya&apos;nın elektromanyetik kalp atışıdır; hiçbir hoparlör bunu tekil ses olarak üretemez (dijitalde yalnız kulaklıkla beyinde fark frekansı simüle edilir). Gerçek kaynağı çıplak ayakla toprağa, çimene veya deniz suyuna basmaktır.{'\n\n'}
+                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>• 110–190 Hz (128 Hz Kemik/Vagus, 136.1 Hz OM, 111 Hz Tapınak &amp; Alt Organlar): </Text>
+                Telefon hoparlörü mekanik kemik iletimi yapamaz (dijitalde kulaklık takılmalıdır). Gerçek fiziksel kaynağı; kendi sesinizle göğüs kafesini titreterek derin &ldquo;HÛ / OM / MMMM&rdquo; tonlamak, vücuda değdirilen metal diyapazon çatalı, bendir ve gerçek dövme çanaktır.{'\n\n'}
+                <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>• 200–963 Hz (432 Hz, Çakralar ve Orta/Üst Organlar): </Text>
+                Telefon hoparlöründen saf matematiksel akort referansı olarak doğru üretilir. Canlı karşılığı kamış ney, 432 Hz akortlu ud/tambur, kristal/bronz çanaklar ve akan kaynak suyudur.{'\n\n'}
                 <Text style={{ color: '#DDD6FE', fontWeight: '800' }}>• Titreşim Seviyesi &amp; Güvenlik Uyarısı: </Text>
-                741–963 Hz yüksek üst çakra frekanslarını kısık seste (%30) dinleyin; baş basıncı hissederseniz bitişte 2 dk 432 Hz veya 174 Hz ile topraklanın. Epilepsi, kalp pili veya şiddetli kulak çınlamasında Binaural/tiz frekansları hekim onayı olmadan kullanmayın; araç sürerken dinlemeyin.
+                741–963 Hz yüksek üst çakra frekanslarını kısık seste (%30) dinleyin; baş basıncı hissederseniz bitişte 2 dk 432 Hz veya toprak temasıyla dengeleyin. Epilepsi, kalp pili veya şiddetli kulak çınlamasında hekim onayı olmadan kullanmayın; araç sürerken dinlemeyin.
               </Text>
             </View>
           )}
         </View>
 
-        {/* Frekans & Oktav Sentezleyici Paneli */}
+        {/* Sadeleştirilmiş Saf Frekans Üretici Paneli */}
         <View style={styles.generatorPanel}>
-          <Text style={styles.generatorTitle}>Frekans &amp; Oktav Sentezleyici</Text>
+          <Text style={styles.generatorTitle}>Saf Frekans Üretici</Text>
           <View style={styles.hzDisplayContainer}>
             <Text style={styles.hzDisplayValue}>{formatHz(customHz)}</Text>
             <Text style={styles.hzDisplayUnit}>Hz</Text>
           </View>
 
-          {/* Tıklanınca Açılır Kompakt Frekans Anlamı & Donanım Kalitesi Kutusu */}
+          {/* Tıklanınca Açılır Kompakt Frekans Anlamı & Doğal Kaynak Kutusu */}
           <View style={styles.compactDetailWrap}>
             <TouchableOpacity
               activeOpacity={0.82}
@@ -696,7 +724,7 @@ export default function MeditationScreen() {
                   </Text>
                 ) : (
                   <Text style={[styles.matchedTitle, { color: '#E5E7EB', textAlign: 'left' }]}>
-                    Serbest Frekans ({effectiveDisplayHz})
+                    Özel Frekans ({formatHz(customHz)} Hz)
                   </Text>
                 )}
                 <View
@@ -729,14 +757,13 @@ export default function MeditationScreen() {
                     {matchedPreset.desc}
                   </Text>
                 )}
-                {(octaveShift !== 0 || customHz <= 35) && (
-                  <Text style={[styles.effectiveOutText, { textAlign: 'left', marginBottom: 5 }]}>
-                    Aktif Ses Çıkışı: {effectiveDisplayHz}
-                  </Text>
-                )}
                 <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 0 }]}>
-                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dinleme Kalitesi: </Text>
-                  {currentGuidance.shortNote}
+                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dijital Kapasite: </Text>
+                  {currentGuidance.digitalStatus}
+                </Text>
+                <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 4 }]}>
+                  <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>🌿 Doğal / Fiziksel Kaynağı: </Text>
+                  {currentGuidance.naturalSource}
                 </Text>
                 <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 4 }]}>
                   <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>Titreşim Notu: </Text>
@@ -744,73 +771,6 @@ export default function MeditationScreen() {
                 </Text>
               </View>
             )}
-          </View>
-
-          {/* Oktav Seçici */}
-          <View style={styles.modeRow}>
-            {([
-              { label: '-1 Oktav (÷2)', val: -1 as OctaveShift },
-              { label: 'Doğal (1×)', val: 0 as OctaveShift },
-              { label: '+1 Oktav (×2)', val: 1 as OctaveShift },
-            ]).map((opt) => {
-              const selected = octaveShift === opt.val && customHz > 35;
-              return (
-                <TouchableOpacity
-                  key={opt.val}
-                  disabled={customHz <= 35}
-                  onPress={() => handleOctaveChange(opt.val)}
-                  style={[
-                    styles.modePill,
-                    selected && styles.modePillActive,
-                    customHz <= 35 && { opacity: 0.35 },
-                  ]}
-                >
-                  <Text style={[styles.modePillText, selected && styles.modePillTextActive]}>
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
-              );
-            })}
-          </View>
-
-          {/* Tını Seçici */}
-          <View style={[styles.modeRow, { marginBottom: 16 }]}>
-            <TouchableOpacity
-              disabled={customHz <= 35}
-              onPress={() => handleToneModeChange('bowl')}
-              style={[
-                styles.modePill,
-                toneMode === 'bowl' && customHz > 35 && styles.modePillAmber,
-                customHz <= 35 && { opacity: 0.35 },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.modePillText,
-                  toneMode === 'bowl' && customHz > 35 && styles.modePillTextActive,
-                ]}
-              >
-                🍲 Kadim Çanak Tınısı
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              disabled={customHz <= 35}
-              onPress={() => handleToneModeChange('pure')}
-              style={[
-                styles.modePill,
-                toneMode === 'pure' && customHz > 35 && styles.modePillCyan,
-                customHz <= 35 && { opacity: 0.35 },
-              ]}
-            >
-              <Text
-                style={[
-                  styles.modePillText,
-                  toneMode === 'pure' && customHz > 35 && styles.modePillTextActive,
-                ]}
-              >
-                〰️ Saf Tekil Sinüs
-              </Text>
-            </TouchableOpacity>
           </View>
 
           {/* Slider ve + / - Tuşları */}
@@ -1003,10 +963,10 @@ const styles = StyleSheet.create({
     paddingBottom: 55,
   },
   guideWrap: {
-    backgroundColor: 'rgba(18,14,10,0.9)',
+    backgroundColor: 'rgba(14,18,14,0.9)',
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(251,191,36,0.38)',
+    borderColor: 'rgba(52,211,153,0.35)',
     marginBottom: 18,
     overflow: 'hidden',
   },
@@ -1020,12 +980,12 @@ const styles = StyleSheet.create({
     width: 34,
     height: 34,
     borderRadius: 10,
-    backgroundColor: 'rgba(251,191,36,0.16)',
+    backgroundColor: 'rgba(52,211,153,0.16)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   guideTitle: { color: '#FFF', fontSize: 12.5, fontWeight: '800' },
-  guideSub: { color: 'rgba(254,243,199,0.7)', fontSize: 11, marginTop: 2 },
+  guideSub: { color: 'rgba(209,250,229,0.72)', fontSize: 11, marginTop: 2 },
   guideBody: {
     padding: 13,
     borderTopWidth: 1,
@@ -1057,7 +1017,7 @@ const styles = StyleSheet.create({
   hzDisplayContainer: {
     flexDirection: 'row',
     alignItems: 'baseline',
-    marginBottom: 8,
+    marginBottom: 10,
   },
   hzDisplayValue: {
     fontSize: 54,
@@ -1077,7 +1037,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
-    marginBottom: 12,
+    marginBottom: 14,
     overflow: 'hidden',
   },
   compactDetailHeader: {
@@ -1095,91 +1055,14 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.08)',
   },
-  matchedBox: {
-    width: '100%',
-    backgroundColor: 'rgba(255,255,255,0.04)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 10,
-    marginBottom: 10,
-    alignItems: 'center',
-  },
   matchedTitle: {
     fontSize: 13,
     fontWeight: '800',
-    textAlign: 'center',
-  },
-  matchedDesc: {
-    color: 'rgba(255,255,255,0.72)',
-    fontSize: 11.5,
-    textAlign: 'center',
-    marginTop: 3,
-    lineHeight: 16.5,
-  },
-  freeHzNote: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 12,
-    marginBottom: 10,
-  },
-  liveHwCard: {
-    width: '100%',
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    padding: 10,
-    marginBottom: 12,
-  },
-  effectiveOutText: {
-    color: '#FDE68A',
-    fontSize: 11,
-    fontWeight: '800',
-    textAlign: 'center',
-    marginTop: 4,
   },
   liveHwNote: {
-    color: 'rgba(255,255,255,0.72)',
+    color: 'rgba(255,255,255,0.75)',
     fontSize: 11,
-    textAlign: 'center',
-    marginTop: 5,
     lineHeight: 16,
-  },
-  modeRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: 6,
-    marginBottom: 8,
-  },
-  modePill: {
-    paddingHorizontal: 11,
-    paddingVertical: 6,
-    borderRadius: 16,
-    backgroundColor: 'rgba(255,255,255,0.06)',
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.14)',
-  },
-  modePillActive: {
-    backgroundColor: COLORS.primary,
-    borderColor: COLORS.primary,
-  },
-  modePillAmber: {
-    backgroundColor: '#FBBF24',
-    borderColor: '#FDE68A',
-  },
-  modePillCyan: {
-    backgroundColor: '#22D3EE',
-    borderColor: '#A5F3FC',
-  },
-  modePillText: {
-    color: '#E5E7EB',
-    fontSize: 11,
-    fontWeight: '700',
-  },
-  modePillTextActive: {
-    color: '#000',
-    fontWeight: '900',
   },
   sliderRow: {
     flexDirection: 'row',
@@ -1359,6 +1242,12 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: COLORS.textMuted,
     lineHeight: 17,
+  },
+  naturalSourceLine: {
+    fontSize: 11,
+    color: 'rgba(167,243,208,0.85)',
+    marginTop: 6,
+    lineHeight: 16,
   },
   playingIndicator: {
     flexDirection: 'row',
