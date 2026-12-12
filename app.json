@@ -23,7 +23,7 @@
     },
     "android": {
       "package": "com.enissahide.esk7layers",
-      "versionCode": 20,
+      "versionCode": 21,
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png"
