@@ -4,16 +4,55 @@ import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-nati
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
-import Svg, { Circle, Line, Polygon, Ellipse, Path } from 'react-native-svg';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import Svg, {
+  Circle,
+  Line,
+  Polygon,
+  Ellipse,
+  Path,
+  G,
+  Rect,
+  Text as SvgText,
+} from 'react-native-svg';
 import { WebView } from 'react-native-webview';
 import { COLORS } from '@/src/theme';
 
+type MerkabaPolarity = 'female' | 'male';
+
+const STORAGE_KEY = '@7layers_merkaba_polarity';
+
 const MERKABA_STEPS = [
-  { range: [1, 6], title: '1–6. Nefes: Kutup Temizliği & Prana Tüpü', desc: 'Tepeden ve tabandan giren beyaz ışık tüpünü omurga ekseninde aktive edin.' },
-  { range: [7, 13], title: '7–13. Nefes: Altın Prana Küresi', desc: 'Göbek ve kalp merkezinde yoğunlaşan prana küresini genişletin.' },
-  { range: [14, 14], title: '14. Nefes: Kalp Çakrası Yükselişi', desc: 'Enerji küresinin merkezini 4. Katman (Kalp Çakrası) noktasına taşıyın.' },
-  { range: [15, 17], title: '15–17. Nefes: 34/21 Fibonacci 3D Dönüş', desc: 'Eril Güneş piramidi dikey eksende sola (34), Dişil Dünya piramidi sağa (21) dönerek ışık diskini açar.' },
-  { range: [18, 18], title: '18. Nefes: Yüksek Boyut Mührü', desc: '3D Merkaba ışık aracınız sabit hızda dönüyor; dingin gözlemde kalın.' },
+  {
+    range: [1, 6],
+    title: '1–6. Nefes: Kutup Temizliği & Sabit Cinsiyet Hizası',
+    desc: 'Seçtiğiniz Dişil/Eril yıldız tetrahedron yönelimini sabit tutarak omurga eksenindeki beyaz ışık tüpünü şarj edin.',
+  },
+  {
+    range: [7, 13],
+    title: '7–13. Nefes: Altın Prana Küresi',
+    desc: 'Tetrahedronlar cinsiyet yöneliminizde sabit kalırken göbek ve kalp merkezindeki prana küresini genişletin.',
+  },
+  {
+    range: [14, 14],
+    title: '14. Nefes: Kalp Çakrası Yükselişi',
+    desc: 'Enerji küresinin merkezini 4. Katman (Kalp Çakrası) noktasına taşıyın.',
+  },
+  {
+    range: [15, 15],
+    title: '15. Nefes: Eşit Hızda (1:1) İlk Ateşleme',
+    desc: 'İç içe geçmiş Güneş ve Dünya piramitleri dikey eksende eşit hızda zıt yönlü dönerek uyanır.',
+  },
+  {
+    range: [16, 17],
+    title: '16–17. Nefes: 34/21 Fibonacci 3D Dönüş',
+    desc: 'Eril Güneş piramidi dikey eksende sola (34), Dişil Dünya piramidi sağa (21) dönerek ışık diskini açar.',
+  },
+  {
+    range: [18, 18],
+    title: '18. Nefes: Yüksek Boyut Mührü',
+    desc: '3D Merkaba ışık aracınız 34/21 Fibonacci hızında sabitlendi; dingin gözlemde kalın.',
+  },
 ];
 
 const TONE_HTML = `<!DOCTYPE html><html><head><script>
@@ -33,26 +72,51 @@ interface ProjPt {
   z: number;
 }
 
-const CAM_TILT = (17 * Math.PI) / 180;
+// 3/4 Perspektif Kamera Açısı (22° yatay + 18° dikey eğim ile ön sivri köşe ve arka düz kenar farkı net görünür)
+const CAM_AZIMUTH = (22 * Math.PI) / 180;
+const COS_AZ = Math.cos(CAM_AZIMUTH);
+const SIN_AZ = Math.sin(CAM_AZIMUTH);
+
+const CAM_TILT = (18 * Math.PI) / 180;
 const COS_TILT = Math.cos(CAM_TILT);
 const SIN_TILT = Math.sin(CAM_TILT);
 
-function project3D(v: Vec3, cx = 140, cy = 140): ProjPt {
-  const yRot = v.y * COS_TILT - v.z * SIN_TILT;
-  const zRot = v.y * SIN_TILT + v.z * COS_TILT;
-  const persp = 540 / (540 - zRot);
+const SVG_CX = 136;
+const SVG_CY = 140;
+
+function project3D(v: Vec3, cx = SVG_CX, cy = SVG_CY): ProjPt {
+  const x1 = v.x * COS_AZ + v.z * SIN_AZ;
+  const z1 = -v.x * SIN_AZ + v.z * COS_AZ;
+  const yRot = v.y * COS_TILT - z1 * SIN_TILT;
+  const zRot = v.y * SIN_TILT + z1 * COS_TILT;
+  const persp = 520 / (520 - zRot);
   return {
-    x: cx + v.x * persp,
+    x: cx + x1 * persp,
     y: cy - yRot * persp,
     z: zRot,
   };
 }
 
-function computeTetraVertices(radius: number, yawRad: number, upward: boolean): ProjPt[] {
+/**
+ * Drunvalo Melchizedek kanonik Dişil / Eril Merkaba Yönelimi:
+ * - Erkek (male): Yukarı bakan Güneş (Eril) piramidinin 1 sivri köşesi ÖNDE (+Z, +π/2), düz kenarı arkada.
+ *                 Aşağı bakan Dünya (Dişil) piramidinin düz kenarı ÖNDE, 1 sivri köşesi arkada (-Z, -π/2).
+ * - Kadın (female): Aşağı bakan Dünya (Dişil) piramidinin 1 sivri köşesi ÖNDE (+Z, +π/2), düz kenarı arkada.
+ *                   Yukarı bakan Güneş (Eril) piramidinin düz kenarı ÖNDE, 1 sivri köşesi arkada (-Z, -π/2).
+ */
+function computeTetraVertices(
+  radius: number,
+  yawRad: number,
+  upward: boolean,
+  polarity: MerkabaPolarity
+): ProjPt[] {
   const apexY = upward ? radius : -radius;
   const baseY = upward ? -radius / 3 : radius / 3;
   const baseR = radius * ((2 * Math.sqrt(2)) / 3);
-  const phaseOffset = upward ? Math.PI / 6 : Math.PI / 6 + Math.PI / 3;
+
+  const pointsForward =
+    (polarity === 'male' && upward) || (polarity === 'female' && !upward);
+  const phaseOffset = pointsForward ? Math.PI / 2 : -Math.PI / 2;
 
   const apex = project3D({ x: 0, y: apexY, z: 0 });
   const base = [0, 1, 2].map((k) => {
@@ -86,6 +150,7 @@ const TETRA_FACES: Array<[number, number, number]> = [
 export default function MobileMerkabaScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
+  const [polarity, setPolarity] = useState<MerkabaPolarity>('female');
   const [isActive, setIsActive] = useState(false);
   const [breathNum, setBreathNum] = useState(1);
   const [isInhale, setIsInhale] = useState(true);
@@ -97,6 +162,25 @@ export default function MobileMerkabaScreen() {
   const activeRef = useRef(isActive);
   const breathRef = useRef(breathNum);
   const soundRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((saved) => {
+        if (saved === 'female' || saved === 'male') {
+          setPolarity(saved);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSelectPolarity = (next: MerkabaPolarity) => {
+    setPolarity(next);
+    AsyncStorage.setItem(STORAGE_KEY, next).catch(() => {});
+    if (breathNum < 15) {
+      setYawSun(0);
+      setYawEarth(0);
+    }
+  };
 
   useEffect(() => {
     activeRef.current = isActive;
@@ -126,10 +210,17 @@ export default function MobileMerkabaScreen() {
       const elapsed = now - startTime;
       setProgress(Math.min(1, elapsed / HALF_MS));
 
-      // Gerçek 3D dikey Prana Tüpü ekseni etrafında 34/21 Fibonacci zıt dönüşü
-      const speedMult = breathRef.current >= 15 ? 2.6 : breathRef.current >= 7 ? 1.1 : 0.45;
-      setYawSun((a) => (a + 0.017 * speedMult) % (Math.PI * 2));
-      setYawEarth((a) => (a - 0.0105 * speedMult + Math.PI * 2) % (Math.PI * 2));
+      // 1-14. nefeslerde seçilen Dişil/Eril hizada sabit kalır; 15. nefeste dönüş ateşlenir
+      if (breathRef.current === 15) {
+        setYawSun((a) => (a + 0.024) % (Math.PI * 2));
+        setYawEarth((a) => (a - 0.024 + Math.PI * 2) % (Math.PI * 2));
+      } else if (breathRef.current >= 16) {
+        setYawSun((a) => (a + 0.0442) % (Math.PI * 2));
+        setYawEarth((a) => (a - 0.0273 + Math.PI * 2) % (Math.PI * 2));
+      } else {
+        setYawSun(0);
+        setYawEarth(0);
+      }
 
       if (elapsed >= HALF_MS) {
         startTime = now;
@@ -156,13 +247,22 @@ export default function MobileMerkabaScreen() {
 
   const currentMeta =
     MERKABA_STEPS.find((s) => breathNum >= s.range[0] && breathNum <= s.range[1]) || MERKABA_STEPS[0];
-  const discRadius = breathNum >= 15 ? 124 : breathNum >= 7 ? 82 : 50;
+
+  const isSpinning = breathNum >= 15;
+  const breathWave = isActive ? (isInhale ? progress : 1 - progress) : 0.35;
+  const tetraRadius = isSpinning ? 96 : 94 + breathWave * 4;
+
+  const discRadius = breathNum >= 16 ? 124 : breathNum === 15 ? 102 : breathNum >= 7 ? 78 : 50;
   const discRy = Math.round(discRadius * SIN_TILT);
 
-  const sunPts = computeTetraVertices(96, yawSun, true);
-  const earthPts = computeTetraVertices(96, yawEarth, false);
+  const sunPts = computeTetraVertices(tetraRadius, yawSun, true, polarity);
+  const earthPts = computeTetraVertices(tetraRadius, yawEarth, false, polarity);
   const topTube = project3D({ x: 0, y: 118, z: 0 });
   const botTube = project3D({ x: 0, y: -118, z: 0 });
+
+  const frontTip = polarity === 'female' ? earthPts[1] : sunPts[1];
+  const frontTipColor = polarity === 'female' ? '#22D3EE' : '#FBBF24';
+  const frontTipLabel = polarity === 'female' ? 'ÖN UÇ (DÜNYA)' : 'ÖN UÇ (GÜNEŞ)';
 
   return (
     <SacredBackground>
@@ -186,6 +286,61 @@ export default function MobileMerkabaScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {/* Dişil / Eril Merkaba Kutup Seçici */}
+        <View style={styles.polarityCard}>
+          <View style={styles.polarityRow}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleSelectPolarity('female')}
+              style={[
+                styles.polarityBtn,
+                polarity === 'female' && styles.polarityBtnFemaleActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.polarityBtnText,
+                  polarity === 'female' && { color: '#A5F3FC' },
+                ]}
+              >
+                ♀ Kadın (Dişil)
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleSelectPolarity('male')}
+              style={[
+                styles.polarityBtn,
+                polarity === 'male' && styles.polarityBtnMaleActive,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.polarityBtnText,
+                  polarity === 'male' && { color: '#FDE68A' },
+                ]}
+              >
+                ♂ Erkek (Eril)
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          <Text style={styles.polarityNote}>
+            {polarity === 'female' ? (
+              <>
+                <Text style={{ color: '#67E8F9', fontWeight: '800' }}>♀ Dişil Hiza: </Text>
+                Turkuaz Dünya piramidinin sivri köşesi göğüs önünde (ÖN UÇ), Altın Güneş piramidinin düz kenarı öndedir.
+              </>
+            ) : (
+              <>
+                <Text style={{ color: '#FDE047', fontWeight: '800' }}>♂ Eril Hiza: </Text>
+                Altın Güneş piramidinin sivri köşesi göğüs önünde (ÖN UÇ), Turkuaz Dünya piramidinin düz kenarı öndedir.
+              </>
+            )}
+          </Text>
+        </View>
+
         <BlurView intensity={25} tint="dark" style={styles.guideBox}>
           <Ionicons name="cube-outline" size={20} color="#22D3EE" style={{ marginTop: 2 }} />
           <Text style={styles.guideText}>
@@ -197,14 +352,24 @@ export default function MobileMerkabaScreen() {
         <View style={styles.labCard}>
           <View style={styles.topStatsRow}>
             <Text style={styles.statPill}>Nefes: {breathNum} / 18</Text>
-            <Text style={[styles.statPill, { color: '#FDE047' }]}>
-              {breathNum >= 15 ? '34/21 Fibonacci Aktif' : 'Prana Tüpü Şarjı'}
+            <Text
+              style={[
+                styles.statPill,
+                { color: polarity === 'female' ? '#67E8F9' : '#FDE047' },
+              ]}
+            >
+              {polarity === 'female' ? '♀ Dişil' : '♂ Eril'} •{' '}
+              {breathNum >= 16
+                ? '34/21 Fibonacci'
+                : breathNum === 15
+                ? '1:1 Ateşleme'
+                : 'Sabit Hiza'}
             </Text>
           </View>
 
           <Text style={styles.phaseTitle}>
             {!isActive
-              ? '18 Nefeslik 3D Merkaba Sekansını Başlatın'
+              ? `18 Nefeslik ${polarity === 'female' ? 'Dişil' : 'Eril'} Merkaba Sekansını Başlatın`
               : isInhale
               ? 'Nefes Al (7 sn) • Prana Tüpten Kalbe Akıyor'
               : 'Nefes Ver (7 sn) • 3D Yıldız Tetrahedron Işıkla Doluyor'}
@@ -216,10 +381,10 @@ export default function MobileMerkabaScreen() {
           )}
 
           <View style={{ marginVertical: 10, alignItems: 'center' }}>
-            <Svg width={250} height={250} viewBox="0 0 280 280">
+            <Svg width={290} height={255} viewBox="0 0 302 280">
               <Circle
-                cx="140"
-                cy="140"
+                cx={SVG_CX}
+                cy={SVG_CY}
                 r="104"
                 fill="none"
                 stroke="rgba(255,255,255,0.09)"
@@ -228,8 +393,8 @@ export default function MobileMerkabaScreen() {
               />
 
               <Ellipse
-                cx="140"
-                cy="140"
+                cx={SVG_CX}
+                cy={SVG_CY}
                 rx={discRadius}
                 ry={discRy}
                 fill="rgba(253,224,71,0.07)"
@@ -268,7 +433,7 @@ export default function MobileMerkabaScreen() {
                     stroke="#FBBF24"
                     strokeWidth="1.3"
                     strokeDasharray="3,3"
-                    opacity={0.42}
+                    opacity={0.4}
                   />
                 );
               })}
@@ -286,12 +451,12 @@ export default function MobileMerkabaScreen() {
                     stroke="#22D3EE"
                     strokeWidth="1.3"
                     strokeDasharray="3,3"
-                    opacity={0.42}
+                    opacity={0.4}
                   />
                 );
               })}
 
-              {/* Central Vertical Prana Tube & Meditating Silhouette */}
+              {/* Central Vertical Prana Tube & Gender-Aware Meditating Silhouette */}
               <Line
                 x1={topTube.x}
                 y1={topTube.y}
@@ -299,20 +464,54 @@ export default function MobileMerkabaScreen() {
                 y2={botTube.y}
                 stroke="#A5F3FC"
                 strokeWidth="2.8"
-                opacity={0.75}
+                opacity={0.78}
               />
-              <Circle cx="140" cy="108" r="7" fill="rgba(255,255,255,0.16)" stroke="rgba(255,255,255,0.4)" strokeWidth="1" />
-              <Path
-                d="M124 128 C129 118 151 118 156 128 L166 164 C170 172 156 176 140 176 C124 176 110 172 114 164 Z"
-                fill="rgba(255,255,255,0.08)"
-                stroke="rgba(255,255,255,0.28)"
-                strokeWidth="1"
-              />
+              {polarity === 'female' ? (
+                <G>
+                  <Circle
+                    cx={SVG_CX}
+                    cy="107"
+                    r="6.8"
+                    fill="rgba(103,232,249,0.18)"
+                    stroke="rgba(103,232,249,0.55)"
+                    strokeWidth="1"
+                  />
+                  <Path
+                    d={`M${SVG_CX - 8} 107 C${SVG_CX - 10} 115 ${SVG_CX - 11} 122 ${SVG_CX - 8} 126 M${SVG_CX + 8} 107 C${SVG_CX + 10} 115 ${SVG_CX + 11} 122 ${SVG_CX + 8} 126`}
+                    fill="none"
+                    stroke="rgba(103,232,249,0.45)"
+                    strokeWidth="1"
+                  />
+                  <Path
+                    d={`M${SVG_CX - 13} 128 C${SVG_CX - 9} 119 ${SVG_CX + 9} 119 ${SVG_CX + 13} 128 L${SVG_CX + 24} 164 C${SVG_CX + 28} 171 ${SVG_CX + 15} 176 ${SVG_CX} 176 C${SVG_CX - 15} 176 ${SVG_CX - 28} 171 ${SVG_CX - 24} 164 Z`}
+                    fill="rgba(34,211,238,0.10)"
+                    stroke="rgba(103,232,249,0.4)"
+                    strokeWidth="1"
+                  />
+                </G>
+              ) : (
+                <G>
+                  <Circle
+                    cx={SVG_CX}
+                    cy="107"
+                    r="7.2"
+                    fill="rgba(253,230,138,0.18)"
+                    stroke="rgba(251,191,36,0.55)"
+                    strokeWidth="1"
+                  />
+                  <Path
+                    d={`M${SVG_CX - 18} 126 C${SVG_CX - 13} 117 ${SVG_CX + 13} 117 ${SVG_CX + 18} 126 L${SVG_CX + 27} 164 C${SVG_CX + 31} 172 ${SVG_CX + 16} 176 ${SVG_CX} 176 C${SVG_CX - 16} 176 ${SVG_CX - 31} 172 ${SVG_CX - 27} 164 Z`}
+                    fill="rgba(251,191,36,0.10)"
+                    stroke="rgba(251,191,36,0.4)"
+                    strokeWidth="1"
+                  />
+                </G>
+              )}
 
               {/* Breathing Golden Prana Heart Sphere */}
               <Circle
-                cx="140"
-                cy={breathNum >= 14 ? 134 : 146}
+                cx={SVG_CX}
+                cy={breathNum >= 14 ? 133 : 146}
                 r={isInhale ? 11 + progress * 7 : 18 - progress * 7}
                 fill="#FEF08A"
                 opacity={0.92}
@@ -331,7 +530,7 @@ export default function MobileMerkabaScreen() {
                     x2={p2.x}
                     y2={p2.y}
                     stroke="#FBBF24"
-                    strokeWidth="2.5"
+                    strokeWidth="2.6"
                     strokeLinecap="round"
                   />
                 );
@@ -348,7 +547,7 @@ export default function MobileMerkabaScreen() {
                     x2={p2.x}
                     y2={p2.y}
                     stroke="#22D3EE"
-                    strokeWidth="2.5"
+                    strokeWidth="2.6"
                     strokeLinecap="round"
                   />
                 );
@@ -360,9 +559,9 @@ export default function MobileMerkabaScreen() {
                   key={`sv-${idx}`}
                   cx={pt.x}
                   cy={pt.y}
-                  r={idx === 0 ? 4.2 : pt.z >= 0 ? 3.4 : 2.2}
+                  r={idx === 0 ? 4.4 : pt.z >= 0 ? 3.6 : 2.2}
                   fill="#FDE68A"
-                  opacity={pt.z >= 0 || idx === 0 ? 1 : 0.5}
+                  opacity={pt.z >= 0 || idx === 0 ? 1 : 0.45}
                 />
               ))}
               {earthPts.map((pt, idx) => (
@@ -370,19 +569,67 @@ export default function MobileMerkabaScreen() {
                   key={`ev-${idx}`}
                   cx={pt.x}
                   cy={pt.y}
-                  r={idx === 0 ? 4.2 : pt.z >= 0 ? 3.4 : 2.2}
+                  r={idx === 0 ? 4.4 : pt.z >= 0 ? 3.6 : 2.2}
                   fill="#67E8F9"
-                  opacity={pt.z >= 0 || idx === 0 ? 1 : 0.5}
+                  opacity={pt.z >= 0 || idx === 0 ? 1 : 0.45}
                 />
               ))}
+
+              {/* Ön Sivri Köşe İşaretçisi (1-14. nefeslerde sabit cinsiyet yönelimini net gösterir) */}
+              {!isSpinning && (
+                <G>
+                  <Circle
+                    cx={frontTip.x}
+                    cy={frontTip.y}
+                    r="8"
+                    fill="none"
+                    stroke={frontTipColor}
+                    strokeWidth="1.6"
+                  />
+                  <Line
+                    x1={frontTip.x + 8}
+                    y1={frontTip.y}
+                    x2={frontTip.x + 20}
+                    y2={frontTip.y}
+                    stroke={frontTipColor}
+                    strokeWidth="1.4"
+                  />
+                  <Rect
+                    x={frontTip.x + 21}
+                    y={frontTip.y - 9}
+                    width="76"
+                    height="18"
+                    rx="6"
+                    fill="rgba(8,12,20,0.92)"
+                    stroke={frontTipColor}
+                    strokeWidth="1"
+                  />
+                  <SvgText
+                    x={frontTip.x + 59}
+                    y={frontTip.y + 3}
+                    textAnchor="middle"
+                    fill={frontTipColor}
+                    fontSize="7.5"
+                    fontWeight="800"
+                  >
+                    {frontTipLabel}
+                  </SvgText>
+                </G>
+              )}
             </Svg>
           </View>
 
           <View style={styles.pillRow}>
-            {[1, 7, 14, 15, 18].map((b) => (
+            {[1, 7, 14, 15, 16, 18].map((b) => (
               <TouchableOpacity
                 key={b}
-                onPress={() => setBreathNum(b)}
+                onPress={() => {
+                  setBreathNum(b);
+                  if (b < 15) {
+                    setYawSun(0);
+                    setYawEarth(0);
+                  }
+                }}
                 style={[styles.pill, breathNum === b && styles.pillActive]}
               >
                 <Text style={[styles.pillText, breathNum === b && styles.pillTextActive]}>{b}. Nefes</Text>
@@ -427,6 +674,49 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 18.5, fontWeight: '800', color: '#67E8F9' },
   scroll: { padding: 16, paddingBottom: 48 },
+  polarityCard: {
+    backgroundColor: 'rgba(10,12,18,0.85)',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.14)',
+    padding: 12,
+    marginBottom: 12,
+  },
+  polarityRow: {
+    flexDirection: 'row',
+    gap: 10,
+    marginBottom: 8,
+  },
+  polarityBtn: {
+    flex: 1,
+    paddingVertical: 10,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  polarityBtnFemaleActive: {
+    backgroundColor: 'rgba(34,211,238,0.18)',
+    borderColor: '#22D3EE',
+  },
+  polarityBtnMaleActive: {
+    backgroundColor: 'rgba(251,191,36,0.18)',
+    borderColor: '#FBBF24',
+  },
+  polarityBtnText: {
+    color: 'rgba(255,255,255,0.6)',
+    fontSize: 13,
+    fontWeight: '800',
+  },
+  polarityNote: {
+    color: 'rgba(255,255,255,0.78)',
+    fontSize: 11.5,
+    lineHeight: 16.5,
+    textAlign: 'center',
+  },
   guideBox: {
     flexDirection: 'row',
     gap: 10,
