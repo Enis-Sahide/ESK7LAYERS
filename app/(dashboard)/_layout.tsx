@@ -10,12 +10,15 @@ import { COLORS } from '@/src/theme';
 // Anahtar: yol içinde geçen segment. Yetersiz seviye → sınavlara yönlenir. admin her zaman geçer.
 // Örnek: 'kadim-uygulamalar': 'master'
 const ROUTE_MIN_ROLE: Record<string, MinRole> = {
-  'kadim-uygulamalar/mikrokozmik': 'master',
+  'kadim-uygulamalar/organ-sesleri': 'apprentice',
+  'kadim-uygulamalar/tummo': 'journeyman',
+  'kadim-uygulamalar/mikrokozmik': 'journeyman',
   'kadim-uygulamalar/bone-marrow': 'master',
+  'kadim-uygulamalar/epifiz-pompa': 'master',
   'kadim-uygulamalar/silva': 'master',
   'kadim-uygulamalar/merkaba': 'master',
   'kadim-uygulamalar/rahmani': 'master',
-  'kadim-uygulamalar': 'journeyman',
+  'kadim-uygulamalar': 'apprentice',
 };
 
 export default function DashboardLayout() {
@@ -59,7 +62,7 @@ export default function DashboardLayout() {
         if ((ROLE_LEVELS[role] ?? 0) < (ROLE_LEVELS[min] ?? 0)) {
           if (active) {
             setIsAuthorized(false);
-            router.replace('/(dashboard)/tests');
+            router.replace('/(dashboard)/seviyeler');
           }
           return;
         }
