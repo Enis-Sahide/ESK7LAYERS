@@ -216,15 +216,15 @@ export default function BreathworkScreen() {
               {isTechDetailOpen && (
                 <View style={styles.techDetailBody}>
                   <Text style={styles.techDetailLine}>
-                    <Text style={{ color: '#FDE047', fontWeight: '800' }}>📜 Kadim Köken: </Text>
+                    <Text style={{ color: '#FDE68A', fontWeight: '800' }}>📜 Kadim Köken: </Text>
                     {ANCIENT_BREATH_GUIDES[selectedTech.id].origin}
                   </Text>
                   <Text style={styles.techDetailLine}>
-                    <Text style={{ color: '#67E8F9', fontWeight: '800' }}>🧘 Oturuş &amp; Tutuş: </Text>
+                    <Text style={{ color: '#FDE68A', fontWeight: '800' }}>🧘 Oturuş &amp; Tutuş: </Text>
                     {ANCIENT_BREATH_GUIDES[selectedTech.id].postureAndMudra}
                   </Text>
                   <View style={styles.techStepsBox}>
-                    <Text style={{ color: '#6EE7B7', fontWeight: '800', fontSize: 12, marginBottom: 4 }}>
+                    <Text style={{ color: '#FDE68A', fontWeight: '800', fontSize: 12, marginBottom: 4 }}>
                       🌬️ Hiç Bilmeyenler İçin Adım Adım:
                     </Text>
                     {ANCIENT_BREATH_GUIDES[selectedTech.id].steps.map((st, idx) => (
@@ -234,11 +234,11 @@ export default function BreathworkScreen() {
                     ))}
                   </View>
                   <Text style={styles.techDetailLine}>
-                    <Text style={{ color: '#C4B5FD', fontWeight: '800' }}>⏱️ Önerilen Süre: </Text>
+                    <Text style={{ color: '#FDE68A', fontWeight: '800' }}>⏱️ Önerilen Süre: </Text>
                     {ANCIENT_BREATH_GUIDES[selectedTech.id].durationTip}
                   </Text>
                   <View style={styles.techCautionBox}>
-                    <Ionicons name="warning-outline" size={15} color="#FDE047" style={{ marginTop: 1 }} />
+                    <Ionicons name="warning-outline" size={15} color="#FDE68A" style={{ marginTop: 1 }} />
                     <Text style={styles.techCautionText}>
                       <Text style={{ fontWeight: '800', color: '#FEF08A' }}>Dikkat: </Text>
                       {ANCIENT_BREATH_GUIDES[selectedTech.id].caution}

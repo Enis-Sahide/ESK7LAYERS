@@ -37,7 +37,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 528,
     petals: 8,
     harmonic: 4,
-    color: '#34D399',
+    color: '#EAB308',
     desc: 'Hücre içi su moleküllerini sekizgen yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
   },
   {
@@ -47,7 +47,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 639,
     petals: 9,
     harmonic: 5,
-    color: '#FDE047',
+    color: '#FDE68A',
     desc: 'Kalp merkezinden tüm auraya yayılan dokuz yapraklı altın ışık mandalası rezonansı.',
   },
   {
@@ -57,7 +57,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 741,
     petals: 12,
     harmonic: 6,
-    color: '#38BDF8',
+    color: '#F59E0B',
     desc: 'Boğaz ve alın merkezlerindeki yanılsama perdelerini arındıran on iki köşeli kristal ses geometrisi.',
   },
   {
@@ -67,7 +67,7 @@ const CYMATIC_MODES: CymaticMode[] = [
     hz: 852,
     petals: 16,
     harmonic: 8,
-    color: '#C084FC',
+    color: '#FBBF24',
     desc: 'Ağır duygusal tortuları hücresel hafızadan temizleyen on altı taç yapraklı yüksek kimatik rezonans.',
   },
 ];
@@ -222,12 +222,18 @@ export default function MobileCymaticDhikrScreen() {
           {guideOpen && (
             <View style={styles.accordionBody}>
               <Text style={styles.accordionText}>
-                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>1. Nedir? </Text>
+                <Text style={{ color: '#D4AF37', fontWeight: '800' }}>1. Kimatik Zikir Nedir? </Text>
                 Kimatik (Cymatics) bilimi, saf ses frekanslarının suyu kusursuz geometrik mandalalara dönüştürdüğünü gösterir. Bedenimizin %70&apos;i sudur; Sufi nefesle esmaları göğüs kafesinde titreştirerek okumak hücresel sıvıyı uyumlu geometriye hizalar.{'\n\n'}
-                <Text style={{ color: '#FBBF24', fontWeight: '800' }}>2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem):{'\n'}</Text>
-                • <Text style={{ color: '#FFF', fontWeight: '700' }}>4 sn Burundan Al:</Text> Dik oturun, ışığın kalp merkezine (Letaif-i Kalb) dolduğunu hayal edin.{'\n'}
-                • <Text style={{ color: '#FFF', fontWeight: '700' }}>4 sn Kalpte Tut:</Text> Boğazı sıkmadan nefesi kalpte tutup esmanın anlamına odaklanın.{'\n'}
-                • <Text style={{ color: '#FFF', fontWeight: '700' }}>8 sn Titreştirerek Ver:</Text> Seçtiğiniz esmayı (Hûûû / Yâ Hayyy / Yâ Nûûr...) tok bir ses veya fısıltılı göğüs rezonansıyla 8 sn uzatarak okuyun. (33 devir tam bir halkadır.)
+                <Text style={{ color: '#D4AF37', fontWeight: '800' }}>2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem):{'\n'}</Text>
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>4 sn Burundan Al:</Text> Dik oturun, ışığın kalp merkezine (Letaif-i Kalb) dolduğunu hayal edin.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>4 sn Kalpte Tut:</Text> Boğazı sıkmadan nefesi kalpte tutup esmanın anlamına odaklanın.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>8 sn Titreştirerek Ver:</Text> Seçtiğiniz esmayı (Hûûû / Yâ Hayyy / Yâ Nûûr...) tok bir ses veya fısıltılı göğüs rezonansıyla 8 sn uzatarak okuyun.{'\n\n'}
+                <Text style={{ color: '#D4AF37', fontWeight: '800' }}>3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?{'\n'}</Text>
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>HÛ (432 Hz):</Text> Zihni susturma, merkezlenme ve tevhid dinginliği.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ HAYY (528 Hz):</Text> Yorgunluk giderme ve hücresel yaşam enerjisi.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ NÛR (639 Hz):</Text> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ HAKK (741 Hz):</Text> Kararsızlık ve yanılsamaları dağıtma, net irade.{'\n'}
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ KUDDÛS (852 Hz):</Text> Ağır duygusal yüklerden ve negatif enerjiden arınma.
               </Text>
             </View>
           )}
