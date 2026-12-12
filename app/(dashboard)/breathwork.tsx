@@ -162,7 +162,7 @@ export default function BreathworkScreen() {
   const { role } = useProgress();
   const userLevel = ROLE_LEVELS[role] ?? 0;
 
-  const { data: techData } = useContent<any[]>('/api/content/breathwork');
+  const { data: techData } = useContent<any[]>('/api/content/breathwork?v=2');
   const TECHNIQUES = techData ?? [];
 
   const scrollRef = useRef<ScrollView>(null);
@@ -349,8 +349,6 @@ export default function BreathworkScreen() {
               </View>
             )}
           </View>
-
-          <Text style={styles.instructionText}>{selectedTech.instruction}</Text>
 
           {ANCIENT_BREATH_GUIDES[selectedTech.id] && (
             <View style={styles.techDetailWrap}>
@@ -573,8 +571,6 @@ export default function BreathworkScreen() {
                           <Ionicons name="lock-closed" size={19} color="#F87171" />
                         )}
                       </View>
-
-                      <Text style={styles.labDescText}>{lab.desc}</Text>
 
                       {hasTierAccess ? (
                         <Text style={[styles.labEnterHint, { color: lab.color }]}>
