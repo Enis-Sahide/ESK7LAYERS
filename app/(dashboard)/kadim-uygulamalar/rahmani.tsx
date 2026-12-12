@@ -33,42 +33,42 @@ const CYMATIC_MODES: CymaticMode[] = [
   {
     id: 'hayy',
     dhikr: 'YÂ HAYY',
-    title: 'Hücresel Canlılık & Hayat',
+    title: '3. Katman (Solar Pleksus) • Hücresel Canlılık',
     hz: 528,
     petals: 8,
     harmonic: 4,
-    color: '#EAB308',
-    desc: 'Hücre içi su moleküllerini sekizgen yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
+    color: '#FACC15',
+    desc: 'Solar Pleksus merkezini ve hücre içi su moleküllerini sekizgen altın-sarı yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
   },
   {
     id: 'nur',
     dhikr: 'YÂ NÛR',
-    title: 'Kalp & Epifiz Aydınlanması',
+    title: '4. Katman (Kalp Çakrası) • Gönül Aydınlanması',
     hz: 639,
     petals: 9,
     harmonic: 5,
-    color: '#FDE68A',
-    desc: 'Kalp merkezinden tüm auraya yayılan dokuz yapraklı altın ışık mandalası rezonansı.',
+    color: '#34D399',
+    desc: 'Kalp çakrasından tüm auraya yayılan dokuz yapraklı zümrüt yeşili şifa ve ışık mandalası rezonansı.',
   },
   {
     id: 'hakk',
     dhikr: 'YÂ HAKK',
-    title: 'Saf Hakikat & İrade Mührü',
+    title: '5. Katman (Boğaz Çakrası) • Saf Hakikat & İrade',
     hz: 741,
     petals: 12,
     harmonic: 6,
-    color: '#F59E0B',
-    desc: 'Boğaz ve alın merkezlerindeki yanılsama perdelerini arındıran on iki köşeli kristal ses geometrisi.',
+    color: '#38BDF8',
+    desc: 'Boğaz çakrasındaki ifade tıkanıklıklarını ve yanılsama perdelerini arındıran on iki köşeli gök mavisi ses geometrisi.',
   },
   {
     id: 'kuddus',
     dhikr: 'YÂ KUDDÛS',
-    title: 'Arınma & Saf Frekans',
+    title: '6. Katman (Üçüncü Göz) • Saf Frekans & Arınma',
     hz: 852,
     petals: 16,
     harmonic: 8,
-    color: '#FBBF24',
-    desc: 'Ağır duygusal tortuları hücresel hafızadan temizleyen on altı taç yapraklı yüksek kimatik rezonans.',
+    color: '#A78BFA',
+    desc: 'Üçüncü göz merkezini açan ve ağır duygusal tortuları hücresel hafızadan temizleyen on altı yapraklı indigo-mor rezonans.',
   },
 ];
 
@@ -228,12 +228,12 @@ export default function MobileCymaticDhikrScreen() {
                 • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>4 sn Burundan Al:</Text> Dik oturun, ışığın kalp merkezine (Letaif-i Kalb) dolduğunu hayal edin.{'\n'}
                 • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>4 sn Kalpte Tut:</Text> Boğazı sıkmadan nefesi kalpte tutup esmanın anlamına odaklanın.{'\n'}
                 • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>8 sn Titreştirerek Ver:</Text> Seçtiğiniz esmayı (Hûûû / Yâ Hayyy / Yâ Nûûr...) tok bir ses veya fısıltılı göğüs rezonansıyla 8 sn uzatarak okuyun.{'\n\n'}
-                <Text style={{ color: '#D4AF37', fontWeight: '800' }}>3. Hangi İhtiyaç İçin Hangi Frekans Seçilmeli?{'\n'}</Text>
-                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>HÛ (432 Hz):</Text> Zihni susturma, merkezlenme ve tevhid dinginliği.{'\n'}
-                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ HAYY (528 Hz):</Text> Yorgunluk giderme ve hücresel yaşam enerjisi.{'\n'}
-                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ NÛR (639 Hz):</Text> Kalp ferahlığı, sezgi açıklığı ve gönül aydınlanması.{'\n'}
-                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ HAKK (741 Hz):</Text> Kararsızlık ve yanılsamaları dağıtma, net irade.{'\n'}
-                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>YÂ KUDDÛS (852 Hz):</Text> Ağır duygusal yüklerden ve negatif enerjiden arınma.
+                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>3. Hangi İhtiyaç İçin Hangi Çakra Frekansı Seçilmeli?{'\n'}</Text>
+                • <Text style={{ color: '#FDE68A', fontWeight: '700' }}>HÛ (432 Hz • Evrensel Öz):</Text> Zihni susturma, merkezlenme ve tevhid dinginliği.{'\n'}
+                • <Text style={{ color: '#FDE047', fontWeight: '700' }}>YÂ HAYY (528 Hz • 3. Çakra Solar Pleksus):</Text> Yorgunluk giderme ve hücresel yaşam enerjisi.{'\n'}
+                • <Text style={{ color: '#34D399', fontWeight: '700' }}>YÂ NÛR (639 Hz • 4. Çakra Kalp):</Text> Kalp ferahlığı, sevgi uyumu ve gönül aydınlanması.{'\n'}
+                • <Text style={{ color: '#38BDF8', fontWeight: '700' }}>YÂ HAKK (741 Hz • 5. Çakra Boğaz):</Text> Kararsızlık ve yanılsamaları dağıtma, saf hakikat.{'\n'}
+                • <Text style={{ color: '#A78BFA', fontWeight: '700' }}>YÂ KUDDÛS (852 Hz • 6. Çakra Üçüncü Göz):</Text> Ağır duygusal yüklerden arınma ve sezgi açıklığı.
               </Text>
             </View>
           )}
