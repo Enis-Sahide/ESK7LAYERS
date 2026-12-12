@@ -337,6 +337,7 @@ export default function MeditationScreen() {
 
   const [guideOpen, setGuideOpen] = useState(false);
   const [freqDetailOpen, setFreqDetailOpen] = useState(false);
+  const [openInfoId, setOpenInfoId] = useState<string | null>(null);
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
@@ -527,17 +528,16 @@ export default function MeditationScreen() {
 
   const renderFrequencyCard = (freq: FreqItem, autoFifteenMin = false) => {
     const isActive = activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id;
+    const isInfoOpen = openInfoId === freq.id;
     const cardGuidance = getNaturalSourceAndDigitalGuidance(freq.hz);
 
     return (
-      <TouchableOpacity
+      <View
         key={freq.id}
         style={[
           styles.freqCard,
           isActive && { borderColor: freq.color, backgroundColor: 'rgba(255,255,255,0.08)' },
         ]}
-        onPress={() => togglePresetPlay(freq, autoFifteenMin)}
-        activeOpacity={0.82}
       >
         <LinearGradient
           colors={isActive ? [freq.color + '35', 'transparent'] : ['transparent', 'transparent']}
@@ -546,93 +546,117 @@ export default function MeditationScreen() {
           style={StyleSheet.absoluteFill}
         />
 
-        <View
-          style={[
-            styles.hzCircle,
-            {
-              borderColor: freq.color,
-              backgroundColor: isActive ? freq.color + '22' : 'transparent',
-            },
-          ]}
-        >
-          {isActive && isPlaying ? (
-            <Ionicons name="pause" size={22} color={freq.color} />
-          ) : (
-            <Ionicons name="play" size={22} color={freq.color} style={{ marginLeft: 3 }} />
-          )}
-        </View>
-
-        <View style={styles.freqInfo}>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', marginBottom: 4 }}>
-            <Text style={[styles.hzText, { color: freq.color }]}>{formatHz(freq.hz)} Hz</Text>
-            <Text style={styles.freqName}> — {freq.name}</Text>
-          </View>
-
-          <View
-            style={[
-              styles.hwBadge,
-              {
-                backgroundColor: cardGuidance.badgeBg,
-                borderColor: cardGuidance.badgeBorder,
-              },
-            ]}
+        {/* Kompakt Tek Satır Başlık: Sol Oynat + Başlık | Sağ "Açıklama ▾" */}
+        <View style={styles.freqTopRow}>
+          <TouchableOpacity
+            style={styles.freqPlayTouch}
+            onPress={() => togglePresetPlay(freq, autoFifteenMin)}
+            activeOpacity={0.82}
           >
-            <Text style={[styles.hwBadgeText, { color: cardGuidance.badgeColor }]}>
-              {cardGuidance.badge}
-            </Text>
-          </View>
+            <View
+              style={[
+                styles.hzCircle,
+                {
+                  borderColor: freq.color,
+                  backgroundColor: isActive ? freq.color + '22' : 'transparent',
+                },
+              ]}
+            >
+              {isActive && isPlaying ? (
+                <Ionicons name="pause" size={18} color={freq.color} />
+              ) : (
+                <Ionicons name="play" size={18} color={freq.color} style={{ marginLeft: 2 }} />
+              )}
+            </View>
 
-          <Text style={styles.freqDesc}>{freq.desc}</Text>
+            <View style={{ flex: 1 }}>
+              <Text numberOfLines={1}>
+                <Text style={[styles.hzText, { color: freq.color }]}>{formatHz(freq.hz)} Hz</Text>
+                <Text style={styles.freqName}> — {freq.name}</Text>
+              </Text>
+            </View>
+          </TouchableOpacity>
 
-          <Text style={styles.naturalSourceLine}>
-            <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>🌿 Doğal / Fiziksel Kaynağı: </Text>
-            {cardGuidance.naturalSource}
-          </Text>
-
-          {isActive && (
-            <>
-              <View style={[styles.intentContainer, { borderColor: freq.color + '45' }]}>
-                <Text style={[styles.intentTitle, { color: freq.color }]}>Odak Niyeti:</Text>
-                <Text style={styles.intentText}>&ldquo;{freq.intent}&rdquo;</Text>
-              </View>
-
-              <View style={styles.guidanceBox}>
-                <Text style={styles.guidanceLine}>
-                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dijital Kapasite: </Text>
-                  {cardGuidance.digitalStatus}
-                </Text>
-                <Text style={[styles.guidanceLine, { marginTop: 4 }]}>
-                  <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>Titreşim Notu: </Text>
-                  {cardGuidance.vibrationNote}
-                </Text>
-              </View>
-            </>
+          {isActive && isPlaying && (
+            <View style={styles.playingIndicator}>
+              <Animated.View
+                style={[
+                  styles.bar,
+                  { backgroundColor: freq.color, height: 12, transform: [{ scaleY: animBar }] },
+                ]}
+              />
+              <Animated.View
+                style={[
+                  styles.bar,
+                  { backgroundColor: freq.color, height: 20, transform: [{ scaleY: animBar }] },
+                ]}
+              />
+              <Animated.View
+                style={[
+                  styles.bar,
+                  { backgroundColor: freq.color, height: 9, transform: [{ scaleY: animBar }] },
+                ]}
+              />
+            </View>
           )}
+
+          <TouchableOpacity
+            activeOpacity={0.8}
+            onPress={() => setOpenInfoId((prev) => (prev === freq.id ? null : freq.id))}
+            style={[styles.infoToggleBtn, isInfoOpen && styles.infoToggleBtnOpen]}
+          >
+            <Text style={[styles.infoToggleText, isInfoOpen && { color: '#FFF' }]}>
+              {isInfoOpen ? 'Kapat' : 'Açıklama'}
+            </Text>
+            <Ionicons
+              name={isInfoOpen ? 'chevron-up' : 'chevron-down'}
+              size={14}
+              color={isInfoOpen ? '#FFF' : 'rgba(255,255,255,0.72)'}
+            />
+          </TouchableOpacity>
         </View>
 
-        {isActive && isPlaying && (
-          <View style={styles.playingIndicator}>
-            <Animated.View
+        {/* Yalnızca "Açıklama" Tıklanınca Açılan Detay Bölmesi */}
+        {isInfoOpen && (
+          <View style={styles.freqExpandedBody}>
+            <View
               style={[
-                styles.bar,
-                { backgroundColor: freq.color, height: 14, transform: [{ scaleY: animBar }] },
+                styles.hwBadge,
+                {
+                  backgroundColor: cardGuidance.badgeBg,
+                  borderColor: cardGuidance.badgeBorder,
+                },
               ]}
-            />
-            <Animated.View
-              style={[
-                styles.bar,
-                { backgroundColor: freq.color, height: 24, transform: [{ scaleY: animBar }] },
-              ]}
-            />
-            <Animated.View
-              style={[
-                styles.bar,
-                { backgroundColor: freq.color, height: 10, transform: [{ scaleY: animBar }] },
-              ]}
-            />
+            >
+              <Text style={[styles.hwBadgeText, { color: cardGuidance.badgeColor }]}>
+                {cardGuidance.badge}
+              </Text>
+            </View>
+
+            <Text style={styles.freqDesc}>{freq.desc}</Text>
+
+            <View style={[styles.intentContainer, { borderColor: freq.color + '45' }]}>
+              <Text style={[styles.intentTitle, { color: freq.color }]}>Odak Niyeti:</Text>
+              <Text style={styles.intentText}>&ldquo;{freq.intent}&rdquo;</Text>
+            </View>
+
+            <View style={styles.guidanceBox}>
+              <Text style={styles.guidanceLine}>
+                <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>🌿 Doğal / Fiziksel Kaynağı: </Text>
+                {cardGuidance.naturalSource}
+              </Text>
+              <Text style={[styles.guidanceLine, { marginTop: 4 }]}>
+                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dijital Kapasite: </Text>
+                {cardGuidance.digitalStatus}
+              </Text>
+              <Text style={[styles.guidanceLine, { marginTop: 4 }]}>
+                <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>Titreşim Notu: </Text>
+                {cardGuidance.vibrationNote}
+              </Text>
+            </View>
           </View>
         )}
-      </TouchableOpacity>
+      </View>
     );
   };
 
@@ -1194,35 +1218,71 @@ const styles = StyleSheet.create({
     lineHeight: 17,
   },
   freqCard: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    padding: 14,
+    flexDirection: 'column',
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     borderRadius: SIZES.radius,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
-    marginBottom: 12,
+    marginBottom: 9,
     backgroundColor: 'rgba(0,0,0,0.45)',
     overflow: 'hidden',
   },
+  freqTopRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  freqPlayTouch: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flex: 1,
+  },
   hzCircle: {
-    width: 46,
-    height: 46,
-    borderRadius: 23,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     borderWidth: 2,
     justifyContent: 'center',
     alignItems: 'center',
-    marginRight: 13,
-    marginTop: 2,
+    marginRight: 11,
+  },
+  infoToggleBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  infoToggleBtnOpen: {
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: 'rgba(255,255,255,0.15)',
+  },
+  infoToggleText: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  freqExpandedBody: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
   },
   freqInfo: {
     flex: 1,
   },
   hzText: {
-    fontSize: 17,
+    fontSize: 15.5,
     fontWeight: '800',
   },
   freqName: {
-    fontSize: 13.5,
+    fontSize: 13,
     color: COLORS.text,
     fontWeight: 'bold',
   },
