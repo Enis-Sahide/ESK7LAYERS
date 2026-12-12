@@ -19,6 +19,7 @@ export default function MobileTummoScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
   const [isActive, setIsActive] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [phase, setPhase] = useState<TummoPhase>('IDLE');
   const [bellowsCount, setBellowsCount] = useState(0);
   const [holdSeconds, setHoldSeconds] = useState<15 | 30 | 45>(30);
@@ -166,6 +167,42 @@ export default function MobileTummoScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#FDBA74" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.accordionTitle}>
+                Hiç Bilmeyenler İçin Tummo Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+              </Text>
+              <Text style={styles.accordionSub}>
+                15 körük nefesi, Vazo Kilidi (Kumbhaka) ve hayati güvenlik uyarıları
+              </Text>
+            </View>
+            <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#FDBA74" />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              <Text style={styles.accordionText}>
+                <Text style={{ color: '#FDBA74', fontWeight: '800' }}>1. Tummo Nedir? </Text>
+                Tibet Vajrayana (Naropa&apos;nın 6 Yogası) geleneğindeki İçsel Ateş tekniğidir. Göbek deliğinin 4 parmak altındaki ısı merkezini uyandırarak bağışıklığı ve iradeyi güçlendirir.{'\n\n'}
+                <Text style={{ color: '#FDE047', fontWeight: '800' }}>2. Adım Adım Uygulama:{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>15 Körük Nefesi:</Text> Dik oturun. Burundan karnı şişirerek güçlü nefes alın, karnı çekerek burundan canlı verin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>Vazo Tutuşu (15/30/45 sn):</Text> 15. nefesi içeride tutun; hafifçe yutkunup diyaframı aşağı bastırın (üst kilit) ve pelvik tabanı yukarı çekin (alt kilit). İki basıncın göbek altında bir vazo gibi birleşip sıcak alevi omurgadan tepeye yükselttiğini imgeleyin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>Yayılım (8 sn):</Text> Kilidi çözüp burundan sakin nefes verirken altın sıcak ışığı tüm hücrelere yayın.{'\n\n'}
+                <Text style={{ color: '#FCA5A5', fontWeight: '800' }}>Hayati Güvenlik Uyarısı: </Text>
+                Yeni başlayanlar 15 sn seçmelidir. Hamileler, yüksek tansiyon, kalp veya epilepsi rahatsızlığı olanlar nefes tutma kilidini uygulamamalıdır. Asla su içinde, ayakta veya araç kullanırken yapmayın!
+              </Text>
+            </View>
+          )}
+        </View>
+
         <BlurView intensity={25} tint="dark" style={styles.guideBox}>
           <Ionicons name="flame" size={20} color="#FB923C" style={{ marginTop: 2 }} />
           <Text style={styles.guideText}>
@@ -287,6 +324,27 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 19, fontWeight: '800', color: '#FDBA74' },
   scroll: { padding: 18, paddingBottom: 60 },
+  accordionWrap: {
+    backgroundColor: 'rgba(20,12,8,0.92)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(251,146,60,0.4)',
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  accordionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(249,115,22,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  accordionSub: { color: 'rgba(254,215,170,0.72)', fontSize: 11, marginTop: 2 },
+  accordionBody: { padding: 13, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  accordionText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 18 },
   guideBox: {
     flexDirection: 'row',
     gap: 10,

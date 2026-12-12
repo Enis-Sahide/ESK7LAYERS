@@ -1022,7 +1022,7 @@ const styles = StyleSheet.create({
     padding: 18,
     alignItems: 'center',
   },
-  topStatsRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 10 },
+  topStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', width: '100%', marginBottom: 12 },
   statPill: {
     color: '#67E8F9',
     fontSize: 11,

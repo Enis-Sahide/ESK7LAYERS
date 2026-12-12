@@ -38,6 +38,7 @@ export default function MobileBoneMarrowScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
   const [zone, setZone] = useState<TargetZone>('spine');
+  const [guideOpen, setGuideOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [phase, setPhase] = useState<MarrowPhase>('IDLE');
   const [progress, setProgress] = useState(0);
@@ -145,6 +146,42 @@ export default function MobileBoneMarrowScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#FDA4AF" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.accordionTitle}>
+                Hiç Bilmeyenler İçin Kemik İliği Nefesi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+              </Text>
+              <Text style={styles.accordionSub}>
+                Xi Sui Jing kökeni, gözenek emilimi ve 6-6-6 Chi presleme adımları
+              </Text>
+            </View>
+            <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#FDA4AF" />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              <Text style={styles.accordionText}>
+                <Text style={{ color: '#FDA4AF', fontWeight: '800' }}>1. Nedir? </Text>
+                Bodhidharma ve Taoist Xi Sui Jing öğretisine dayanan bu teknik, yaşam enerjisini (Chi) deri gözeneklerinden kemik iliğine çekip sıkıştırarak kök hücre ve kan üretim merkezlerini canlandırır.{'\n\n'}
+                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>2. 6-6-6 Döngüsü Nasıl Yapılır?{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>1. Emilim (6 sn Burundan Al):</Text> Avuç içi, ayak tabanı ve deri gözeneklerinden beyaz-altın ışığın seçtiğiniz kemik zarında toplandığını hayal edin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>2. Sıkıştırma (6 sn Nefesi Tut):</Text> Pelvik tabanı hafif çekin ve seçili bölgedeki kasları %40-50 orta güçle kemiğe doğru izometrik sıkarak ışığı kemik iliğine presleyin (kafatası seçiliyse yalnızca dil damağa temas eder).{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>3. Yayılım (6 sn Yumuşak Ver):</Text> Tüm kasları tamamen gevşetip nefes verirken kemik içindeki sıcak yenilenmeyi hissedin.{'\n\n'}
+                <Text style={{ color: '#FDE047', fontWeight: '800' }}>Uyarı: </Text>
+                Baş ve şakaklara kan basıncı bindirmeyin; yüksek tansiyon varsa nefes tutarken aşırı ıkınmadan yalnızca zihinsel odakla uygulayın.
+              </Text>
+            </View>
+          )}
+        </View>
+
         <BlurView intensity={25} tint="dark" style={styles.guideBox}>
           <Ionicons name="water" size={20} color="#FB7185" style={{ marginTop: 2 }} />
           <Text style={styles.guideText}>
@@ -281,6 +318,27 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 19, fontWeight: '800', color: '#FDA4AF' },
   scroll: { padding: 18, paddingBottom: 60 },
+  accordionWrap: {
+    backgroundColor: 'rgba(18,10,14,0.9)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(251,113,133,0.38)',
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  accordionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(244,63,94,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  accordionSub: { color: 'rgba(254,205,211,0.7)', fontSize: 11, marginTop: 2 },
+  accordionBody: { padding: 13, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  accordionText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 18 },
   guideBox: {
     flexDirection: 'row',
     gap: 10,
@@ -312,7 +370,7 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
   },
-  topStatsRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 12 },
+  topStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', width: '100%', marginBottom: 12 },
   statPill: {
     color: '#FDA4AF',
     fontSize: 11,

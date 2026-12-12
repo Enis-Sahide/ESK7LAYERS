@@ -83,6 +83,7 @@ export default function MobileCymaticDhikrScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
   const [selected, setSelected] = useState<CymaticMode>(CYMATIC_MODES[0]);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [breathPhase, setBreathPhase] = useState<'INHALE' | 'HOLD' | 'CHANT'>('INHALE');
   const [phaseProgress, setPhaseProgress] = useState(0);
@@ -198,6 +199,40 @@ export default function MobileCymaticDhikrScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#FDE68A" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.accordionTitle}>
+                Hiç Bilmeyenler İçin Kimatik Zikir Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+              </Text>
+              <Text style={styles.accordionSub}>
+                Kimatik su geometrisi, 4-4-8 Habs-i Dem kalp nefesi ve esma rezonansı
+              </Text>
+            </View>
+            <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#FDE68A" />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              <Text style={styles.accordionText}>
+                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>1. Nedir? </Text>
+                Kimatik (Cymatics) bilimi, saf ses frekanslarının suyu kusursuz geometrik mandalalara dönüştürdüğünü gösterir. Bedenimizin %70&apos;i sudur; Sufi nefesle esmaları göğüs kafesinde titreştirerek okumak hücresel sıvıyı uyumlu geometriye hizalar.{'\n\n'}
+                <Text style={{ color: '#FBBF24', fontWeight: '800' }}>2. 4-4-8 Sufi Kalp Nefesi (Habs-i Dem):{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>4 sn Burundan Al:</Text> Dik oturun, ışığın kalp merkezine (Letaif-i Kalb) dolduğunu hayal edin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>4 sn Kalpte Tut:</Text> Boğazı sıkmadan nefesi kalpte tutup esmanın anlamına odaklanın.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>8 sn Titreştirerek Ver:</Text> Seçtiğiniz esmayı (Hûûû / Yâ Hayyy / Yâ Nûûr...) tok bir ses veya fısıltılı göğüs rezonansıyla 8 sn uzatarak okuyun. (33 devir tam bir halkadır.)
+              </Text>
+            </View>
+          )}
+        </View>
+
         <View style={styles.pillRow}>
           {CYMATIC_MODES.map((m) => (
             <TouchableOpacity
@@ -303,6 +338,27 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 19, fontWeight: '800', color: '#FDE68A' },
   scroll: { padding: 18, paddingBottom: 60 },
+  accordionWrap: {
+    backgroundColor: 'rgba(18,15,8,0.92)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.42)',
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  accordionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(212,175,55,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  accordionSub: { color: 'rgba(253,230,138,0.72)', fontSize: 11, marginTop: 2 },
+  accordionBody: { padding: 13, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  accordionText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 18 },
   pillRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 14 },
   pill: {
     paddingHorizontal: 11,
@@ -334,7 +390,7 @@ const styles = StyleSheet.create({
     padding: 20,
     alignItems: 'center',
   },
-  topStatsRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 12 },
+  topStatsRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'space-between', width: '100%', marginBottom: 12 },
   statPill: {
     color: '#FDE68A',
     fontSize: 11,

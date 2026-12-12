@@ -6,6 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
+import { ANCIENT_BREATH_GUIDES } from '@/src/data/ancientBreathGuides';
 
 const ESOTERIC_BG = require('@/assets/images/esoteric_bg_indigo.webp');
 const { width } = Dimensions.get('window');
@@ -23,11 +24,12 @@ export default function BreathworkScreen() {
   const [timeLeft, setTimeLeft] = useState(0);
   const [cycleCount, setCycleCount] = useState(0);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [isTechDetailOpen, setIsTechDetailOpen] = useState(false);
   
   // Animasyon Değerleri
   const scaleValue = useRef(new Animated.Value(1)).current;
   const opacityValue = useRef(new Animated.Value(0.5)).current;
-  const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const startBreathing = () => {
     setIsActive(true);
@@ -67,7 +69,7 @@ export default function BreathworkScreen() {
     } else if (currentPhase.name.includes('VER')) {
       toScale = 1;
       toOpacity = 0.5;
-    } else if (currentPhase.name === 'TUT') {
+    } else if (currentPhase.name.includes('TUT')) {
       // Eğer bir önceki nefes alma ise büyük tut, nefes verme ise küçük tut
       toScale = index > 0 && selectedTech.phases[index - 1].name.includes('AL') ? 2.5 : 1;
       toOpacity = toScale === 2.5 ? 1 : 0.5;
@@ -136,7 +138,7 @@ export default function BreathworkScreen() {
         <Text style={styles.title}>Nefes Egzersizi</Text>
       </View>
 
-      <View style={styles.content}>
+      <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
         {!isActive && (
           <BlurView intensity={30} tint="dark" style={styles.guideContainer}>
             <TouchableOpacity 
@@ -186,10 +188,66 @@ export default function BreathworkScreen() {
           </View>
         )}
 
-        {/* Seçili Tekniğin Detaylı Talimatı */}
-        <View style={[styles.instructionContainer, isActive && { marginTop: 20 }]}>
-          <Text style={styles.instructionTitle}>{selectedTech.name} Talimatı:</Text>
+        {/* Seçili Tekniğin Detaylı Talimatı + Tıklanınca Açılır Kadim Rehber */}
+        <View style={[styles.instructionContainer, isActive && { marginTop: 14 }]}>
+          <Text style={styles.instructionTitle}>{selectedTech.name} Özeti:</Text>
           <Text style={styles.instructionText}>{selectedTech.instruction}</Text>
+
+          {ANCIENT_BREATH_GUIDES[selectedTech.id] && (
+            <View style={styles.techDetailWrap}>
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => setIsTechDetailOpen((o) => !o)}
+                style={styles.techDetailHeader}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 7 }}>
+                  <Ionicons name="book-outline" size={17} color="#FDE047" />
+                  <Text style={styles.techDetailBtnText}>
+                    Nasıl Yapılır, Kadim Kökeni &amp; Uyarılar ({isTechDetailOpen ? 'Kapat' : 'Tıkla & Oku'})
+                  </Text>
+                </View>
+                <Ionicons
+                  name={isTechDetailOpen ? 'chevron-up' : 'chevron-down'}
+                  size={18}
+                  color="#FDE047"
+                />
+              </TouchableOpacity>
+
+              {isTechDetailOpen && (
+                <View style={styles.techDetailBody}>
+                  <Text style={styles.techDetailLine}>
+                    <Text style={{ color: '#FDE047', fontWeight: '800' }}>📜 Kadim Köken: </Text>
+                    {ANCIENT_BREATH_GUIDES[selectedTech.id].origin}
+                  </Text>
+                  <Text style={styles.techDetailLine}>
+                    <Text style={{ color: '#67E8F9', fontWeight: '800' }}>🧘 Oturuş &amp; Tutuş: </Text>
+                    {ANCIENT_BREATH_GUIDES[selectedTech.id].postureAndMudra}
+                  </Text>
+                  <View style={styles.techStepsBox}>
+                    <Text style={{ color: '#6EE7B7', fontWeight: '800', fontSize: 12, marginBottom: 4 }}>
+                      🌬️ Hiç Bilmeyenler İçin Adım Adım:
+                    </Text>
+                    {ANCIENT_BREATH_GUIDES[selectedTech.id].steps.map((st, idx) => (
+                      <Text key={idx} style={styles.techStepItem}>
+                        {st}
+                      </Text>
+                    ))}
+                  </View>
+                  <Text style={styles.techDetailLine}>
+                    <Text style={{ color: '#C4B5FD', fontWeight: '800' }}>⏱️ Önerilen Süre: </Text>
+                    {ANCIENT_BREATH_GUIDES[selectedTech.id].durationTip}
+                  </Text>
+                  <View style={styles.techCautionBox}>
+                    <Ionicons name="warning-outline" size={15} color="#FDE047" style={{ marginTop: 1 }} />
+                    <Text style={styles.techCautionText}>
+                      <Text style={{ fontWeight: '800', color: '#FEF08A' }}>Dikkat: </Text>
+                      {ANCIENT_BREATH_GUIDES[selectedTech.id].caution}
+                    </Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          )}
         </View>
 
         <View style={styles.animationContainer}>
@@ -225,7 +283,7 @@ export default function BreathworkScreen() {
           <Ionicons name={isActive ? "stop" : "play"} size={24} color="#FFF" style={{ marginRight: 10 }} />
           <Text style={styles.actionBtnText}>{isActive ? "DURDUR" : "BAŞLA"}</Text>
         </TouchableOpacity>
-      </View>
+      </ScrollView>
     </SacredBackground>
   );
 }
@@ -255,9 +313,15 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingTop: 20,
   },
+  scrollBody: {
+    paddingTop: 16,
+    paddingBottom: 48,
+    alignItems: 'center',
+  },
   techSelectionContainer: {
-    height: 120,
-    marginBottom: 20,
+    height: 118,
+    marginBottom: 14,
+    width: '100%',
   },
   techCard: {
     padding: 15,
@@ -284,13 +348,68 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
   instructionContainer: {
-    backgroundColor: 'rgba(0,0,0,0.3)',
+    backgroundColor: 'rgba(0,0,0,0.45)',
     padding: 15,
     borderRadius: SIZES.radius,
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.2)',
-    width: '100%',
-    marginBottom: 20,
+    borderColor: 'rgba(212, 175, 55, 0.25)',
+    width: width - 40,
+    marginBottom: 16,
+  },
+  techDetailWrap: {
+    marginTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    paddingTop: 10,
+  },
+  techDetailHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  techDetailBtnText: {
+    color: '#FDE047',
+    fontSize: 12,
+    fontWeight: '800',
+    flex: 1,
+  },
+  techDetailBody: {
+    marginTop: 10,
+    gap: 8,
+  },
+  techDetailLine: {
+    color: 'rgba(255,255,255,0.86)',
+    fontSize: 12,
+    lineHeight: 17.5,
+  },
+  techStepsBox: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 10,
+    padding: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    gap: 4,
+  },
+  techStepItem: {
+    color: '#F3F4F6',
+    fontSize: 11.8,
+    lineHeight: 17,
+  },
+  techCautionBox: {
+    flexDirection: 'row',
+    gap: 7,
+    backgroundColor: 'rgba(251,191,36,0.12)',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.32)',
+    padding: 9,
+  },
+  techCautionText: {
+    flex: 1,
+    color: 'rgba(254,240,138,0.92)',
+    fontSize: 11.3,
+    lineHeight: 16.5,
   },
   instructionTitle: {
     color: '#FF9500',
@@ -312,10 +431,11 @@ const styles = StyleSheet.create({
     marginBottom: 15,
   },
   animationContainer: {
-    flex: 1,
+    height: 270,
     justifyContent: 'center',
     alignItems: 'center',
     width: width,
+    marginVertical: 6,
   },
   glowCircle: {
     position: 'absolute',
@@ -395,7 +515,7 @@ const styles = StyleSheet.create({
     fontSize: 14,
   },
   guideContainer: {
-    marginHorizontal: 20,
+    width: width - 40,
     marginBottom: 15,
     borderRadius: SIZES.radius,
     borderWidth: 1,

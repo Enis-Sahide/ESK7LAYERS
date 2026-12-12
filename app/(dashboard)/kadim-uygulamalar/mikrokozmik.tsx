@@ -6,6 +6,12 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import Svg, { Path, Circle, G } from 'react-native-svg';
+import { WebView } from 'react-native-webview';
+
+const TONE_HTML = `<!DOCTYPE html><html><head><script>
+let ctx=null;
+function cue(f){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator();const g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,ctx.currentTime);g.gain.setValueAtTime(0.13,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.42);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.42);}catch(e){}}
+</script></head><body></body></html>`;
 
 const { width } = Dimensions.get('window');
 
@@ -15,13 +21,25 @@ if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental
 
 export default function MicrocosmicOrbitScreen() {
   const router = useRouter();
+  const webviewRef = useRef<WebView>(null);
   
   const [isActive, setIsActive] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [phase, setPhase] = useState<'IDLE' | 'INHALE' | 'HOLD_TOP' | 'EXHALE' | 'HOLD_BOTTOM'>('IDLE');
   const [progress, setProgress] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
   const [cycles, setCycles] = useState(0);
   const [soundEnabled, setSoundEnabled] = useState(true);
+  const soundRef = useRef(soundEnabled);
+
+  useEffect(() => {
+    soundRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const playChime = (freq: number) => {
+    if (!soundRef.current) return;
+    webviewRef.current?.injectJavaScript(`cue(${freq});true;`);
+  };
   
   const INHALE_MS = 6000;
   const HOLD_TOP_MS = 2000;
@@ -53,6 +71,7 @@ export default function MicrocosmicOrbitScreen() {
       setPhase('INHALE');
       phaseRef.current = 'INHALE';
       setCycles(0);
+      playChime(432);
     } else {
       if (phaseRef.current === 'INHALE') currentDuration = INHALE_MS;
       if (phaseRef.current === 'HOLD_TOP') currentDuration = HOLD_TOP_MS;
@@ -73,16 +92,20 @@ export default function MicrocosmicOrbitScreen() {
         if (phaseRef.current === 'INHALE') {
           setPhase('HOLD_TOP');
           currentDuration = HOLD_TOP_MS;
+          playChime(528);
         } else if (phaseRef.current === 'HOLD_TOP') {
           setPhase('EXHALE');
           currentDuration = EXHALE_MS;
+          playChime(396);
         } else if (phaseRef.current === 'EXHALE') {
           setPhase('HOLD_BOTTOM');
           currentDuration = HOLD_BOTTOM_MS;
+          playChime(285);
         } else if (phaseRef.current === 'HOLD_BOTTOM') {
           setPhase('INHALE');
           currentDuration = INHALE_MS;
           setCycles(c => c + 1);
+          playChime(432);
         }
       }
 
@@ -97,11 +120,11 @@ export default function MicrocosmicOrbitScreen() {
 
   const getInstruction = () => {
     switch (phase) {
-      case 'IDLE': return 'Hazır olduğunuzda başlatın';
-      case 'INHALE': return 'Nefes Al: Omurgadan yukarı (Yang)';
-      case 'HOLD_TOP': return 'Tut: Tepe çakrada toplayın';
-      case 'EXHALE': return 'Nefes Ver: Göğüsten aşağı (Yin)';
-      case 'HOLD_BOTTOM': return 'Tut: Göbek altında mühürleyin';
+      case 'IDLE': return 'Hazır olduğunuzda Mikrokozmik Yörüngeyi başlatın';
+      case 'INHALE': return 'Burundan Al (6 sn) • Kuyruk Sokumundan Tepeye Çek';
+      case 'HOLD_TOP': return 'Tut (2 sn) • Tepe Çakrada Işığı Topla';
+      case 'EXHALE': return 'Burundan Ver (6 sn) • Boğaz ve Kalpten Göbek Altına İndir';
+      case 'HOLD_BOTTOM': return 'Mühürle (2 sn) • Göbek 3 Parmak Altında Dinlendir';
       default: return '';
     }
   };
@@ -129,6 +152,14 @@ export default function MicrocosmicOrbitScreen() {
 
   return (
     <SacredBackground>
+      <WebView
+        ref={webviewRef}
+        source={{ html: TONE_HTML }}
+        style={{ width: 0, height: 0, opacity: 0 }}
+        originWhitelist={['*']}
+        javaScriptEnabled
+        mediaPlaybackRequiresUserAction={false}
+      />
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
           <Ionicons name="arrow-back" size={28} color={COLORS.primary} />
@@ -150,28 +181,71 @@ export default function MicrocosmicOrbitScreen() {
         
         <View style={styles.textContainer}>
           <Text style={styles.subtitle}>
-            Bedeninizin ana meridyenlerinde "Chi" enerjisini dolaştırın. İçsel simyanın temeli olan bu pratik, hücresel şifayı başlatır.
+            Taoist içsel simyanın temel pratiği: Yaşam enerjisini (Chi) omurga kanalından tepeye yükseltip ön cepheden göbek altına indirerek sinir sistemini şifalandırın.
           </Text>
+        </View>
+
+        {/* Tıklanınca Açılır Başlangıç Rehberi */}
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#93C5FD" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.accordionTitle}>
+                Hiç Bilmeyenler İçin Mikrokozmik Yörünge ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+              </Text>
+              <Text style={styles.accordionSub}>
+                Dil köprüsü sırrı, Du Mai / Ren Mai kanalları ve 6-2-6-2 döngüsü
+              </Text>
+            </View>
+            <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#93C5FD" />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              <Text style={styles.accordionText}>
+                <Text style={{ color: '#93C5FD', fontWeight: '800' }}>1. Nedir? </Text>
+                Taoist Nei Dan öğretisinde omurgadan yükselen Yang (Du Mai) kanalı ile göğüsten inen Yin (Ren Mai) kanalını nefesle birleştirerek enerjiyi tüm bedende dengeli döndürme çalışmasıdır.{'\n\n'}
+                <Text style={{ color: '#C4B5FD', fontWeight: '800' }}>2. Dil Köprüsü (Çok Önemli): </Text>
+                Dik oturun ve çalışma boyunca dilinizin ucunu üst ön dişlerinizin arkasındaki damağa hafifçe değdirin. Bu temas iki ana enerji kanalını birleştiren elektrik anahtarıdır.{'\n\n'}
+                <Text style={{ color: '#FCA5A5', fontWeight: '800' }}>3. Adım Adım Döngü (Sadece Burun Nefesi):{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>6 sn Al:</Text> Işığı kuyruk sokumundan omurgayla başın tepesine çıkarın.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>2 sn Tut:</Text> Tepe çakrada ışığı toplayın.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>6 sn Ver:</Text> Alın, boğaz ve kalpten göbek 3 parmak altına (Alt Dantian) indirin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>2 sn Mühür:</Text> Göbek altında depolayın.{'\n\n'}
+                <Text style={{ color: '#FDE047', fontWeight: '800' }}>Kapanış Kuralı: </Text>
+                Bitirirken ışığı asla başta bırakmayın; son nefes verişle mutlaka göbek altına indirip ellerinizi karnınıza koyarak dinlenin.
+              </Text>
+            </View>
+          )}
         </View>
 
         {/* Warning Alert */}
         <BlurView intensity={20} tint="dark" style={styles.warningCard}>
           <Ionicons name="shield-half-outline" size={24} color={COLORS.primary} style={{ marginRight: 12, marginTop: 2 }} />
           <View style={{ flex: 1 }}>
-            <Text style={styles.warningTitle}>Usta Tavsiyesi:</Text>
+            <Text style={styles.warningTitle}>Canlı Hatırlatma:</Text>
             <Text style={styles.warningText}>
-              Gözlerinizi kapatın. Dilinizi üst damağınıza yapıştırın. Nefes alırken enerjiyi omurganızdan yukarı çekin, nefes verirken göğsünüzden göbek deliğinin 3 parmak altına (Dantian) indirin.
+              Dilinizin ucu üst damakta bağlı kalsın. Sadece burundan alıp verin; bitişte ışığı mutlaka göbek 3 parmak altına indirerek mühürleyin.
             </Text>
           </View>
         </BlurView>
 
         {/* Animation & Timer Container */}
         <BlurView intensity={30} tint="dark" style={styles.visualizerCard}>
-          {isActive && (
+          <View style={styles.topStatsRow}>
             <View style={styles.cycleBadge}>
-              <Text style={styles.cycleText}>{cycles} Tur</Text>
+              <Text style={styles.cycleText}>Tur: {cycles}</Text>
             </View>
-          )}
+            <View style={styles.cycleBadge}>
+              <Text style={[styles.cycleText, { color: '#C4B5FD' }]}>6-2-6-2 Ritim</Text>
+            </View>
+          </View>
 
           {/* Breathing Instruction */}
           <View style={styles.instructionWrapper}>
@@ -325,26 +399,61 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     minHeight: 520,
   },
+  accordionWrap: {
+    backgroundColor: 'rgba(12,18,32,0.9)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(96,165,250,0.38)',
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 13,
+  },
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(96,165,250,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  accordionSub: { color: 'rgba(191,219,254,0.7)', fontSize: 11, marginTop: 2 },
+  accordionBody: {
+    padding: 13,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+  },
+  accordionText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 18 },
+  topStatsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    width: '100%',
+    gap: 8,
+    marginBottom: 8,
+  },
   cycleBadge: {
-    position: 'absolute',
-    top: 20,
-    left: 20,
     backgroundColor: 'rgba(212, 175, 55, 0.15)',
     borderWidth: 1,
-    borderColor: 'rgba(212, 175, 55, 0.4)',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
+    borderColor: 'rgba(212, 175, 55, 0.35)',
+    paddingHorizontal: 12,
+    paddingVertical: 5,
+    borderRadius: 14,
   },
   cycleText: {
     color: COLORS.primary,
     fontWeight: 'bold',
-    fontSize: 13,
+    fontSize: 12,
   },
   instructionWrapper: {
     alignItems: 'center',
-    marginTop: 20,
-    height: 110,
+    marginTop: 6,
+    minHeight: 100,
     justifyContent: 'center',
     width: '100%',
   },

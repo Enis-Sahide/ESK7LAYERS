@@ -17,6 +17,7 @@ function stopTheta(){try{if(osc)osc.stop();if(lfo)lfo.stop();if(ctx)ctx.close();
 export default function MobileSilvaThetaScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [stage, setStage] = useState<SilvaStage>('DESCENT');
   const [descentNum, setDescentNum] = useState(3);
   const [isDescending, setIsDescending] = useState(false);
@@ -101,6 +102,43 @@ export default function MobileSilvaThetaScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#6EE7B7" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.accordionTitle}>
+                Hiç Bilmeyenler İçin Silva Teta Rehberi ({guideOpen ? 'Kapat' : 'Tıkla & Oku'})
+              </Text>
+              <Text style={styles.accordionSub}>
+                20° göz açısı sırrı, 3 Parmak Çapası ve Koyu → Beyaz Çerçeve kodlaması
+              </Text>
+            </View>
+            <Ionicons name={guideOpen ? 'chevron-up' : 'chevron-down'} size={20} color="#6EE7B7" />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              <Text style={styles.accordionText}>
+                <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>1. Nedir? </Text>
+                José Silva protokolüyle beyni stresli Beta dalgasından bilinçaltı kodlamaya açık Alfa/Teta (4–12 Hz) frekansına indirip eski blokajı silme ve yeni gerçekliği mühürleme tekniğidir.{'\n\n'}
+                <Text style={{ color: '#67E8F9', fontWeight: '800' }}>2. İki Fiziksel Anahtar:{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>20° Yukarı Bakış:</Text> Gözler kapalıyken göz kürelerinizi hafifçe kaş ortasına (20° yukarı) yönlendirin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>3 Parmak Çapası:</Text> Başparmak, işaret ve orta parmak uçlarınızı birleştirin.{'\n\n'}
+                <Text style={{ color: '#A7F3D0', fontWeight: '800' }}>3. Adım Adım Akış:{'\n'}</Text>
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>3-2-1 İniş:</Text> Her sayıda derin burun nefesiyle 3&apos;te bedeni, 2&apos;de duyguları, 1&apos;de zihni gevşetin.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>Koyu Çerçeve & Mavi Lazer:</Text> Silmek istediğiniz kalıbı yazıp mavi ışık lazeriyle çözündürün.{'\n'}
+                • <Text style={{ color: '#FFF', fontWeight: '700' }}>Sol Beyaz Çerçeve:</Text> Zihin ekranında sola kaydırıp yeni sağlıklı gerçekliği şimdiki zamanda gerçekleşmiş gibi yazarak mühürleyin.
+              </Text>
+            </View>
+          )}
+        </View>
+
         <View style={styles.stepBar}>
           {[
             { k: 'DESCENT', t: '1. 3-2-1 İniş' },
@@ -242,6 +280,27 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 19, fontWeight: '800', color: '#6EE7B7' },
   scroll: { padding: 18, paddingBottom: 60 },
+  accordionWrap: {
+    backgroundColor: 'rgba(8,18,15,0.92)',
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.38)',
+    marginBottom: 14,
+    overflow: 'hidden',
+  },
+  accordionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 13 },
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(16,185,129,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitle: { color: '#FFF', fontSize: 13, fontWeight: '800' },
+  accordionSub: { color: 'rgba(167,243,208,0.72)', fontSize: 11, marginTop: 2 },
+  accordionBody: { padding: 13, borderTopWidth: 1, borderTopColor: 'rgba(255,255,255,0.1)' },
+  accordionText: { color: 'rgba(255,255,255,0.85)', fontSize: 12, lineHeight: 18 },
   stepBar: { flexDirection: 'row', gap: 6, marginBottom: 16 },
   stepPill: {
     flex: 1,
