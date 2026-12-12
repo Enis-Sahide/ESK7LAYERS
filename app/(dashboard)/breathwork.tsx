@@ -9,10 +9,12 @@ import {
   Easing,
   Dimensions,
   ScrollView,
+  BackHandler,
 } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
+import { WebView } from 'react-native-webview';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
 import { useProgress } from '@/src/context/ProgressContext';
@@ -21,11 +23,15 @@ import { ANCIENT_BREATH_GUIDES } from '@/src/data/ancientBreathGuides';
 
 const { width } = Dimensions.get('window');
 
+const TONE_HTML = `<!DOCTYPE html><html><head><script>
+let ctx=null;
+function cue(f){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!ctx)ctx=new C();if(ctx.state==='suspended')ctx.resume();const o=ctx.createOscillator();const g=ctx.createGain();o.type='sine';o.frequency.setValueAtTime(f,ctx.currentTime);g.gain.setValueAtTime(0.13,ctx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+0.4);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+0.4);}catch(e){}}
+</script></head><body></body></html>`;
+
 interface MobileLabMeta {
   id: string;
   title: string;
   subtitle: string;
-  desc: string;
   requiredRole: 'apprentice' | 'journeyman' | 'master';
   route: string;
   color: string;
@@ -37,7 +43,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'organ-sesleri',
     title: '6 Şifalı Organ Sesi (Liu Zi Jue)',
     subtitle: 'İnteraktif Taoist Organ & Duygu Laboratuvarı',
-    desc: 'Akciğer, böbrek, karaciğer, kalp ve midedeki duygusal toksinleri 6 fonetik fısıltı ve İçsel Gülümseme ile temizleyin.',
     requiredRole: 'apprentice',
     route: '/(dashboard)/kadim-uygulamalar/organ-sesleri',
     color: '#2DD4BF',
@@ -47,7 +52,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'tummo',
     title: 'Tummo (İçsel Ateş & Vazo Nefesi)',
     subtitle: 'İnteraktif Tibet Termogenez & Kumbhaka',
-    desc: '15 diyafram körük nefesi ve Vazo Kilidi (15/30/45 sn) ile Alt Dantian ateşini merkez kanalda yükseltin.',
     requiredRole: 'journeyman',
     route: '/(dashboard)/kadim-uygulamalar/tummo',
     color: '#FB923C',
@@ -57,7 +61,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'mikrokozmik',
     title: 'Mikrokozmik Yörünge',
     subtitle: 'İnteraktif Du Mai & Ren Mai Meridyen Döngüsü',
-    desc: 'Yükselen yaşam enerjisini dil köprüsü üzerinden omurga ve ön göğüs meridyenlerinde döndürüp mühürleyin.',
     requiredRole: 'journeyman',
     route: '/(dashboard)/kadim-uygulamalar/mikrokozmik',
     color: '#60A5FA',
@@ -67,7 +70,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'bone-marrow',
     title: 'Kemik İliği Nefesi (Xi Sui Jing)',
     subtitle: 'İnteraktif Gözenek Emilimi & Chi Presleme',
-    desc: 'Avuç içi, ayak tabanı ve gözeneklerden çekilen ışığı omurga, kol-bacak kemikleri ve kristal saraya presleyin.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/bone-marrow',
     color: '#FB7185',
@@ -77,7 +79,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'epifiz-pompa',
     title: 'Epifiz Kristal Pompa (Maha Bandha)',
     subtitle: 'İnteraktif Üçlü Kilit & Epifiz Aktivasyonu',
-    desc: 'Kök, Karın ve Boğaz üçlü kilidiyle omurga sıvısı basıncını yükselterek Epifiz kristallerini (852 & 963 Hz) ateşleyin.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/epifiz-pompa',
     color: '#A78BFA',
@@ -87,7 +88,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'silva',
     title: 'Silva Teta Zihin Ekranı',
     subtitle: 'İnteraktif 6 Hz Teta İnişi & Zihin Aynası',
-    desc: '20° göz açısı ve 3-2-1 inişiyle eski blokajı mavi lazerle silip beyaz çerçevede yeni gerçekliği mühürleyin.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/silva',
     color: '#34D399',
@@ -97,7 +97,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'rahmani',
     title: 'Kimatik Zikir & Sufi Nefes',
     subtitle: 'İnteraktif Habs-i Dem & Chladni Su Geometrisi',
-    desc: '4-4-8 Sufi kalp nefesi ve çakra frekanslı esmalarla hücresel suyun geometrisini simetrik mandalalara hizalayın.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/rahmani',
     color: '#D4AF37',
@@ -107,7 +106,6 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     id: 'merkaba',
     title: '3D Merkaba Uyanışı',
     subtitle: 'İnteraktif Dişil / Eril Yıldız Tetrahedron',
-    desc: 'Cinsiyet kutbunuza uygun 3D Yıldız Tetrahedron yönelimi, 18 nefes protokolü ve 34/21 Fibonacci ışık aracı.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/merkaba',
     color: '#22D3EE',
@@ -159,71 +157,117 @@ const TIER_GROUPS: Array<{
 
 export default function BreathworkScreen() {
   const router = useRouter();
+  const webviewRef = useRef<WebView>(null);
   const { role } = useProgress();
   const userLevel = ROLE_LEVELS[role] ?? 0;
 
   const { data: techData } = useContent<any[]>('/api/content/breathwork?v=2');
   const TECHNIQUES = techData ?? [];
 
-  const scrollRef = useRef<ScrollView>(null);
+  const [activeTech, setActiveTech] = useState<any>(null);
   const [isActive, setIsActive] = useState(false);
   const isActiveRef = useRef(false);
-  const [selectedTech, setSelectedTech] = useState<any>(null);
   const [phase, setPhase] = useState('HAZIR');
+  const [phaseIdx, setPhaseIdx] = useState(0);
   const [timeLeft, setTimeLeft] = useState(0);
   const [cycleCount, setCycleCount] = useState(0);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isTechDetailOpen, setIsTechDetailOpen] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(true);
 
+  const soundRef = useRef(soundEnabled);
   const scaleValue = useRef(new Animated.Value(1)).current;
-  const opacityValue = useRef(new Animated.Value(0.5)).current;
+  const opacityValue = useRef(new Animated.Value(0.45)).current;
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const startBreathing = () => {
-    if (!selectedTech) return;
-    setIsActive(true);
-    isActiveRef.current = true;
-    setCycleCount(0);
-    runPhase(0);
+  useEffect(() => {
+    soundRef.current = soundEnabled;
+  }, [soundEnabled]);
+
+  const playCue = (phaseName: string) => {
+    if (!soundRef.current) return;
+    const freq = phaseName.includes('AL')
+      ? 432
+      : phaseName.includes('TUT')
+      ? 528
+      : phaseName.includes('VER')
+      ? 396
+      : 285;
+    webviewRef.current?.injectJavaScript(`cue(${freq});true;`);
   };
 
   const stopBreathing = () => {
     setIsActive(false);
     isActiveRef.current = false;
     setPhase('HAZIR');
-    setTimeLeft(0);
+    setPhaseIdx(0);
+    setTimeLeft(activeTech ? activeTech.phases[0].time : 0);
     if (timerRef.current) clearTimeout(timerRef.current);
-    Animated.timing(scaleValue, { toValue: 1, duration: 700, useNativeDriver: true }).start();
-    Animated.timing(opacityValue, { toValue: 0.5, duration: 700, useNativeDriver: true }).start();
+    Animated.timing(scaleValue, { toValue: 1, duration: 400, useNativeDriver: true }).start();
+    Animated.timing(opacityValue, { toValue: 0.45, duration: 400, useNativeDriver: true }).start();
   };
 
-  const runPhase = (index: number) => {
-    if (!isActiveRef.current || !selectedTech) return;
+  const openTechScreen = (tech: any) => {
+    stopBreathing();
+    setActiveTech(tech);
+    setPhase('HAZIR');
+    setPhaseIdx(0);
+    setTimeLeft(tech.phases[0].time);
+    setCycleCount(0);
+    setIsTechDetailOpen(false);
+  };
 
-    if (index >= selectedTech.phases.length) {
+  const closeTechScreen = () => {
+    stopBreathing();
+    setActiveTech(null);
+    setCycleCount(0);
+  };
+
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (activeTech) {
+        closeTechScreen();
+        return true;
+      }
+      return false;
+    });
+    return () => sub.remove();
+  }, [activeTech]);
+
+  const startBreathing = () => {
+    if (!activeTech) return;
+    setIsActive(true);
+    isActiveRef.current = true;
+    runPhase(0, activeTech);
+  };
+
+  const runPhase = (index: number, techObj: any) => {
+    if (!isActiveRef.current || !techObj) return;
+
+    if (index >= techObj.phases.length) {
       setCycleCount((prev) => prev + 1);
       index = 0;
     }
 
-    const currentPhase = selectedTech.phases[index];
+    const currentPhase = techObj.phases[index];
+    setPhaseIdx(index);
     setPhase(currentPhase.name);
     setTimeLeft(currentPhase.time);
+    playCue(currentPhase.name);
 
+    // Kompakt, zarif nefes genleşmesi (taşma yapmayan 1.0 -> 1.25 aralığı)
     let toScale = 1;
-    let toOpacity = 0.5;
+    let toOpacity = 0.45;
 
     if (currentPhase.name.includes('AL')) {
-      toScale = 2.35;
-      toOpacity = 1;
+      toScale = 1.26;
+      toOpacity = 0.95;
     } else if (currentPhase.name.includes('VER')) {
       toScale = 1;
-      toOpacity = 0.5;
+      toOpacity = 0.45;
     } else if (currentPhase.name.includes('TUT')) {
-      toScale = index > 0 && selectedTech.phases[index - 1].name.includes('AL') ? 2.35 : 1;
-      toOpacity = toScale === 2.35 ? 1 : 0.5;
-    } else {
-      toScale = 1;
-      toOpacity = 0.5;
+      toScale = index > 0 && techObj.phases[index - 1].name.includes('AL') ? 1.26 : 1;
+      toOpacity = toScale === 1.26 ? 0.95 : 0.45;
     }
 
     Animated.parallel([
@@ -241,7 +285,7 @@ export default function BreathworkScreen() {
     ]).start();
 
     timerRef.current = setTimeout(() => {
-      if (isActiveRef.current) runPhase(index + 1);
+      if (isActiveRef.current) runPhase(index + 1, techObj);
     }, currentPhase.time * 1000);
   };
 
@@ -255,17 +299,12 @@ export default function BreathworkScreen() {
 
   useEffect(() => {
     return () => {
-      stopBreathing();
+      if (timerRef.current) clearTimeout(timerRef.current);
+      isActiveRef.current = false;
     };
   }, []);
 
-  useEffect(() => {
-    if (!selectedTech && TECHNIQUES.length > 0) {
-      setSelectedTech(TECHNIQUES[0]);
-    }
-  }, [techData]);
-
-  if (!selectedTech) {
+  if (TECHNIQUES.length === 0) {
     return (
       <SacredBackground>
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
@@ -275,116 +314,83 @@ export default function BreathworkScreen() {
     );
   }
 
-  return (
-    <SacredBackground>
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
-          <Ionicons name="arrow-back" size={26} color={COLORS.primary} />
-        </TouchableOpacity>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.title}>Nefes &amp; İçsel Simya</Text>
-          <Text style={styles.headerSub}>4 İnisiyasyon Kademesi • 19 Kadim Pratik</Text>
-        </View>
-      </View>
+  // ── ODAKLANMIŞ AYRI PRANAYAMA UYGULAMA EKRANI ───────────────────────
+  if (activeTech) {
+    const guide = ANCIENT_BREATH_GUIDES[activeTech.id];
 
-      <ScrollView
-        ref={scrollRef}
-        contentContainerStyle={styles.scrollBody}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Genel Hatırlatmalar */}
-        {!isActive && (
-          <BlurView intensity={30} tint="dark" style={styles.guideContainer}>
-            <TouchableOpacity
-              style={styles.guideHeader}
-              onPress={() => setIsGuideOpen(!isGuideOpen)}
-              activeOpacity={0.8}
-            >
-              <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
-                <Ionicons
-                  name="information-circle-outline"
-                  size={20}
-                  color="#FF9500"
-                  style={{ marginRight: 8 }}
-                />
-                <Text style={styles.guideTitle}>Nefes ve Enerji Çalışması Kuralları</Text>
-              </View>
-              <Ionicons
-                name={isGuideOpen ? 'chevron-up' : 'chevron-down'}
-                size={18}
-                color={COLORS.textMuted}
-              />
-            </TouchableOpacity>
+    return (
+      <SacredBackground>
+        <WebView
+          ref={webviewRef}
+          source={{ html: TONE_HTML }}
+          style={{ width: 0, height: 0, opacity: 0 }}
+          originWhitelist={['*']}
+          javaScriptEnabled
+          mediaPlaybackRequiresUserAction={false}
+        />
 
-            {isGuideOpen && (
-              <View style={styles.guideContent}>
-                <Text style={styles.guideText}>
-                  • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Ortam:</Text> Sessiz, temiz ve havalandırılmış bir oda seçin.
-                </Text>
-                <Text style={styles.guideText}>
-                  • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Dik Omurga &amp; Dil:</Text> Omurganız dik olsun; aksi belirtilmedikçe dil ucu üst damağa hafifçe değsin.
-                </Text>
-                <Text style={styles.guideText}>
-                  • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Açlık:</Text> Karın pompası ve kilit içeren pratikleri aç karnına veya yemekten 2 saat sonra yapın.
-                </Text>
-                <Text style={styles.guideText}>
-                  • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Güvenlik:</Text> Baş dönmesi hissettiğinizde zorlamayın, doğal nefese dönün.
-                </Text>
-              </View>
-            )}
-          </BlurView>
-        )}
-
-        {/* Aktif Pranayama Oynatıcı Kartı */}
-        <View style={styles.playerCard}>
-          <View style={styles.playerTopRow}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.activeBadge}>AKTİF PRANAYAMA SEÇİMİ</Text>
-              <Text style={styles.activeTechName}>{selectedTech.name}</Text>
-              <Text style={styles.activeTechDesc}>{selectedTech.desc}</Text>
-            </View>
-            {isActive && (
-              <View style={styles.cyclePill}>
-                <Text style={styles.cyclePillText}>Tur: {cycleCount}</Text>
-              </View>
-            )}
+        <View style={styles.labHeader}>
+          <TouchableOpacity onPress={closeTechScreen} style={styles.iconBtn}>
+            <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
+          </TouchableOpacity>
+          <View style={{ flex: 1, alignItems: 'center', paddingHorizontal: 8 }}>
+            <Text style={styles.labHeaderTitle} numberOfLines={1}>
+              {activeTech.name}
+            </Text>
+            <Text style={styles.labHeaderSub} numberOfLines={1}>
+              {activeTech.desc}
+            </Text>
           </View>
+          <TouchableOpacity onPress={() => setSoundEnabled((s) => !s)} style={styles.iconBtn}>
+            <Ionicons
+              name={soundEnabled ? 'volume-high' : 'volume-mute'}
+              size={22}
+              color="#FDE68A"
+            />
+          </TouchableOpacity>
+        </View>
 
-          {ANCIENT_BREATH_GUIDES[selectedTech.id] && (
-            <View style={styles.techDetailWrap}>
+        <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
+          {guide && (
+            <View style={styles.accordionWrap}>
               <TouchableOpacity
                 activeOpacity={0.85}
                 onPress={() => setIsTechDetailOpen((o) => !o)}
-                style={styles.techDetailHeader}
+                style={styles.accordionHeader}
               >
-                <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, gap: 7 }}>
-                  <Ionicons name="book-outline" size={16} color="#FDE68A" />
-                  <Text style={styles.techDetailBtnText}>
-                    Nasıl Yapılır, Kadim Kökeni &amp; Uyarılar ({isTechDetailOpen ? 'Kapat' : 'Oku'})
+                <View style={styles.accordionIconBox}>
+                  <Ionicons name="book-outline" size={18} color="#FDE68A" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.accordionTitle}>
+                    Uygulama Protokolü &amp; Uyarılar ({isTechDetailOpen ? 'Kapat' : 'Tıkla & Oku'})
+                  </Text>
+                  <Text style={styles.accordionSub}>
+                    Kadim köken, el/dil duruşu ve adım adım uygulama sırası
                   </Text>
                 </View>
                 <Ionicons
                   name={isTechDetailOpen ? 'chevron-up' : 'chevron-down'}
-                  size={18}
+                  size={20}
                   color="#FDE68A"
                 />
               </TouchableOpacity>
 
               {isTechDetailOpen && (
-                <View style={styles.techDetailBody}>
+                <View style={styles.accordionBody}>
                   <Text style={styles.techDetailLine}>
                     <Text style={{ color: '#FDE68A', fontWeight: '800' }}>📜 Kadim Köken: </Text>
-                    {ANCIENT_BREATH_GUIDES[selectedTech.id].origin}
+                    {guide.origin}
                   </Text>
                   <Text style={styles.techDetailLine}>
                     <Text style={{ color: '#FDE68A', fontWeight: '800' }}>🧘 Oturuş &amp; Tutuş: </Text>
-                    {ANCIENT_BREATH_GUIDES[selectedTech.id].postureAndMudra}
+                    {guide.postureAndMudra}
                   </Text>
                   <View style={styles.techStepsBox}>
                     <Text style={{ color: '#FDE68A', fontWeight: '800', fontSize: 12, marginBottom: 4 }}>
                       🌬️ Adım Adım Uygulama Protokolü:
                     </Text>
-                    {ANCIENT_BREATH_GUIDES[selectedTech.id].steps.map((st, idx) => (
+                    {guide.steps.map((st, idx) => (
                       <Text key={idx} style={styles.techStepItem}>
                         {st}
                       </Text>
@@ -392,13 +398,13 @@ export default function BreathworkScreen() {
                   </View>
                   <Text style={styles.techDetailLine}>
                     <Text style={{ color: '#FDE68A', fontWeight: '800' }}>⏱️ Önerilen Süre: </Text>
-                    {ANCIENT_BREATH_GUIDES[selectedTech.id].durationTip}
+                    {guide.durationTip}
                   </Text>
                   <View style={styles.techCautionBox}>
                     <Ionicons name="warning-outline" size={15} color="#FDE68A" style={{ marginTop: 1 }} />
                     <Text style={styles.techCautionText}>
                       <Text style={{ fontWeight: '800', color: '#FEF08A' }}>Dikkat: </Text>
-                      {ANCIENT_BREATH_GUIDES[selectedTech.id].caution}
+                      {guide.caution}
                     </Text>
                   </View>
                 </View>
@@ -406,188 +412,265 @@ export default function BreathworkScreen() {
             </View>
           )}
 
-          <View style={styles.animationContainer}>
-            <Animated.View
-              style={[
-                styles.glowCircle,
-                {
-                  transform: [{ scale: scaleValue }],
-                  opacity: opacityValue,
-                },
-              ]}
-            />
-            <View style={styles.centerCircle}>
-              <Text style={styles.phaseText}>{phase}</Text>
-              {isActive && <Text style={styles.timerText}>{timeLeft}</Text>}
-            </View>
-          </View>
-
-          <TouchableOpacity
-            style={[styles.actionBtn, isActive ? styles.stopBtn : styles.startBtn]}
-            onPress={isActive ? stopBreathing : startBreathing}
-            activeOpacity={0.85}
-          >
-            <Ionicons
-              name={isActive ? 'stop' : 'play'}
-              size={22}
-              color="#FFF"
-              style={{ marginRight: 8 }}
-            />
-            <Text style={styles.actionBtnText}>
-              {isActive ? 'DURDUR' : `${selectedTech.name.toUpperCase()} BAŞLAT`}
-            </Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* 4 İnisiyasyon Kademesi Altında Tüm 19 Pratik (Seçenek A) */}
-        {!isActive && (
-          <View style={styles.tiersWrapper}>
-            {TIER_GROUPS.map((tier) => {
-              const tierTechs = TECHNIQUES.filter((t) => (t.requiredRole || 'free') === tier.key);
-              const tierLabs = INTERACTIVE_LABS.filter((l) => l.requiredRole === tier.key);
-              const hasTierAccess = tier.minLevel === 0 || userLevel >= tier.minLevel;
-
-              if (tierTechs.length === 0 && tierLabs.length === 0) return null;
-
-              return (
-                <View key={tier.key} style={styles.tierSection}>
-                  <View style={[styles.tierHeaderBox, { borderColor: `${tier.color}55` }]}>
-                    <View style={styles.tierBadgeRow}>
-                      <Text style={[styles.tierBadgeText, { color: tier.color }]}>{tier.badge}</Text>
-                      <Text style={styles.tierStatusText}>
-                        {hasTierAccess ? '✓ Açık' : '🔒 Kilitli'}
-                      </Text>
-                    </View>
-                    <Text style={styles.tierTitle}>{tier.title}</Text>
-                  </View>
-
-                  {/* Bu Kademedeki Pranayama Nefes Kartları */}
-                  {tierTechs.map((tech) => {
-                    const isSelected = selectedTech?.id === tech.id;
-                    return (
-                      <TouchableOpacity
-                        key={tech.id}
-                        activeOpacity={0.85}
-                        onPress={() => {
-                          if (!hasTierAccess) {
-                            router.push('/(dashboard)/seviyeler');
-                            return;
-                          }
-                          setSelectedTech(tech);
-                          setIsTechDetailOpen(false);
-                          scrollRef.current?.scrollTo({ y: 0, animated: true });
-                        }}
-                        style={[
-                          styles.practiceCard,
-                          isSelected && styles.practiceCardSelected,
-                          !hasTierAccess && { opacity: 0.78 },
-                        ]}
-                      >
-                        <View style={styles.cardHeaderRow}>
-                          <View style={styles.cardIconCircle}>
-                            <Ionicons name="leaf-outline" size={20} color="#FF9500" />
-                          </View>
-                          <View style={{ flex: 1 }}>
-                            <Text style={styles.cardTitle}>{tech.name}</Text>
-                            <Text style={styles.cardSub}>{tech.desc}</Text>
-                          </View>
-                          {hasTierAccess ? (
-                            <View
-                              style={[
-                                styles.selectBadge,
-                                isSelected && { backgroundColor: '#FF9500' },
-                              ]}
-                            >
-                              <Text
-                                style={[
-                                  styles.selectBadgeText,
-                                  isSelected && { color: '#000' },
-                                ]}
-                              >
-                                {isSelected ? 'Seçili' : 'Seç'}
-                              </Text>
-                            </View>
-                          ) : (
-                            <Ionicons name="lock-closed" size={18} color="#F87171" />
-                          )}
-                        </View>
-
-                        <View style={styles.phaseChipsRow}>
-                          {tech.phases.map((p: any, idx: number) => (
-                            <View key={idx} style={styles.phaseChip}>
-                              <Text style={styles.phaseChipText}>
-                                {p.name} {p.time}s
-                              </Text>
-                            </View>
-                          ))}
-                        </View>
-
-                        {!hasTierAccess && (
-                          <Text style={styles.lockedHint}>
-                            🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
-                          </Text>
-                        )}
-                      </TouchableOpacity>
-                    );
-                  })}
-
-                  {/* Bu Kademedeki İnteraktif Simya Laboratuvarları */}
-                  {tierLabs.map((lab) => (
-                    <TouchableOpacity
-                      key={lab.id}
-                      activeOpacity={0.85}
-                      onPress={() => {
-                        if (!hasTierAccess) {
-                          router.push('/(dashboard)/seviyeler');
-                          return;
-                        }
-                        router.push(lab.route as any);
-                      }}
+          {/* Kompakt Oynatıcı Kartı */}
+          <View style={styles.focusedPlayerCard}>
+            <View style={styles.topStatsRow}>
+              <Text style={styles.statPill}>Tamamlanan Tur: {cycleCount}</Text>
+              <View style={styles.phaseChipsRow}>
+                {activeTech.phases.map((p: any, idx: number) => (
+                  <View
+                    key={idx}
+                    style={[
+                      styles.phaseChip,
+                      isActive && idx === phaseIdx && styles.phaseChipActive,
+                    ]}
+                  >
+                    <Text
                       style={[
-                        styles.labItemCard,
-                        { borderColor: `${lab.color}66` },
-                        !hasTierAccess && { opacity: 0.8 },
+                        styles.phaseChipText,
+                        isActive && idx === phaseIdx && { color: '#000', fontWeight: '900' },
                       ]}
                     >
-                      <View style={styles.cardHeaderRow}>
-                        <View
-                          style={[
-                            styles.cardIconCircle,
-                            { backgroundColor: `${lab.color}22`, borderColor: `${lab.color}55` },
-                          ]}
-                        >
-                          <Ionicons name={lab.icon} size={21} color={lab.color} />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Text style={[styles.labTagText, { color: lab.color }]}>
-                            ✨ İNTERAKTİF LABORATUVAR
-                          </Text>
-                          <Text style={styles.cardTitle}>{lab.title}</Text>
-                          <Text style={[styles.cardSub, { color: lab.color }]}>{lab.subtitle}</Text>
-                        </View>
-                        {hasTierAccess ? (
-                          <Ionicons name="arrow-forward-circle" size={26} color={lab.color} />
-                        ) : (
-                          <Ionicons name="lock-closed" size={19} color="#F87171" />
-                        )}
-                      </View>
+                      {p.name} {p.time}s
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
 
-                      {hasTierAccess ? (
-                        <Text style={[styles.labEnterHint, { color: lab.color }]}>
-                          Laboratuvara Gir →
-                        </Text>
-                      ) : (
-                        <Text style={styles.lockedHint}>
-                          🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
-                        </Text>
-                      )}
-                    </TouchableOpacity>
-                  ))}
-                </View>
-              );
-            })}
+            <Text style={styles.focusedPhaseTitle}>
+              {!isActive ? 'Hazır Olduğunuzda Başlatın' : phase}
+            </Text>
+
+            {/* Kompakt & Zarif Kutsal Halka Nefes Küresi (170px) */}
+            <View style={styles.compactOrbWrap}>
+              <Animated.View
+                style={[
+                  styles.outerRing,
+                  {
+                    transform: [{ scale: scaleValue }],
+                    opacity: opacityValue,
+                  },
+                ]}
+              />
+              <Animated.View
+                style={[
+                  styles.compactOrbCore,
+                  {
+                    transform: [{ scale: scaleValue }],
+                  },
+                ]}
+              >
+                <Text style={styles.orbPhaseLabel}>{isActive ? phase : 'SÜRE'}</Text>
+                <Text style={styles.orbTimerText}>
+                  {timeLeft}
+                  <Text style={{ fontSize: 12, color: 'rgba(255,255,255,0.6)' }}> sn</Text>
+                </Text>
+              </Animated.View>
+            </View>
+
+            <View style={styles.controlsRow}>
+              <TouchableOpacity
+                style={styles.roundPlayBtn}
+                onPress={isActive ? stopBreathing : startBreathing}
+                activeOpacity={0.85}
+              >
+                <Ionicons name={isActive ? 'pause' : 'play'} size={28} color="#000" />
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={styles.roundResetBtn}
+                onPress={() => {
+                  stopBreathing();
+                  setCycleCount(0);
+                }}
+                activeOpacity={0.85}
+              >
+                <Ionicons name="refresh" size={21} color="#FFF" />
+              </TouchableOpacity>
+            </View>
           </View>
-        )}
+        </ScrollView>
+      </SacredBackground>
+    );
+  }
+
+  // ── 4 KADEMELİ ANA LİSTE EKRANI ─────────────────────────────────────
+  return (
+    <SacredBackground>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.backBtn}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <View style={{ flex: 1 }}>
+          <Text style={styles.title}>Nefes &amp; İçsel Simya</Text>
+          <Text style={styles.headerSub}>4 İnisiyasyon Kademesi • 19 Kadim Pratik</Text>
+        </View>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scrollBody} showsVerticalScrollIndicator={false}>
+        <BlurView intensity={30} tint="dark" style={styles.guideContainer}>
+          <TouchableOpacity
+            style={styles.guideHeader}
+            onPress={() => setIsGuideOpen(!isGuideOpen)}
+            activeOpacity={0.8}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1 }}>
+              <Ionicons
+                name="information-circle-outline"
+                size={20}
+                color="#FF9500"
+                style={{ marginRight: 8 }}
+              />
+              <Text style={styles.guideTitle}>Nefes ve Enerji Çalışması Kuralları</Text>
+            </View>
+            <Ionicons
+              name={isGuideOpen ? 'chevron-up' : 'chevron-down'}
+              size={18}
+              color={COLORS.textMuted}
+            />
+          </TouchableOpacity>
+
+          {isGuideOpen && (
+            <View style={styles.guideContent}>
+              <Text style={styles.guideText}>
+                • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Ortam:</Text> Sessiz, temiz ve havalandırılmış bir oda seçin.
+              </Text>
+              <Text style={styles.guideText}>
+                • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Dik Omurga &amp; Dil:</Text> Omurganız dik olsun; aksi belirtilmedikçe dil ucu üst damağa hafifçe değsin.
+              </Text>
+              <Text style={styles.guideText}>
+                • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Açlık:</Text> Karın pompası ve kilit içeren pratikleri aç karnına veya yemekten 2 saat sonra yapın.
+              </Text>
+              <Text style={styles.guideText}>
+                • <Text style={{ fontWeight: 'bold', color: '#FFF' }}>Güvenlik:</Text> Baş dönmesi hissettiğinizde zorlamayın, doğal nefese dönün.
+              </Text>
+            </View>
+          )}
+        </BlurView>
+
+        <View style={styles.tiersWrapper}>
+          {TIER_GROUPS.map((tier) => {
+            const tierTechs = TECHNIQUES.filter((t) => (t.requiredRole || 'free') === tier.key);
+            const tierLabs = INTERACTIVE_LABS.filter((l) => l.requiredRole === tier.key);
+            const hasTierAccess = tier.minLevel === 0 || userLevel >= tier.minLevel;
+
+            if (tierTechs.length === 0 && tierLabs.length === 0) return null;
+
+            return (
+              <View key={tier.key} style={styles.tierSection}>
+                <View style={[styles.tierHeaderBox, { borderColor: `${tier.color}55` }]}>
+                  <View style={styles.tierBadgeRow}>
+                    <Text style={[styles.tierBadgeText, { color: tier.color }]}>{tier.badge}</Text>
+                    <Text style={styles.tierStatusText}>
+                      {hasTierAccess ? '✓ Açık' : '🔒 Kilitli'}
+                    </Text>
+                  </View>
+                  <Text style={styles.tierTitle}>{tier.title}</Text>
+                </View>
+
+                {/* Pranayama Nefes Kartları (Tıklayınca Ayrı Ekranda Açılır) */}
+                {tierTechs.map((tech) => (
+                  <TouchableOpacity
+                    key={tech.id}
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      if (!hasTierAccess) {
+                        router.push('/(dashboard)/seviyeler');
+                        return;
+                      }
+                      openTechScreen(tech);
+                    }}
+                    style={[styles.practiceCard, !hasTierAccess && { opacity: 0.8 }]}
+                  >
+                    <View style={styles.cardHeaderRow}>
+                      <View style={styles.cardIconCircle}>
+                        <Ionicons name="leaf-outline" size={20} color="#FF9500" />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.cardTitle}>{tech.name}</Text>
+                        <Text style={styles.cardSub}>{tech.desc}</Text>
+                      </View>
+                      {hasTierAccess ? (
+                        <Ionicons name="arrow-forward-circle" size={25} color="#FF9500" />
+                      ) : (
+                        <Ionicons name="lock-closed" size={18} color="#F87171" />
+                      )}
+                    </View>
+
+                    <View style={styles.phaseChipsRow}>
+                      {tech.phases.map((p: any, idx: number) => (
+                        <View key={idx} style={styles.phaseChip}>
+                          <Text style={styles.phaseChipText}>
+                            {p.name} {p.time}s
+                          </Text>
+                        </View>
+                      ))}
+                    </View>
+
+                    {!hasTierAccess && (
+                      <Text style={styles.lockedHint}>
+                        🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                ))}
+
+                {/* İnteraktif Simya Laboratuvar Kartları */}
+                {tierLabs.map((lab) => (
+                  <TouchableOpacity
+                    key={lab.id}
+                    activeOpacity={0.85}
+                    onPress={() => {
+                      if (!hasTierAccess) {
+                        router.push('/(dashboard)/seviyeler');
+                        return;
+                      }
+                      router.push(lab.route as any);
+                    }}
+                    style={[
+                      styles.labItemCard,
+                      { borderColor: `${lab.color}66` },
+                      !hasTierAccess && { opacity: 0.8 },
+                    ]}
+                  >
+                    <View style={styles.cardHeaderRow}>
+                      <View
+                        style={[
+                          styles.cardIconCircle,
+                          { backgroundColor: `${lab.color}22`, borderColor: `${lab.color}55` },
+                        ]}
+                      >
+                        <Ionicons name={lab.icon} size={21} color={lab.color} />
+                      </View>
+                      <View style={{ flex: 1 }}>
+                        <Text style={[styles.labTagText, { color: lab.color }]}>
+                          ✨ İNTERAKTİF LABORATUVAR
+                        </Text>
+                        <Text style={styles.cardTitle}>{lab.title}</Text>
+                        <Text style={[styles.cardSub, { color: lab.color }]}>{lab.subtitle}</Text>
+                      </View>
+                      {hasTierAccess ? (
+                        <Ionicons name="arrow-forward-circle" size={26} color={lab.color} />
+                      ) : (
+                        <Ionicons name="lock-closed" size={19} color="#F87171" />
+                      )}
+                    </View>
+
+                    {hasTierAccess ? (
+                      <Text style={[styles.labEnterHint, { color: lab.color }]}>
+                        Laboratuvara Gir →
+                      </Text>
+                    ) : (
+                      <Text style={styles.lockedHint}>
+                        🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
+                      </Text>
+                    )}
+                  </TouchableOpacity>
+                ))}
+              </View>
+            );
+          })}
+        </View>
       </ScrollView>
     </SacredBackground>
   );
@@ -602,6 +685,31 @@ const styles = StyleSheet.create({
     paddingBottom: 14,
     borderBottomWidth: 1,
     borderBottomColor: 'rgba(255,255,255,0.08)',
+  },
+  labHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 56,
+    paddingHorizontal: 18,
+    paddingBottom: 14,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(212,175,55,0.25)',
+  },
+  iconBtn: {
+    padding: 8,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  labHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '800',
+    color: '#FDE68A',
+  },
+  labHeaderSub: {
+    fontSize: 11,
+    color: 'rgba(255,255,255,0.65)',
+    marginTop: 1,
   },
   backBtn: {
     marginRight: 14,
@@ -626,7 +734,7 @@ const styles = StyleSheet.create({
   },
   guideContainer: {
     width: width - 36,
-    marginBottom: 14,
+    marginBottom: 16,
     borderRadius: SIZES.radius,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
@@ -655,81 +763,43 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     marginTop: 5,
   },
-  playerCard: {
+  accordionWrap: {
     width: width - 36,
-    backgroundColor: 'rgba(10,12,18,0.85)',
-    borderRadius: 24,
+    backgroundColor: 'rgba(16,14,10,0.92)',
+    borderRadius: 16,
     borderWidth: 1,
-    borderColor: 'rgba(255,149,0,0.35)',
-    padding: 16,
-    marginBottom: 22,
-    alignItems: 'center',
+    borderColor: 'rgba(212,175,55,0.4)',
+    marginBottom: 14,
+    overflow: 'hidden',
   },
-  playerTopRow: {
+  accordionHeader: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
-    width: '100%',
-    marginBottom: 8,
+    alignItems: 'center',
+    gap: 10,
+    padding: 13,
   },
-  activeBadge: {
-    color: '#FDE68A',
-    fontSize: 10,
-    fontWeight: '800',
-    letterSpacing: 0.8,
+  accordionIconBox: {
+    width: 34,
+    height: 34,
+    borderRadius: 10,
+    backgroundColor: 'rgba(212,175,55,0.18)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  activeTechName: {
+  accordionTitle: {
     color: '#FFF',
-    fontSize: 19,
+    fontSize: 13,
     fontWeight: '800',
+  },
+  accordionSub: {
+    color: 'rgba(253,230,138,0.7)',
+    fontSize: 11,
     marginTop: 2,
   },
-  activeTechDesc: {
-    color: '#FF9500',
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 1,
-  },
-  cyclePill: {
-    backgroundColor: 'rgba(255,149,0,0.2)',
-    borderWidth: 1,
-    borderColor: '#FF9500',
-    borderRadius: 12,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-  },
-  cyclePillText: {
-    color: '#FF9500',
-    fontSize: 11.5,
-    fontWeight: '800',
-  },
-  instructionText: {
-    color: 'rgba(255,255,255,0.86)',
-    fontSize: 12.5,
-    lineHeight: 19,
-    width: '100%',
-  },
-  techDetailWrap: {
-    width: '100%',
-    marginTop: 12,
+  accordionBody: {
+    padding: 13,
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.1)',
-    paddingTop: 10,
-  },
-  techDetailHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 8,
-  },
-  techDetailBtnText: {
-    color: '#FDE68A',
-    fontSize: 12,
-    fontWeight: '800',
-    flex: 1,
-  },
-  techDetailBody: {
-    marginTop: 10,
     gap: 8,
   },
   techDetailLine: {
@@ -765,67 +835,104 @@ const styles = StyleSheet.create({
     fontSize: 11.3,
     lineHeight: 16.5,
   },
-  animationContainer: {
-    height: 235,
-    justifyContent: 'center',
+  focusedPlayerCard: {
+    width: width - 36,
+    backgroundColor: 'rgba(10,12,18,0.86)',
+    borderRadius: 26,
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.32)',
+    padding: 18,
+    alignItems: 'center',
+  },
+  topStatsRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 6,
+    justifyContent: 'space-between',
     alignItems: 'center',
     width: '100%',
-    marginVertical: 8,
+    marginBottom: 12,
   },
-  glowCircle: {
+  statPill: {
+    color: '#FDE68A',
+    fontSize: 11,
+    fontWeight: '800',
+    backgroundColor: 'rgba(212,175,55,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.35)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  focusedPhaseTitle: {
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '800',
+    textAlign: 'center',
+    marginBottom: 6,
+  },
+  compactOrbWrap: {
+    width: 175,
+    height: 175,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  outerRing: {
     position: 'absolute',
-    width: 96,
-    height: 96,
-    borderRadius: 48,
-    backgroundColor: 'rgba(255, 149, 0, 0.2)',
-    borderWidth: 2,
-    borderColor: 'rgba(255, 149, 0, 0.5)',
-  },
-  centerCircle: {
-    width: 132,
-    height: 132,
-    borderRadius: 66,
-    backgroundColor: 'rgba(0,0,0,0.68)',
+    width: 146,
+    height: 146,
+    borderRadius: 73,
     borderWidth: 1.5,
-    borderColor: '#FF9500',
+    borderStyle: 'dashed',
+    borderColor: 'rgba(212,175,55,0.45)',
+    backgroundColor: 'rgba(212,175,55,0.06)',
+  },
+  compactOrbCore: {
+    width: 114,
+    height: 114,
+    borderRadius: 57,
+    backgroundColor: 'rgba(14,14,18,0.94)',
+    borderWidth: 2,
+    borderColor: '#D4AF37',
     justifyContent: 'center',
     alignItems: 'center',
     paddingHorizontal: 8,
-    zIndex: 10,
   },
-  phaseText: {
-    color: COLORS.text,
-    fontSize: 14,
+  orbPhaseLabel: {
+    color: '#FDE68A',
+    fontSize: 10,
     fontWeight: '800',
+    letterSpacing: 0.8,
     textAlign: 'center',
-    letterSpacing: 1,
-    marginBottom: 4,
+    marginBottom: 2,
   },
-  timerText: {
-    color: '#FF9500',
-    fontSize: 30,
+  orbTimerText: {
+    color: '#FFF',
+    fontSize: 28,
     fontWeight: '900',
   },
-  actionBtn: {
+  controlsRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 16,
+    marginTop: 6,
+  },
+  roundPlayBtn: {
+    width: 62,
+    height: 62,
+    borderRadius: 31,
+    backgroundColor: '#D4AF37',
+    alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 26,
-    paddingVertical: 13,
-    borderRadius: 26,
-    width: '100%',
   },
-  startBtn: {
-    backgroundColor: '#FF9500',
-  },
-  stopBtn: {
-    backgroundColor: 'rgba(239, 68, 68, 0.88)',
-  },
-  actionBtnText: {
-    color: '#FFF',
-    fontSize: 14,
-    fontWeight: '800',
-    letterSpacing: 0.6,
+  roundResetBtn: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   tiersWrapper: {
     width: width - 36,
@@ -870,10 +977,6 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 10,
   },
-  practiceCardSelected: {
-    borderColor: '#FF9500',
-    backgroundColor: 'rgba(255,149,0,0.08)',
-  },
   labItemCard: {
     backgroundColor: 'rgba(10,13,20,0.94)',
     borderRadius: 18,
@@ -907,17 +1010,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     marginTop: 1,
   },
-  selectBadge: {
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    borderRadius: 10,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-  },
-  selectBadgeText: {
-    color: '#FFF',
-    fontSize: 11,
-    fontWeight: '800',
-  },
   phaseChipsRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -931,6 +1023,10 @@ const styles = StyleSheet.create({
     paddingVertical: 3.5,
     borderRadius: 8,
   },
+  phaseChipActive: {
+    backgroundColor: '#FDE047',
+    borderColor: '#FEF08A',
+  },
   phaseChipText: {
     color: '#FDE68A',
     fontSize: 10.5,
@@ -941,11 +1037,6 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     letterSpacing: 0.6,
     marginBottom: 1,
-  },
-  labDescText: {
-    color: 'rgba(255,255,255,0.75)',
-    fontSize: 12,
-    lineHeight: 17.5,
   },
   labEnterHint: {
     fontSize: 12,
