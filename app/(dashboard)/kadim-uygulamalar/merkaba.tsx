@@ -22,36 +22,77 @@ type MerkabaPolarity = 'female' | 'male';
 
 const STORAGE_KEY = '@7layers_merkaba_polarity';
 
-const MERKABA_STEPS = [
+interface MerkabaStepMeta {
+  range: [number, number];
+  title: string;
+  breathMode: string;
+  mudra: string;
+  desc: string;
+}
+
+const MERKABA_STEPS: MerkabaStepMeta[] = [
   {
-    range: [1, 6],
-    title: '1–6. Nefes: Kutup Temizliği & Sabit Cinsiyet Hizası',
-    desc: 'Seçtiğiniz Dişil/Eril yıldız tetrahedron yönelimini sabit tutarak omurga eksenindeki beyaz ışık tüpünü şarj edin.',
+    range: [1, 2],
+    title: '1–2. Nefes: Zihinsel & Elektriksel Devre Temizliği',
+    breathMode: 'Burundan 7 sn Al • Burundan 7 sn Ver',
+    mudra: 'Başparmak + İşaret Parmağı uçları birleşik',
+    desc: 'Seçtiğiniz Dişil/Eril piramit hizasını sabit tutun. Nefes alırken beyaz ışıkla dolun, verirken piramitlerin içindeki durağan elektriğin temizlendiğini hayal edin.',
+  },
+  {
+    range: [3, 4],
+    title: '3–4. Nefes: Duygusal & Manyetik Devre Temizliği',
+    breathMode: 'Burundan 7 sn Al • Burundan 7 sn Ver',
+    mudra: 'Başparmak + Orta Parmak uçları birleşik',
+    desc: 'Parmak mudranızı orta parmağa geçirin. Piramitler sabit dururken nefesinizle duygusal alanınızdaki ağırlıkların çözülüp parladığını imgeleyin.',
+  },
+  {
+    range: [5, 6],
+    title: '5–6. Nefes: Fiziksel Kutup Dengelemesi',
+    breathMode: 'Burundan 7 sn Al • Burundan 7 sn Ver',
+    mudra: 'Başparmak + Yüzük Parmağı uçları birleşik',
+    desc: 'Parmak mudranızı yüzük parmağına geçirin. İlk 6 nefeslik arınma tamamlanırken tüm geometrik hatların berrak kristale dönüştüğünü hissedin.',
   },
   {
     range: [7, 13],
-    title: '7–13. Nefes: Altın Prana Küresi',
-    desc: 'Tetrahedronlar cinsiyet yöneliminizde sabit kalırken göbek ve kalp merkezindeki prana küresini genişletin.',
+    title: '7–13. Nefes: Prana Tüpü & Altın Leonardo Küresi',
+    breathMode: 'Burundan 7 sn Al • Burundan 7 sn Ver (Küresel Işık Nefesi)',
+    mudra: 'Başparmak + İşaret + Orta Parmak (3 parmak birleşik)',
+    desc: 'Tepeden ve tabandan aynı anda giren beyaz ışık sütununun omurgadaki tüpten akıp göbekte buluştuğunu, her nefes verişte tüm bedeninizi saran dev bir altın küreye büyüdüğünü imgeleyin.',
   },
   {
     range: [14, 14],
-    title: '14. Nefes: Kalp Çakrası Yükselişi',
-    desc: 'Enerji küresinin merkezini 4. Katman (Kalp Çakrası) noktasına taşıyın.',
+    title: '14. Nefes: Kalp Çakrasına Yükseliş (Koşulsuz Sevgi)',
+    breathMode: 'Burundan 7 sn Al • Burundan 7 sn Ver',
+    mudra: 'Başparmak + İşaret + Orta Parmak birleşik',
+    desc: 'Nefes alırken göbek merkezindeki altın ışık küresini göğüs ortasına (4. Katman • Kalp Çakrası) yükseltin ve kalbinizde derin bir sevgi/şefkat uyandırın.',
   },
   {
     range: [15, 15],
-    title: '15. Nefes: Eşit Hızda (1:1) İlk Ateşleme',
-    desc: 'İç içe geçmiş Güneş ve Dünya piramitleri dikey eksende eşit hızda zıt yönlü dönerek uyanır.',
+    title: '15. Nefes: Eşit Hızda (1:1) İlk Ateşleme Komutu',
+    breathMode: 'Burundan 7 sn Al • DUDAKLARI BÜZEREK BASINÇLI ÜFLE (7 sn)',
+    mudra: '3 parmak birleşik • Niyet: "Eşit hızda zıt yönlere dön"',
+    desc: 'Nefes verirken dudaklarınızda küçük bir delik bırakıp basınçlı üfleyerek piramitlerin 1:1 eşit hızda zıt dönüşünü başlatın.',
   },
   {
-    range: [16, 17],
-    title: '16–17. Nefes: 34/21 Fibonacci 3D Dönüş',
-    desc: 'Eril Güneş piramidi dikey eksende sola (34), Dişil Dünya piramidi sağa (21) dönerek ışık diskini açar.',
+    range: [16, 16],
+    title: '16. Nefes: 34/21 Fibonacci Hızı & 16,7m Işık Diski',
+    breathMode: 'Burundan 7 sn Al • DUDAKLARI BÜZEREK GÜÇLÜCE ÜFLE (7 sn)',
+    mudra: '3 parmak birleşik • Niyet: "34 / 21 Fibonacci hızında dön"',
+    desc: 'Dudaklarınızı büzüp güçlüce üflerken dönüş 34/21 oranına hızlanır ve kuyruk sokumu hizasından dışarıya yaklaşık 16,7 metre çapında altın ışık diski açılır!',
+  },
+  {
+    range: [17, 17],
+    title: '17. Nefes: 9/10 Işık Hızında Sabitleme',
+    breathMode: 'Burundan 7 sn Al • DUDAKLARI BÜZEREK BASINÇLI ÜFLE (7 sn)',
+    mudra: '3 parmak birleşik • Niyet: "Işık hızının 9/10\'unda sabitlen"',
+    desc: 'Üçüncü kez dudaklarınızı büzüp üfleyerek 34/21 dönüşünü ışık hızının 9/10\'unda pürüzsüz ve sarsılmaz şekilde sabitleyin.',
   },
   {
     range: [18, 18],
-    title: '18. Nefes: Yüksek Boyut Mührü',
-    desc: '3D Merkaba ışık aracınız 34/21 Fibonacci hızında sabitlendi; dingin gözlemde kalın.',
+    title: '18. Nefes: Yüksek Boyut Mührü & Dingin Gözlem',
+    breathMode: 'Yumuşak ve Doğal Burun Nefesi',
+    mudra: 'Eller serbestçe kucakta veya kalp önünde dinlenir',
+    desc: '3D Merkaba ışık aracınız aktif ve sabit hızda dönüyor. Gözleriniz kapalı halde birkaç dakika bu yüksek frekanslı huzur alanında sessizce dinlenin.',
   },
 ];
 
@@ -72,7 +113,6 @@ interface ProjPt {
   z: number;
 }
 
-// 3/4 Perspektif Kamera Açısı (22° yatay + 18° dikey eğim ile ön sivri köşe ve arka düz kenar farkı net görünür)
 const CAM_AZIMUTH = (22 * Math.PI) / 180;
 const COS_AZ = Math.cos(CAM_AZIMUTH);
 const SIN_AZ = Math.sin(CAM_AZIMUTH);
@@ -97,13 +137,6 @@ function project3D(v: Vec3, cx = SVG_CX, cy = SVG_CY): ProjPt {
   };
 }
 
-/**
- * Drunvalo Melchizedek kanonik Dişil / Eril Merkaba Yönelimi:
- * - Erkek (male): Yukarı bakan Güneş (Eril) piramidinin 1 sivri köşesi ÖNDE (+Z, +π/2), düz kenarı arkada.
- *                 Aşağı bakan Dünya (Dişil) piramidinin düz kenarı ÖNDE, 1 sivri köşesi arkada (-Z, -π/2).
- * - Kadın (female): Aşağı bakan Dünya (Dişil) piramidinin 1 sivri köşesi ÖNDE (+Z, +π/2), düz kenarı arkada.
- *                   Yukarı bakan Güneş (Eril) piramidinin düz kenarı ÖNDE, 1 sivri köşesi arkada (-Z, -π/2).
- */
 function computeTetraVertices(
   radius: number,
   yawRad: number,
@@ -151,6 +184,7 @@ export default function MobileMerkabaScreen() {
   const router = useRouter();
   const webviewRef = useRef<WebView>(null);
   const [polarity, setPolarity] = useState<MerkabaPolarity>('female');
+  const [guideOpen, setGuideOpen] = useState(false);
   const [isActive, setIsActive] = useState(false);
   const [breathNum, setBreathNum] = useState(1);
   const [isInhale, setIsInhale] = useState(true);
@@ -210,13 +244,15 @@ export default function MobileMerkabaScreen() {
       const elapsed = now - startTime;
       setProgress(Math.min(1, elapsed / HALF_MS));
 
-      // 1-14. nefeslerde seçilen Dişil/Eril hizada sabit kalır; 15. nefeste dönüş ateşlenir
       if (breathRef.current === 15) {
         setYawSun((a) => (a + 0.024) % (Math.PI * 2));
         setYawEarth((a) => (a - 0.024 + Math.PI * 2) % (Math.PI * 2));
-      } else if (breathRef.current >= 16) {
-        setYawSun((a) => (a + 0.0442) % (Math.PI * 2));
-        setYawEarth((a) => (a - 0.0273 + Math.PI * 2) % (Math.PI * 2));
+      } else if (breathRef.current === 16) {
+        setYawSun((a) => (a + 0.041) % (Math.PI * 2));
+        setYawEarth((a) => (a - 0.0253 + Math.PI * 2) % (Math.PI * 2));
+      } else if (breathRef.current >= 17) {
+        setYawSun((a) => (a + 0.051) % (Math.PI * 2));
+        setYawEarth((a) => (a - 0.0315 + Math.PI * 2) % (Math.PI * 2));
       } else {
         setYawSun(0);
         setYawEarth(0);
@@ -249,6 +285,7 @@ export default function MobileMerkabaScreen() {
     MERKABA_STEPS.find((s) => breathNum >= s.range[0] && breathNum <= s.range[1]) || MERKABA_STEPS[0];
 
   const isSpinning = breathNum >= 15;
+  const isBlowBreath = breathNum >= 15 && breathNum <= 17;
   const breathWave = isActive ? (isInhale ? progress : 1 - progress) : 0.35;
   const tetraRadius = isSpinning ? 96 : 94 + breathWave * 4;
 
@@ -286,6 +323,113 @@ export default function MobileMerkabaScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll}>
+        {/* TIKLANINCA AÇILIR BAŞLANGIÇ REHBERİ */}
+        <View style={styles.accordionWrap}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => setGuideOpen((o) => !o)}
+            style={styles.accordionHeader}
+          >
+            <View style={styles.accordionIconBox}>
+              <Ionicons name="book-outline" size={18} color="#FDE047" />
+            </View>
+            <View style={{ flex: 1 }}>
+              <View style={styles.accordionTitleRow}>
+                <Text style={styles.accordionTitle}>
+                  Hiç Bilmeyenler İçin Merkaba Rehberi
+                </Text>
+                <View style={styles.accordionBadge}>
+                  <Text style={styles.accordionBadgeText}>
+                    {guideOpen ? 'Kapat' : 'Tıkla & Oku'}
+                  </Text>
+                </View>
+              </View>
+              <Text style={styles.accordionSub}>
+                Oturuş, parmak mudraları, Dişil/Eril yön ve 18 nefesin tam uygulanışı
+              </Text>
+            </View>
+            <Ionicons
+              name={guideOpen ? 'chevron-up' : 'chevron-down'}
+              size={20}
+              color="#FDE047"
+            />
+          </TouchableOpacity>
+
+          {guideOpen && (
+            <View style={styles.accordionBody}>
+              {/* 1. Merkaba Nedir */}
+              <View style={styles.guideSection}>
+                <Text style={styles.guideSecTitle}>✨ 1. Merkaba Nedir ve Ne İşe Yarar?</Text>
+                <Text style={styles.guideSecText}>
+                  Kadim öğretide <Text style={styles.boldWhite}>Mer</Text> (zıt dönen ışık alanı),{' '}
+                  <Text style={styles.boldWhite}>Ka</Text> (ruh/bilinç) ve{' '}
+                  <Text style={styles.boldWhite}>Ba</Text> (fiziksel beden) demektir. Bedeninizin etrafında doğuştan var olan iki adet 3 boyutlu üçgen piramidi (Yıldız Tetrahedron) kalp sevgisi ve 18 özel nefesle uyandırarak aura koruması, zihinsel berraklık ve enerji dengesi kurar.
+                </Text>
+              </View>
+
+              {/* 2. Hazırlık & Oturuş */}
+              <View style={styles.guideSection}>
+                <Text style={[styles.guideSecTitle, { color: '#FDE047' }]}>
+                  💛 2. Başlamadan Önce Oturuş ve En Önemli Şart
+                </Text>
+                <Text style={styles.guideSecText}>
+                  • <Text style={styles.boldWhite}>Dik Omurga:</Text> Sandalyede (ayaklar yere düz basarak) veya bağdaş kurarak omurganız dik oturun.{'\n'}
+                  • <Text style={styles.boldWhite}>Dil & Gözler:</Text> Dilinizin ucunu üst damağa hafifçe değdirin. Yönelimi inceledikten sonra gözlerinizi kapatıp ses sinyallerini (432 Hz al, 396 Hz ver, 528 Hz ateşle) takip edebilirsiniz.{'\n'}
+                  • <Text style={{ color: '#FDA4AF', fontWeight: '800' }}>Kalp Frekansı (Şart):</Text> Başlamadan önce kalbinizde içten bir sevgi, şükür ve şefkat hissi uyandırın; sevgi frekansı olmadan mekanik nefes çalışmaz.
+                </Text>
+              </View>
+
+              {/* 3. Dişil / Eril Farkı */}
+              <View style={styles.guideSection}>
+                <Text style={styles.guideSecTitle}>
+                  🔷 3. Kadın (♀ Dişil) ve Erkek (♂ Eril) Neden Farklıdır?
+                </Text>
+                <Text style={styles.guideSecText}>
+                  • <Text style={{ color: '#67E8F9', fontWeight: '800' }}>♀ Kadınlarda:</Text> Ucu toprağa bakan Turkuaz Dünya piramidinin 1 sivri köşesi göğüs önünde, düz kenarı sırttadır. Altın Güneş piramidinin düz kenarı önde, sivri ucu sırttadır.{'\n'}
+                  • <Text style={{ color: '#FDE047', fontWeight: '800' }}>♂ Erkeklerde:</Text> Ucu gökyüzüne bakan Altın Güneş piramidinin 1 sivri köşesi göğüs önünde, düz kenarı sırttadır. Turkuaz Dünya piramidinin düz kenarı önde, sivri ucu sırttadır.
+                </Text>
+              </View>
+
+              {/* 4. Parmak Mudraları */}
+              <View style={styles.guideSection}>
+                <Text style={[styles.guideSecTitle, { color: '#FDE047' }]}>
+                  ✋ 4. Parmak Mudraları (Avuçlar Dizde Yukarı Açık)
+                </Text>
+                <Text style={styles.guideSecText}>
+                  • <Text style={styles.boldCyan}>1. ve 2. Nefes:</Text> Başparmak + İşaret parmağı uç uca{'\n'}
+                  • <Text style={styles.boldCyan}>3. ve 4. Nefes:</Text> Başparmak + Orta parmak uç uca{'\n'}
+                  • <Text style={styles.boldCyan}>5. ve 6. Nefes:</Text> Başparmak + Yüzük parmağı uç uca{'\n'}
+                  • <Text style={{ color: '#FDE047', fontWeight: '800' }}>7. – 17. Nefesler:</Text> Başparmak + İşaret + Orta parmak (3 parmak birleşik){'\n'}
+                  • <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>18. Nefes:</Text> Eller serbestçe kucakta dinlenir
+                </Text>
+              </View>
+
+              {/* 5. 18 Nefes Tam Akış */}
+              <View style={styles.guideSection}>
+                <Text style={styles.guideSecTitle}>🌬️ 5. 18 Nefes Adım Adım Nasıl Yapılır?</Text>
+                <Text style={styles.guideSecText}>
+                  • <Text style={styles.boldCyan}>1–6. Nefes (Temizlik):</Text> Burundan 7 sn derin al, burundan 7 sn ver. Piramitler dönmez; içlerindeki yorgun enerjinin temizlenip parladığını hayal edin.{'\n\n'}
+                  • <Text style={styles.boldCyan}>7–13. Nefes (Prana Tüpü & Altın Küre):</Text> Tepeden ve kuyruk sokumundan giren beyaz ışık sütununun omurga tüpünden akıp göbekte buluştuğunu, her nefes verişte tüm bedeninizi içine alan dev bir altın ışık küresine büyüdüğünü imgeleyin.{'\n\n'}
+                  • <Text style={{ color: '#FDE047', fontWeight: '800' }}>14. Nefes (Kalbe Yükseliş):</Text> Nefes alırken göbekteki altın ışık küresini göğüs ortasına (Kalp Çakrasına) taşıyın ve sevgiyle doldurun.{'\n\n'}
+                  • <Text style={{ color: '#FBBF24', fontWeight: '800' }}>15. Nefes (1:1 Eşit Hız – Büzülü Dudakla Üfle):</Text> Burundan alırken &quot;Eşit hızda zıt yönlere dön&quot; niyetini koyun. Nefes verirken dudaklarınızda küçük bir delik bırakıp basınçlı üfleyerek (7 sn) dönüşü başlatın.{'\n\n'}
+                  • <Text style={{ color: '#FBBF24', fontWeight: '800' }}>16. Nefes (34/21 Hız & 16,7m Disk – Büzülü Dudakla Üfle):</Text> &quot;34&apos;e 21 Fibonacci hızında dön&quot; niyetini koyup güçlüce üflerken kuyruk sokumu hizasından dışarıya yaklaşık 16,7 metre çapında altın ışık diskinin açıldığını imgeleyin.{'\n\n'}
+                  • <Text style={{ color: '#FBBF24', fontWeight: '800' }}>17. Nefes (9/10 Işık Hızı – Büzülü Dudakla Üfle):</Text> &quot;Işık hızının 9/10&apos;unda sabitlen&quot; niyetiyle üçüncü kez dudaklarınızı büzüp üfleyerek alanı sabitleyin.{'\n\n'}
+                  • <Text style={{ color: '#6EE7B7', fontWeight: '800' }}>18. Nefes (Mühür & Dinlenme):</Text> Yumuşak burun nefesine dönün. Hemen kalkmayın; 2–5 dakika gözleriniz kapalı halde ışık alanınızın huzurunda dinlenin.
+                </Text>
+              </View>
+
+              {/* 6. Güvenlik */}
+              <View style={styles.warningBox}>
+                <Ionicons name="warning-outline" size={18} color="#FDE047" style={{ marginTop: 1 }} />
+                <Text style={styles.warningText}>
+                  <Text style={{ fontWeight: '800', color: '#FEF08A' }}>Önemli Not: </Text>
+                  Baş dönmesi hissederseniz zorlamayın, gözlerinizi açıp doğal nefesinize dönün. İlk günlerde 3 boyutlu şekli tam canlandıramasanız bile niyetiniz, parmak mudranız ve kalp sevginiz yeterlidir. Araç kullanırken veya tok karnına uygulamayın.
+                </Text>
+              </View>
+            </View>
+          )}
+        </View>
+
         {/* Dişil / Eril Merkaba Kutup Seçici */}
         <View style={styles.polarityCard}>
           <View style={styles.polarityRow}>
@@ -341,12 +485,29 @@ export default function MobileMerkabaScreen() {
           </Text>
         </View>
 
+        {/* Canlı Aşama, Nefes Tekniği ve Mudra Kutusu */}
         <BlurView intensity={25} tint="dark" style={styles.guideBox}>
           <Ionicons name="cube-outline" size={20} color="#22D3EE" style={{ marginTop: 2 }} />
-          <Text style={styles.guideText}>
-            <Text style={{ color: '#67E8F9', fontWeight: '800' }}>{currentMeta.title}: </Text>
-            {currentMeta.desc}
-          </Text>
+          <View style={{ flex: 1, gap: 4 }}>
+            <Text style={styles.liveStepTitle}>{currentMeta.title}</Text>
+            <View
+              style={[
+                styles.breathBadge,
+                isBlowBreath && styles.breathBadgeBlow,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.breathBadgeText,
+                  isBlowBreath && { color: '#FEF08A' },
+                ]}
+              >
+                {currentMeta.breathMode}
+              </Text>
+            </View>
+            <Text style={styles.guideText}>{currentMeta.desc}</Text>
+            <Text style={styles.mudraLine}>✋ {currentMeta.mudra}</Text>
+          </View>
         </BlurView>
 
         <View style={styles.labCard}>
@@ -359,7 +520,9 @@ export default function MobileMerkabaScreen() {
               ]}
             >
               {polarity === 'female' ? '♀ Dişil' : '♂ Eril'} •{' '}
-              {breathNum >= 16
+              {breathNum >= 17
+                ? '9/10 Işık Hızı'
+                : breathNum === 16
                 ? '34/21 Fibonacci'
                 : breathNum === 15
                 ? '1:1 Ateşleme'
@@ -371,8 +534,10 @@ export default function MobileMerkabaScreen() {
             {!isActive
               ? `18 Nefeslik ${polarity === 'female' ? 'Dişil' : 'Eril'} Merkaba Sekansını Başlatın`
               : isInhale
-              ? 'Nefes Al (7 sn) • Prana Tüpten Kalbe Akıyor'
-              : 'Nefes Ver (7 sn) • 3D Yıldız Tetrahedron Işıkla Doluyor'}
+              ? 'Burundan Nefes Al (7 sn) • Işık Tüpten Merkeze Akıyor'
+              : isBlowBreath
+              ? 'Dudakları Büzerek Üfle (7 sn) • Dönüş Ateşleniyor!'
+              : 'Burundan Nefes Ver (7 sn) • Yıldız Tetrahedron Işıkla Doluyor'}
           </Text>
           {isActive && (
             <View style={styles.track}>
@@ -418,7 +583,6 @@ export default function MobileMerkabaScreen() {
                 />
               ))}
 
-              {/* Back 3D Edges */}
               {TETRA_EDGES.map(([i, j], idx) => {
                 const p1 = sunPts[i];
                 const p2 = sunPts[j];
@@ -456,7 +620,6 @@ export default function MobileMerkabaScreen() {
                 );
               })}
 
-              {/* Central Vertical Prana Tube & Gender-Aware Meditating Silhouette */}
               <Line
                 x1={topTube.x}
                 y1={topTube.y}
@@ -508,7 +671,6 @@ export default function MobileMerkabaScreen() {
                 </G>
               )}
 
-              {/* Breathing Golden Prana Heart Sphere */}
               <Circle
                 cx={SVG_CX}
                 cy={breathNum >= 14 ? 133 : 146}
@@ -517,7 +679,6 @@ export default function MobileMerkabaScreen() {
                 opacity={0.92}
               />
 
-              {/* Front 3D Edges */}
               {TETRA_EDGES.map(([i, j], idx) => {
                 const p1 = sunPts[i];
                 const p2 = sunPts[j];
@@ -553,7 +714,6 @@ export default function MobileMerkabaScreen() {
                 );
               })}
 
-              {/* 8 Sacred Vertex Nodes */}
               {sunPts.map((pt, idx) => (
                 <Circle
                   key={`sv-${idx}`}
@@ -575,7 +735,6 @@ export default function MobileMerkabaScreen() {
                 />
               ))}
 
-              {/* Ön Sivri Köşe İşaretçisi (1-14. nefeslerde sabit cinsiyet yönelimini net gösterir) */}
               {!isSpinning && (
                 <G>
                   <Circle
@@ -620,7 +779,7 @@ export default function MobileMerkabaScreen() {
           </View>
 
           <View style={styles.pillRow}>
-            {[1, 7, 14, 15, 16, 18].map((b) => (
+            {[1, 3, 5, 7, 14, 15, 16, 17, 18].map((b) => (
               <TouchableOpacity
                 key={b}
                 onPress={() => {
@@ -674,6 +833,109 @@ const styles = StyleSheet.create({
   iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
   headerTitle: { fontSize: 18.5, fontWeight: '800', color: '#67E8F9' },
   scroll: { padding: 16, paddingBottom: 48 },
+  accordionWrap: {
+    backgroundColor: 'rgba(12,16,24,0.9)',
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.38)',
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  accordionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    padding: 13,
+  },
+  accordionIconBox: {
+    width: 36,
+    height: 36,
+    borderRadius: 10,
+    backgroundColor: 'rgba(251,191,36,0.16)',
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  accordionTitleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 6,
+  },
+  accordionTitle: {
+    color: '#FFFFFF',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  accordionBadge: {
+    backgroundColor: 'rgba(251,191,36,0.2)',
+    borderRadius: 8,
+    paddingHorizontal: 7,
+    paddingVertical: 2,
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.35)',
+  },
+  accordionBadgeText: {
+    color: '#FEF08A',
+    fontSize: 9.5,
+    fontWeight: '800',
+    textTransform: 'uppercase',
+  },
+  accordionSub: {
+    color: 'rgba(207,250,254,0.68)',
+    fontSize: 11,
+    marginTop: 2,
+  },
+  accordionBody: {
+    paddingHorizontal: 13,
+    paddingBottom: 14,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.1)',
+    gap: 10,
+  },
+  guideSection: {
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.09)',
+    padding: 11,
+  },
+  guideSecTitle: {
+    color: '#67E8F9',
+    fontSize: 12.5,
+    fontWeight: '800',
+    marginBottom: 5,
+  },
+  guideSecText: {
+    color: 'rgba(255,255,255,0.82)',
+    fontSize: 11.8,
+    lineHeight: 17.5,
+  },
+  boldWhite: {
+    color: '#FFFFFF',
+    fontWeight: '800',
+  },
+  boldCyan: {
+    color: '#67E8F9',
+    fontWeight: '800',
+  },
+  warningBox: {
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: 'rgba(251,191,36,0.11)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(251,191,36,0.32)',
+    padding: 10,
+  },
+  warningText: {
+    flex: 1,
+    color: 'rgba(254,240,138,0.9)',
+    fontSize: 11.3,
+    lineHeight: 16.5,
+  },
   polarityCard: {
     backgroundColor: 'rgba(10,12,18,0.85)',
     borderRadius: 18,
@@ -727,7 +989,31 @@ const styles = StyleSheet.create({
     marginBottom: 14,
     overflow: 'hidden',
   },
-  guideText: { flex: 1, color: '#CFFAFE', fontSize: 12, lineHeight: 17.5 },
+  liveStepTitle: {
+    color: '#67E8F9',
+    fontSize: 12.5,
+    fontWeight: '800',
+  },
+  breathBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: 'rgba(34,211,238,0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(34,211,238,0.4)',
+    borderRadius: 8,
+    paddingHorizontal: 8,
+    paddingVertical: 2.5,
+  },
+  breathBadgeBlow: {
+    backgroundColor: 'rgba(245,158,11,0.24)',
+    borderColor: '#FBBF24',
+  },
+  breathBadgeText: {
+    color: '#A5F3FC',
+    fontSize: 10.5,
+    fontWeight: '800',
+  },
+  guideText: { color: '#CFFAFE', fontSize: 11.8, lineHeight: 17 },
+  mudraLine: { color: '#FDE047', fontSize: 11.3, fontWeight: '700', marginTop: 1 },
   labCard: {
     backgroundColor: 'rgba(10,12,18,0.86)',
     borderRadius: 28,
