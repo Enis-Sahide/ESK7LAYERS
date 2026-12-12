@@ -287,6 +287,7 @@ export default function MeditationScreen() {
   );
 
   const [guideOpen, setGuideOpen] = useState(false);
+  const [freqDetailOpen, setFreqDetailOpen] = useState(false);
   const [activeFreq, setActiveFreq] = useState<FreqItem | 'CUSTOM' | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [customHz, setCustomHz] = useState<number>(432);
@@ -678,40 +679,71 @@ export default function MeditationScreen() {
             <Text style={styles.hzDisplayUnit}>Hz</Text>
           </View>
 
-          {/* 432 Hz veya Eşleşen Frekansın Canlı Kimliği */}
-          {matchedPreset ? (
-            <View style={styles.matchedBox}>
-              <Text style={[styles.matchedTitle, { color: matchedPreset.color }]}>
-                ✦ {matchedPreset.name}
-              </Text>
-              <Text style={styles.matchedDesc}>{matchedPreset.desc}</Text>
-            </View>
-          ) : (
-            <Text style={styles.freeHzNote}>
-              Serbest Özel Frekans • Çıkış: {effectiveDisplayHz}
-            </Text>
-          )}
-
-          {/* Canlı Donanım Kalitesi Rozeti */}
-          <View style={styles.liveHwCard}>
-            <View
-              style={[
-                styles.hwBadge,
-                {
-                  alignSelf: 'center',
-                  backgroundColor: currentGuidance.badgeBg,
-                  borderColor: currentGuidance.badgeBorder,
-                },
-              ]}
+          {/* Tıklanınca Açılır Kompakt Frekans Anlamı & Donanım Kalitesi Kutusu */}
+          <View style={styles.compactDetailWrap}>
+            <TouchableOpacity
+              activeOpacity={0.82}
+              onPress={() => setFreqDetailOpen((o) => !o)}
+              style={styles.compactDetailHeader}
             >
-              <Text style={[styles.hwBadgeText, { color: currentGuidance.badgeColor }]}>
-                {currentGuidance.badge}
-              </Text>
-            </View>
-            {(octaveShift !== 0 || customHz <= 35) && (
-              <Text style={styles.effectiveOutText}>Aktif Çıkış: {effectiveDisplayHz}</Text>
+              <View style={{ flex: 1, gap: 4 }}>
+                {matchedPreset ? (
+                  <Text
+                    style={[styles.matchedTitle, { color: matchedPreset.color, textAlign: 'left' }]}
+                    numberOfLines={1}
+                  >
+                    ✦ {matchedPreset.name}
+                  </Text>
+                ) : (
+                  <Text style={[styles.matchedTitle, { color: '#E5E7EB', textAlign: 'left' }]}>
+                    Serbest Frekans ({effectiveDisplayHz})
+                  </Text>
+                )}
+                <View
+                  style={[
+                    styles.hwBadge,
+                    {
+                      marginBottom: 0,
+                      backgroundColor: currentGuidance.badgeBg,
+                      borderColor: currentGuidance.badgeBorder,
+                    },
+                  ]}
+                >
+                  <Text style={[styles.hwBadgeText, { color: currentGuidance.badgeColor }]}>
+                    {currentGuidance.badge}
+                  </Text>
+                </View>
+              </View>
+              <Ionicons
+                name={freqDetailOpen ? 'chevron-up' : 'chevron-down'}
+                size={18}
+                color="rgba(255,255,255,0.65)"
+              />
+            </TouchableOpacity>
+
+            {freqDetailOpen && (
+              <View style={styles.compactDetailBody}>
+                {matchedPreset && (
+                  <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 0, marginBottom: 5 }]}>
+                    <Text style={{ color: '#FFF', fontWeight: '800' }}>Anlamı: </Text>
+                    {matchedPreset.desc}
+                  </Text>
+                )}
+                {(octaveShift !== 0 || customHz <= 35) && (
+                  <Text style={[styles.effectiveOutText, { textAlign: 'left', marginBottom: 5 }]}>
+                    Aktif Ses Çıkışı: {effectiveDisplayHz}
+                  </Text>
+                )}
+                <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 0 }]}>
+                  <Text style={{ color: '#FDE68A', fontWeight: '800' }}>Dinleme Kalitesi: </Text>
+                  {currentGuidance.shortNote}
+                </Text>
+                <Text style={[styles.liveHwNote, { textAlign: 'left', marginTop: 4 }]}>
+                  <Text style={{ color: '#A5F3FC', fontWeight: '800' }}>Titreşim Notu: </Text>
+                  {currentGuidance.vibrationNote}
+                </Text>
+              </View>
             )}
-            <Text style={styles.liveHwNote}>{currentGuidance.shortNote}</Text>
           </View>
 
           {/* Oktav Seçici */}
@@ -1038,6 +1070,30 @@ const styles = StyleSheet.create({
     color: COLORS.primary,
     fontWeight: 'bold',
     marginLeft: 5,
+  },
+  compactDetailWrap: {
+    width: '100%',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    marginBottom: 12,
+    overflow: 'hidden',
+  },
+  compactDetailHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 8,
+    paddingHorizontal: 11,
+    paddingVertical: 9,
+  },
+  compactDetailBody: {
+    paddingHorizontal: 11,
+    paddingBottom: 10,
+    paddingTop: 8,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.08)',
   },
   matchedBox: {
     width: '100%',
