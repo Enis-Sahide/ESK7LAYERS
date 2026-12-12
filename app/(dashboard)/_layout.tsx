@@ -10,7 +10,12 @@ import { COLORS } from '@/src/theme';
 // Anahtar: yol içinde geçen segment. Yetersiz seviye → sınavlara yönlenir. admin her zaman geçer.
 // Örnek: 'kadim-uygulamalar': 'master'
 const ROUTE_MIN_ROLE: Record<string, MinRole> = {
-  'kadim-uygulamalar': 'master',
+  'kadim-uygulamalar/mikrokozmik': 'master',
+  'kadim-uygulamalar/bone-marrow': 'master',
+  'kadim-uygulamalar/silva': 'master',
+  'kadim-uygulamalar/merkaba': 'master',
+  'kadim-uygulamalar/rahmani': 'master',
+  'kadim-uygulamalar': 'journeyman',
 };
 
 export default function DashboardLayout() {

@@ -6,13 +6,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
+import { useProgress } from '@/src/context/ProgressContext';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
 }
 
 const ICON_MAP: Record<string, keyof typeof Ionicons.glyphMap> = {
-  Activity: 'activity-outline',
+  Activity: 'pulse-outline',
   Droplet: 'water-outline',
   Flame: 'flame-outline',
   Brain: 'bulb-outline',
@@ -20,18 +21,25 @@ const ICON_MAP: Record<string, keyof typeof Ionicons.glyphMap> = {
   Fingerprint: 'finger-print-outline'
 };
 
+const VALID_LAB_IDS = new Set(['mikrokozmik', 'bone-marrow', 'tummo', 'silva', 'merkaba', 'rahmani']);
+
 export default function KadimUygulamalarScreen() {
   const router = useRouter();
+  const { role, isAdmin } = useProgress();
+  const isMasterOrAdmin = isAdmin || role === 'admin' || role === 'master';
   const { data: vipData, loading } = useContent<any[]>('/api/content/vip-technologies');
-  const [constructionModule, setConstructionModule] = useState<any | null>(null);
+  const [lockedModule, setLockedModule] = useState<any | null>(null);
 
   const modules = vipData ?? [];
 
   const handlePress = (mod: any) => {
-    if (mod.id === 'mikrokozmik') {
-      router.push('/(dashboard)/kadim-uygulamalar/mikrokozmik');
-    } else {
-      setConstructionModule(mod);
+    const isUnlocked = isMasterOrAdmin || (mod.id === 'tummo' && role === 'journeyman');
+    if (!isUnlocked) {
+      setLockedModule(mod);
+      return;
+    }
+    if (VALID_LAB_IDS.has(mod.id)) {
+      router.push(`/(dashboard)/kadim-uygulamalar/${mod.id}` as any);
     }
   };
 
@@ -54,7 +62,7 @@ export default function KadimUygulamalarScreen() {
           </View>
           <Text style={styles.introTitle}>İçsel Simya Laboratuvarı</Text>
           <Text style={styles.introText}>
-            Yalnızca Usta seviyesini geçen inisiyelerin girebildiği ezoterik laboratuvar. Burada insan biyo-bilgisayarını hacklemeyi ve yüksek enerjileri yönlendirmeyi öğreneceksiniz.
+            İleri derece inisiyelerin nefes, biyo-enerji, kutsal geometri ve zihinsel frekans yönlendirme pratiklerini deneyimlediği yüksek bilinç laboratuvarı.
           </Text>
         </BlurView>
 
@@ -66,8 +74,16 @@ export default function KadimUygulamalarScreen() {
         ) : (
           modules.map((mod) => {
             const iconName = ICON_MAP[mod.icon] || 'flask-outline';
+            const isUnlocked = isMasterOrAdmin || (mod.id === 'tummo' && role === 'journeyman');
+            const tierBadge = mod.id === 'tummo' ? 'KALFA & USTA' : 'USTA SEVİYESİ';
             return (
-              <View key={mod.id} style={styles.cardContainer}>
+              <View
+                key={mod.id}
+                style={[
+                  styles.cardContainer,
+                  !isUnlocked && { opacity: 0.78, borderColor: 'rgba(255,255,255,0.12)' },
+                ]}
+              >
                 <TouchableOpacity 
                   style={styles.moduleCard} 
                   onPress={() => handlePress(mod)}
@@ -78,11 +94,39 @@ export default function KadimUygulamalarScreen() {
                       <Ionicons name={iconName} size={24} color={COLORS.primary} />
                     </View>
                     <View style={{ flex: 1, paddingRight: 10 }}>
-                      <Text style={styles.cardTitle}>{mod.title}</Text>
-                      <Text style={styles.cardDesc}>{mod.description}</Text>
+                      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 4, flexWrap: 'wrap' }}>
+                        <Text style={[styles.cardTitle, { marginBottom: 0 }]}>{mod.title}</Text>
+                        <View
+                          style={{
+                            paddingHorizontal: 7,
+                            paddingVertical: 2,
+                            borderRadius: 8,
+                            backgroundColor:
+                              mod.id === 'tummo' ? 'rgba(249,115,22,0.18)' : 'rgba(168,85,247,0.18)',
+                            borderWidth: 1,
+                            borderColor:
+                              mod.id === 'tummo' ? 'rgba(249,115,22,0.45)' : 'rgba(168,85,247,0.45)',
+                          }}
+                        >
+                          <Text
+                            style={{
+                              fontSize: 9,
+                              fontWeight: '800',
+                              color: mod.id === 'tummo' ? '#FDBA74' : '#D8B4FE',
+                            }}
+                          >
+                            {tierBadge}
+                          </Text>
+                        </View>
+                      </View>
+                      <Text style={styles.cardDesc}>{mod.desc || mod.description}</Text>
                     </View>
                   </View>
-                  <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
+                  <Ionicons
+                    name={isUnlocked ? 'chevron-forward' : 'lock-closed'}
+                    size={19}
+                    color={isUnlocked ? COLORS.primary : '#F59E0B'}
+                  />
                 </TouchableOpacity>
               </View>
             );
@@ -92,17 +136,17 @@ export default function KadimUygulamalarScreen() {
         <View style={{height: 100}} />
       </ScrollView>
 
-      {/* Under Construction Popup Modal */}
+      {/* Master Tier Lock Modal for Journeyman */}
       <Modal
-        visible={!!constructionModule}
+        visible={!!lockedModule}
         transparent={true}
         animationType="fade"
-        onRequestClose={() => setConstructionModule(null)}
+        onRequestClose={() => setLockedModule(null)}
       >
         <TouchableOpacity 
           style={styles.modalOverlay} 
           activeOpacity={1} 
-          onPress={() => setConstructionModule(null)}
+          onPress={() => setLockedModule(null)}
         >
           <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
           <TouchableOpacity 
@@ -112,27 +156,30 @@ export default function KadimUygulamalarScreen() {
           >
             <TouchableOpacity 
               style={styles.modalCloseBtn}
-              onPress={() => setConstructionModule(null)}
+              onPress={() => setLockedModule(null)}
             >
               <Ionicons name="close" size={24} color="#9CA3AF" />
             </TouchableOpacity>
 
             <View style={styles.modalIconWrapper}>
-              <Ionicons name="hammer-outline" size={32} color={COLORS.primary} />
+              <Ionicons name="lock-closed-outline" size={30} color={COLORS.primary} />
             </View>
 
-            <Text style={styles.modalTitle}>{constructionModule?.title}</Text>
-            <Text style={styles.modalBadge}>Laboratuvar İnşa Halinde</Text>
+            <Text style={styles.modalTitle}>{lockedModule?.title}</Text>
+            <Text style={styles.modalBadge}>Usta Seviyesi (3. Derece) Gerekiyor</Text>
             
             <Text style={styles.modalText}>
-              Bu kadim teknoloji için ilerleyen aşamalarda interaktif animasyonlar, nefes asistanları ve laboratuvar araçları eklenecektir. Altyapı hazırlıkları tamamlanıyor.
+              Kalfa derecenizle Tummo (İçsel Ateş) laboratuvarını aktif kullanabilirsiniz. Bu ileri simya laboratuvarı ise yalnızca Usta Seviyesi (3. Derece) üyelerine açıktır.
             </Text>
 
             <TouchableOpacity 
               style={styles.modalBtnConfirm}
-              onPress={() => setConstructionModule(null)}
+              onPress={() => {
+                setLockedModule(null);
+                router.push('/(dashboard)/seviyeler');
+              }}
             >
-              <Text style={styles.modalBtnTextConfirm}>Anladım</Text>
+              <Text style={styles.modalBtnTextConfirm}>Seviyeleri İncele</Text>
             </TouchableOpacity>
           </TouchableOpacity>
         </TouchableOpacity>

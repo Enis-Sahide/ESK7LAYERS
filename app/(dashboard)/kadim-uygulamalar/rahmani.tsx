@@ -1,0 +1,367 @@
+import SacredBackground from '@/components/SacredBackground';
+import React, { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TouchableOpacity, ScrollView } from 'react-native';
+import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
+import { BlurView } from 'expo-blur';
+import Svg, { Circle, Path, Text as SvgText } from 'react-native-svg';
+import { WebView } from 'react-native-webview';
+import { COLORS } from '@/src/theme';
+
+interface CymaticMode {
+  id: string;
+  dhikr: string;
+  title: string;
+  hz: number;
+  petals: number;
+  harmonic: number;
+  color: string;
+  desc: string;
+}
+
+const CYMATIC_MODES: CymaticMode[] = [
+  {
+    id: 'hu',
+    dhikr: 'HÛ',
+    title: 'Öz Merkez & Mutlak Birlik',
+    hz: 432,
+    petals: 6,
+    harmonic: 3,
+    color: '#D4AF37',
+    desc: 'Göğüs kafesinden tepe çakraya yükselen uzun "Hû" fonetik rezonansı ile sinir sistemini doğa sabitine hizalayın.',
+  },
+  {
+    id: 'hayy',
+    dhikr: 'YÂ HAYY',
+    title: 'Hücresel Canlılık & Hayat',
+    hz: 528,
+    petals: 8,
+    harmonic: 4,
+    color: '#34D399',
+    desc: 'Hücre içi su moleküllerini sekizgen yaşam geometrisinde titreştirerek öz yaşam enerjisini tazeleyin.',
+  },
+  {
+    id: 'nur',
+    dhikr: 'YÂ NÛR',
+    title: 'Kalp & Epifiz Aydınlanması',
+    hz: 639,
+    petals: 9,
+    harmonic: 5,
+    color: '#FDE047',
+    desc: 'Kalp merkezinden tüm auraya yayılan dokuz yapraklı altın ışık mandalası rezonansı.',
+  },
+  {
+    id: 'hakk',
+    dhikr: 'YÂ HAKK',
+    title: 'Saf Hakikat & İrade Mührü',
+    hz: 741,
+    petals: 12,
+    harmonic: 6,
+    color: '#38BDF8',
+    desc: 'Boğaz ve alın merkezlerindeki yanılsama perdelerini arındıran on iki köşeli kristal ses geometrisi.',
+  },
+  {
+    id: 'kuddus',
+    dhikr: 'YÂ KUDDÛS',
+    title: 'Arınma & Saf Frekans',
+    hz: 852,
+    petals: 16,
+    harmonic: 8,
+    color: '#C084FC',
+    desc: 'Ağır duygusal tortuları hücresel hafızadan temizleyen on altı taç yapraklı yüksek kimatik rezonans.',
+  },
+];
+
+const AUDIO_HTML = `<!DOCTYPE html><html><head><script>
+let ctx=null,osc=null,gain=null;
+function startFreq(hz){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;stopFreq();ctx=new C();osc=ctx.createOscillator();gain=ctx.createGain();osc.type='sine';osc.frequency.value=hz;gain.gain.value=0.1;osc.connect(gain);gain.connect(ctx.destination);osc.start();}catch(e){}}
+function setGain(v){try{if(gain&&ctx)gain.gain.setTargetAtTime(v,ctx.currentTime,0.15);}catch(e){}}
+function stopFreq(){try{if(osc)osc.stop();if(ctx)ctx.close();}catch(e){}ctx=null;osc=null;gain=null;}
+</script></head><body></body></html>`;
+
+export default function MobileCymaticDhikrScreen() {
+  const router = useRouter();
+  const webviewRef = useRef<WebView>(null);
+  const [selected, setSelected] = useState<CymaticMode>(CYMATIC_MODES[0]);
+  const [isActive, setIsActive] = useState(false);
+  const [breathPhase, setBreathPhase] = useState<'INHALE' | 'HOLD' | 'CHANT'>('INHALE');
+  const [phaseProgress, setPhaseProgress] = useState(0);
+  const [wavePhase, setWavePhase] = useState(0);
+  const [count, setCount] = useState(0);
+  const [soundEnabled, setSoundEnabled] = useState(true);
+
+  const activeRef = useRef(isActive);
+
+  useEffect(() => {
+    activeRef.current = isActive;
+  }, [isActive]);
+
+  useEffect(() => {
+    if (isActive && soundEnabled) {
+      webviewRef.current?.injectJavaScript(`startFreq(${selected.hz});true;`);
+    } else {
+      webviewRef.current?.injectJavaScript('stopFreq();true;');
+    }
+    return () => {
+      webviewRef.current?.injectJavaScript('stopFreq();true;');
+    };
+  }, [isActive, soundEnabled, selected.hz]);
+
+  useEffect(() => {
+    if (!isActive) {
+      setPhaseProgress(0);
+      return;
+    }
+
+    const IN_MS = 4000;
+    const HOLD_MS = 4000;
+    const CHANT_MS = 8000;
+
+    let current: 'INHALE' | 'HOLD' | 'CHANT' = 'INHALE';
+    let start = Date.now();
+    let dur = IN_MS;
+    let rafId = 0;
+
+    setBreathPhase('INHALE');
+
+    const tick = () => {
+      if (!activeRef.current) return;
+      const now = Date.now();
+      const elapsed = now - start;
+      setPhaseProgress(Math.min(1, elapsed / dur));
+      setWavePhase((w) => w + (current === 'CHANT' ? 0.08 : 0.03));
+
+      if (elapsed >= dur) {
+        start = now;
+        if (current === 'INHALE') {
+          current = 'HOLD';
+          dur = HOLD_MS;
+          setBreathPhase('HOLD');
+          webviewRef.current?.injectJavaScript('setGain(0.08);true;');
+        } else if (current === 'HOLD') {
+          current = 'CHANT';
+          dur = CHANT_MS;
+          setBreathPhase('CHANT');
+          webviewRef.current?.injectJavaScript('setGain(0.16);true;');
+        } else {
+          current = 'INHALE';
+          dur = IN_MS;
+          setBreathPhase('INHALE');
+          setCount((c) => c + 1);
+          webviewRef.current?.injectJavaScript('setGain(0.05);true;');
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [isActive]);
+
+  const buildCymaticPath = (baseR: number, amp: number, phaseOffset = 0): string => {
+    const pts: string[] = [];
+    const steps = 140;
+    for (let i = 0; i <= steps; i++) {
+      const theta = (i / steps) * Math.PI * 2;
+      const r =
+        baseR +
+        amp * Math.cos(selected.petals * theta + wavePhase + phaseOffset) +
+        amp * 0.45 * Math.sin(selected.harmonic * theta - wavePhase);
+      const x = 140 + r * Math.cos(theta);
+      const y = 140 + r * Math.sin(theta);
+      pts.push(`${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`);
+    }
+    return `${pts.join(' ')} Z`;
+  };
+
+  const ampBoost = isActive && breathPhase === 'CHANT' ? 18 : isActive ? 10 : 6;
+
+  return (
+    <SacredBackground>
+      <WebView
+        ref={webviewRef}
+        source={{ html: AUDIO_HTML }}
+        style={{ width: 0, height: 0, opacity: 0 }}
+        originWhitelist={['*']}
+        javaScriptEnabled
+        mediaPlaybackRequiresUserAction={false}
+      />
+
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => router.back()} style={styles.iconBtn}>
+          <Ionicons name="arrow-back" size={24} color={COLORS.primary} />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Kimatik Zikir</Text>
+        <TouchableOpacity onPress={() => setSoundEnabled((s) => !s)} style={styles.iconBtn}>
+          <Ionicons name={soundEnabled ? 'volume-high' : 'volume-mute'} size={22} color="#FDE68A" />
+        </TouchableOpacity>
+      </View>
+
+      <ScrollView contentContainerStyle={styles.scroll}>
+        <View style={styles.pillRow}>
+          {CYMATIC_MODES.map((m) => (
+            <TouchableOpacity
+              key={m.id}
+              onPress={() => setSelected(m)}
+              style={[styles.pill, selected.id === m.id && styles.pillActive]}
+            >
+              <Text style={[styles.pillText, selected.id === m.id && styles.pillTextActive]}>
+                {m.dhikr} • {m.hz} Hz
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+
+        <BlurView intensity={25} tint="dark" style={styles.guideBox}>
+          <Ionicons name="finger-print" size={20} color="#D4AF37" style={{ marginTop: 2 }} />
+          <Text style={styles.guideText}>
+            <Text style={{ color: '#FDE68A', fontWeight: '800' }}>{selected.dhikr} ({selected.title}): </Text>
+            {selected.desc}
+          </Text>
+        </BlurView>
+
+        <View style={styles.labCard}>
+          <View style={styles.topStatsRow}>
+            <Text style={styles.statPill}>Devir: {count} / 33</Text>
+            <Text style={styles.statPill}>{selected.petals} Yapraklı Chladni</Text>
+          </View>
+
+          <Text style={styles.phaseTitle}>
+            {!isActive
+              ? `${selected.dhikr} (${selected.hz} Hz) Rezonansını Başlatın`
+              : breathPhase === 'INHALE'
+              ? '1. Derin Nefes Al (4 sn) • Işığı Kalbe Çekin'
+              : breathPhase === 'HOLD'
+              ? '2. Kalp Merkezinde Tut (4 sn) • Niyeti Sabitleyin'
+              : `3. Sesli Titreştirerek Ver (8 sn) • "${selected.dhikr}..."`}
+          </Text>
+          {isActive && (
+            <View style={styles.track}>
+              <View style={[styles.fill, { width: `${phaseProgress * 100}%`, backgroundColor: selected.color }]} />
+            </View>
+          )}
+
+          <View style={{ marginVertical: 14, alignItems: 'center' }}>
+            <Svg width={255} height={255} viewBox="0 0 280 280">
+              <Circle cx="140" cy="140" r="118" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
+              <Path
+                d={buildCymaticPath(92, ampBoost, 0)}
+                fill={`${selected.color}18`}
+                stroke={selected.color}
+                strokeWidth="2.2"
+              />
+              <Path
+                d={buildCymaticPath(62, ampBoost * 0.7, Math.PI / 4)}
+                fill="none"
+                stroke={selected.color}
+                strokeWidth="1.5"
+                opacity={0.75}
+              />
+              <Path
+                d={buildCymaticPath(34, ampBoost * 0.45, Math.PI / 2)}
+                fill={`${selected.color}28`}
+                stroke="#FFFFFF"
+                strokeWidth="1.2"
+              />
+              <SvgText x="140" y="145" textAnchor="middle" fill="#FFFFFF" fontSize="14" fontWeight="900">
+                {selected.dhikr}
+              </SvgText>
+            </Svg>
+          </View>
+
+          <View style={styles.controlsRow}>
+            <TouchableOpacity style={styles.playBtn} onPress={() => setIsActive((a) => !a)} activeOpacity={0.85}>
+              <Ionicons name={isActive ? 'pause' : 'play'} size={30} color="#000" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.resetBtn}
+              onPress={() => {
+                setIsActive(false);
+                setCount(0);
+              }}
+            >
+              <Ionicons name="refresh" size={22} color="#FFF" />
+            </TouchableOpacity>
+          </View>
+        </View>
+      </ScrollView>
+    </SacredBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 56,
+    paddingHorizontal: 18,
+    paddingBottom: 16,
+    borderBottomWidth: 1,
+    borderBottomColor: 'rgba(212,175,55,0.25)',
+  },
+  iconBtn: { padding: 8, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.06)' },
+  headerTitle: { fontSize: 19, fontWeight: '800', color: '#FDE68A' },
+  scroll: { padding: 18, paddingBottom: 60 },
+  pillRow: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 6, marginBottom: 14 },
+  pill: {
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 16,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+  },
+  pillActive: { backgroundColor: '#D4AF37', borderColor: '#FDE68A' },
+  pillText: { color: '#E5E7EB', fontSize: 11, fontWeight: '700' },
+  pillTextActive: { color: '#000', fontWeight: '900' },
+  guideBox: {
+    flexDirection: 'row',
+    gap: 10,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.32)',
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
+  guideText: { flex: 1, color: '#FEF3C7', fontSize: 12, lineHeight: 18 },
+  labCard: {
+    backgroundColor: 'rgba(10,10,14,0.86)',
+    borderRadius: 28,
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.32)',
+    padding: 20,
+    alignItems: 'center',
+  },
+  topStatsRow: { flexDirection: 'row', justifyContent: 'space-between', width: '100%', marginBottom: 12 },
+  statPill: {
+    color: '#FDE68A',
+    fontSize: 11,
+    fontWeight: '800',
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 12,
+  },
+  phaseTitle: { color: '#FFF', fontSize: 15.5, fontWeight: '800', textAlign: 'center', marginBottom: 10 },
+  track: { width: 200, height: 7, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.12)', overflow: 'hidden' },
+  fill: { height: '100%' },
+  controlsRow: { flexDirection: 'row', alignItems: 'center', gap: 16, marginTop: 4 },
+  playBtn: {
+    width: 68,
+    height: 68,
+    borderRadius: 34,
+    backgroundColor: '#D4AF37',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  resetBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

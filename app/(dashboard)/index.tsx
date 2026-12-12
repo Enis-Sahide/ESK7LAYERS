@@ -3362,7 +3362,7 @@ export default function DashboardScreen() {
              <View style={styles.fabMenuDivider} />
 
              {/* Kadim Uygulamalar Linki */}
-             {isLoggedIn && (userRole === 'admin' || userRole === 'master') && (
+             {isLoggedIn && (userRole === 'admin' || userRole === 'master' || userRole === 'journeyman') && (
                <>
                  <TouchableOpacity 
                     style={styles.fabMenuItem} 
