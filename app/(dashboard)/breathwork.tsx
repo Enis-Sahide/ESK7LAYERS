@@ -32,6 +32,8 @@ interface MobileLabMeta {
   id: string;
   title: string;
   subtitle: string;
+  origin: string;
+  summary: string;
   requiredRole: 'apprentice' | 'journeyman' | 'master';
   route: string;
   color: string;
@@ -42,7 +44,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'organ-sesleri',
     title: '6 Şifalı Organ Sesi (Liu Zi Jue)',
-    subtitle: 'İnteraktif Taoist Organ & Duygu Laboratuvarı',
+    subtitle: 'Taoist Organ & Duygu Arındırma Laboratuvarı',
+    origin: 'Taoist Qigong klasiği "Liu Zi Jue" (Sun Simiao & Tao Hongjing geleneği).',
+    summary:
+      'Karaciğer, Kalp, Dalak, Akciğer, Böbrek ve Üçlü Isıtıcı üzerindeki durgun ısı ve bastırılmış duyguları vokal rezonans nefesiyle tahliye eder.',
     requiredRole: 'apprentice',
     route: '/(dashboard)/kadim-uygulamalar/organ-sesleri',
     color: '#2DD4BF',
@@ -51,7 +56,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'tummo',
     title: 'Tummo (İçsel Ateş & Vazo Nefesi)',
-    subtitle: 'İnteraktif Tibet Termogenez & Kumbhaka',
+    subtitle: 'Tibet Termogenez & Kumbhaka Laboratuvarı',
+    origin: 'Naropa\'nın Altı Yogası (Vajrayana) — "Gtummo" (İçsel Ateş) & Kumbhaka.',
+    summary:
+      'Alt Dantian bölgesinde nefes ve pelvik-diyafram kilidini birleştirerek içsel termogenezi uyandırır ve zihinsel uyuşukluğu yakar.',
     requiredRole: 'journeyman',
     route: '/(dashboard)/kadim-uygulamalar/tummo',
     color: '#FB923C',
@@ -60,7 +68,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'mikrokozmik',
     title: 'Mikrokozmik Yörünge',
-    subtitle: 'İnteraktif Du Mai & Ren Mai Meridyen Döngüsü',
+    subtitle: 'Du Mai & Ren Mai Meridyen Döngüsü',
+    origin: 'Taoist İçsel Simya (Nei Dan) — "Xiao Zhou Tian" (Küçük Göksel Döngü).',
+    summary:
+      'Nefes alırken enerjiyi omurga arkasından (Du Mai) tepeye çıkarır, dil köprüsüyle ön orta kanaldan (Ren Mai) göbek altına indirerek kaçağı mühürler.',
     requiredRole: 'journeyman',
     route: '/(dashboard)/kadim-uygulamalar/mikrokozmik',
     color: '#60A5FA',
@@ -69,7 +80,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'goz-kanali',
     title: 'Göz Kanalı Nefesi (Altın Çiçek)',
-    subtitle: 'İnteraktif Optik Prana & Kristal Saray Simyası',
+    subtitle: 'Optik Prana & Kristal Saray Simyası',
+    origin: 'Taoist "Altın Çiçeğin Sırrı" (Tai Yi Jin Hua Zong Zhi) & Yogik Netra Prana.',
+    summary:
+      'Gözlerden dışarı sızan Shen ışığını optik sinir ve kiyazma üzerinden beyin merkezindeki Kristal Saray\'a (Hipofiz & Epifiz) geri çevirir.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/goz-kanali',
     color: '#FBBF24',
@@ -78,7 +92,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'bone-marrow',
     title: 'Kemik İliği Nefesi (Xi Sui Jing)',
-    subtitle: 'İnteraktif Gözenek Emilimi & Chi Presleme',
+    subtitle: 'Gözenek Emilimi & Chi Presleme Simyası',
+    origin: 'Bodhidharma\'ya atfedilen Shaolin İçsel Simya klasiği "Xi Sui Jing".',
+    summary:
+      '6-6-6 ritmiyle gözeneklerden ve kemik uçlarından çekilen yaşam enerjisini yumuşak kas-fasya sarımıyla kemik iliğine presler.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/bone-marrow',
     color: '#FB7185',
@@ -87,7 +104,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'epifiz-pompa',
     title: 'Epifiz Kristal Pompa (Maha Bandha)',
-    subtitle: 'İnteraktif Üçlü Kilit & Epifiz Aktivasyonu',
+    subtitle: 'Üçlü Kilit & Serebrospinal Sıvı Aktivasyonu',
+    origin: 'Hatha Yoga Pradipika & Kundalini Kriya — "Maha Bandha" (Üçlü Kilit).',
+    summary:
+      'Kök, karın ve boğaz kilitleriyle beyin-omurilik sıvısı dalgasını yukarı yönlendirerek epifiz kristallerini uyarır.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/epifiz-pompa',
     color: '#A78BFA',
@@ -96,7 +116,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'silva',
     title: 'Silva Teta Zihin Ekranı',
-    subtitle: 'İnteraktif 6 Hz Teta İnişi & Zihin Aynası',
+    subtitle: '6 Hz Teta İnişi & Zihin Aynası Kodlaması',
+    origin: 'Derin Alfa/Teta beyin dalgası regülasyonu (6 Hz Binaural) & Zihin Aynası.',
+    summary:
+      '3-2-1 geri sayım nefesiyle analitik Beta zihnini 6 Hz Teta eşiğine indirir ve Zihin Aynası tekniğiyle bilinçaltı niyet kodlaması kurar.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/silva',
     color: '#34D399',
@@ -105,7 +128,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'rahmani',
     title: 'Kimatik Zikir & Sufi Nefes',
-    subtitle: 'İnteraktif Habs-i Dem & Chladni Su Geometrisi',
+    subtitle: 'Habs-i Dem & Chladni Su Geometrisi',
+    origin: 'Tasavvuf "Habs-i Dem" & Chladni Kimatik Ses Geometrisi.',
+    summary:
+      'Esma frekanslarıyla (Solfeggio çakra rezonansı) nefesi birleştirerek bedendeki hücresel suyun geometrik uyumunu canlandırır.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/rahmani',
     color: '#D4AF37',
@@ -114,7 +140,10 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
   {
     id: 'merkaba',
     title: '3D Merkaba Uyanışı',
-    subtitle: 'İnteraktif Dişil / Eril Yıldız Tetrahedron',
+    subtitle: 'Dişil / Eril Yıldız Tetrahedron & 18 Küresel Nefes',
+    origin: 'Kadim Işık Bedeni Geometrisi — Yıldız Tetrahedron & 18 Nefeslik Prana Küresi.',
+    summary:
+      'Kadın ve erkek enerji kutbuna göre doğru yönde dönen üst/alt tetrahedronları 18 aşamalı küresel prana nefesiyle aktive eder.',
     requiredRole: 'master',
     route: '/(dashboard)/kadim-uygulamalar/merkaba',
     color: '#22D3EE',
@@ -210,6 +239,7 @@ export default function BreathworkScreen() {
   const [timeLeft, setTimeLeft] = useState(0);
   const [cycleCount, setCycleCount] = useState(0);
   const [isGuideOpen, setIsGuideOpen] = useState(false);
+  const [openCardGuideId, setOpenCardGuideId] = useState<string | null>(null);
   const [isTechDetailOpen, setIsTechDetailOpen] = useState(false);
   const [soundEnabled, setSoundEnabled] = useState(true);
 
@@ -607,105 +637,268 @@ export default function BreathworkScreen() {
                   <Text style={styles.tierTitle}>{tier.title}</Text>
                 </View>
 
-                {/* Pranayama Nefes Kartları (Tıklayınca Ayrı Ekranda Açılır) */}
-                {tierTechs.map((tech) => (
-                  <TouchableOpacity
-                    key={tech.id}
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      if (!hasTierAccess) {
-                        router.push('/(dashboard)/seviyeler');
-                        return;
-                      }
-                      openTechScreen(tech);
-                    }}
-                    style={[styles.practiceCard, !hasTierAccess && { opacity: 0.8 }]}
-                  >
-                    <View style={styles.cardHeaderRow}>
-                      <View style={styles.cardIconCircle}>
-                        <Ionicons name="leaf-outline" size={20} color="#FF9500" />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={styles.cardTitle}>{tech.name}</Text>
-                        <Text style={styles.cardSub}>{tech.desc}</Text>
-                      </View>
-                      {hasTierAccess ? (
-                        <Ionicons name="arrow-forward-circle" size={25} color="#FF9500" />
-                      ) : (
-                        <Ionicons name="lock-closed" size={18} color="#F87171" />
-                      )}
-                    </View>
+                {/* Pranayama Nefes Kartları — Minimal "Başlık + Tıkla & Oku" */}
+                {tierTechs.map((tech) => {
+                  const isExpanded = openCardGuideId === tech.id;
+                  const guide = ANCIENT_BREATH_GUIDES[tech.id];
 
-                    <View style={styles.phaseChipsRow}>
-                      {tech.phases.map((p: any, idx: number) => (
-                        <View key={idx} style={styles.phaseChip}>
-                          <Text style={styles.phaseChipText}>
-                            {p.name} {p.time}s
+                  return (
+                    <View
+                      key={tech.id}
+                      style={[styles.practiceCard, !hasTierAccess && { opacity: 0.86 }]}
+                    >
+                      <View style={styles.cardHeaderRow}>
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          style={styles.cardTitleTouch}
+                          onPress={() => {
+                            if (!hasTierAccess) {
+                              router.push('/(dashboard)/seviyeler');
+                              return;
+                            }
+                            openTechScreen(tech);
+                          }}
+                        >
+                          <View
+                            style={[
+                              styles.cardIconCircle,
+                              !hasTierAccess && {
+                                backgroundColor: 'rgba(248,113,113,0.12)',
+                                borderColor: 'rgba(248,113,113,0.35)',
+                              },
+                            ]}
+                          >
+                            <Ionicons
+                              name={hasTierAccess ? 'play' : 'lock-closed'}
+                              size={15}
+                              color={hasTierAccess ? '#FF9500' : '#F87171'}
+                            />
+                          </View>
+                          <Text style={styles.cardTitle} numberOfLines={1}>
+                            {tech.name}
                           </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          onPress={() =>
+                            setOpenCardGuideId((prev) => (prev === tech.id ? null : tech.id))
+                          }
+                          style={styles.readPillBtn}
+                        >
+                          <Text style={styles.readPillText}>
+                            {isExpanded ? 'KAPAT' : 'TIKLA & OKU'}
+                          </Text>
+                          <Ionicons
+                            name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                            size={12}
+                            color="#FDE68A"
+                          />
+                        </TouchableOpacity>
+                      </View>
+
+                      {isExpanded && (
+                        <View style={styles.cardExpandBody}>
+                          {!!tech.desc && <Text style={styles.cardExpandSub}>{tech.desc}</Text>}
+
+                          {Array.isArray(tech.phases) && tech.phases.length > 0 && (
+                            <View style={styles.phaseChipsRow}>
+                              {tech.phases.map((p: any, idx: number) => (
+                                <View key={idx} style={styles.phaseChip}>
+                                  <Text style={styles.phaseChipText}>
+                                    {p.name} {p.time}s
+                                  </Text>
+                                </View>
+                              ))}
+                            </View>
+                          )}
+
+                          {guide && (
+                            <>
+                              <Text style={styles.techDetailLine}>
+                                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                                  📜 Kadim Köken:{' '}
+                                </Text>
+                                {guide.origin}
+                              </Text>
+                              <Text style={styles.techDetailLine}>
+                                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                                  🧘 Oturuş &amp; Tutuş:{' '}
+                                </Text>
+                                {guide.postureAndMudra}
+                              </Text>
+                              <View style={styles.techStepsBox}>
+                                <Text
+                                  style={{
+                                    color: '#FDE68A',
+                                    fontWeight: '800',
+                                    fontSize: 11.5,
+                                    marginBottom: 3,
+                                  }}
+                                >
+                                  🌬️ Adım Adım Uygulama Protokolü:
+                                </Text>
+                                {guide.steps.map((st, idx) => (
+                                  <Text key={idx} style={styles.techStepItem}>
+                                    {st}
+                                  </Text>
+                                ))}
+                              </View>
+                              <Text style={styles.techDetailLine}>
+                                <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                                  ⏱️ Önerilen Süre:{' '}
+                                </Text>
+                                {guide.durationTip}
+                              </Text>
+                              <View style={styles.techCautionBox}>
+                                <Ionicons
+                                  name="warning-outline"
+                                  size={14}
+                                  color="#FDE68A"
+                                  style={{ marginTop: 1 }}
+                                />
+                                <Text style={styles.techCautionText}>
+                                  <Text style={{ fontWeight: '800', color: '#FEF08A' }}>
+                                    Dikkat:{' '}
+                                  </Text>
+                                  {guide.caution}
+                                </Text>
+                              </View>
+                            </>
+                          )}
+
+                          <TouchableOpacity
+                            activeOpacity={0.85}
+                            onPress={() => {
+                              if (!hasTierAccess) {
+                                router.push('/(dashboard)/seviyeler');
+                                return;
+                              }
+                              openTechScreen(tech);
+                            }}
+                            style={styles.expandActionRow}
+                          >
+                            <Text style={styles.expandActionText}>
+                              {hasTierAccess
+                                ? 'Uygulamayı Başlat →'
+                                : `🔒 ${tier.lockLabel} • Seviyeyi Aç →`}
+                            </Text>
+                          </TouchableOpacity>
                         </View>
-                      ))}
-                    </View>
-
-                    {!hasTierAccess && (
-                      <Text style={styles.lockedHint}>
-                        🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                ))}
-
-                {/* İnteraktif Simya Laboratuvar Kartları */}
-                {tierLabs.map((lab) => (
-                  <TouchableOpacity
-                    key={lab.id}
-                    activeOpacity={0.85}
-                    onPress={() => {
-                      if (!hasTierAccess) {
-                        router.push('/(dashboard)/seviyeler');
-                        return;
-                      }
-                      router.push(lab.route as any);
-                    }}
-                    style={[
-                      styles.labItemCard,
-                      { borderColor: `${lab.color}66` },
-                      !hasTierAccess && { opacity: 0.8 },
-                    ]}
-                  >
-                    <View style={styles.cardHeaderRow}>
-                      <View
-                        style={[
-                          styles.cardIconCircle,
-                          { backgroundColor: `${lab.color}22`, borderColor: `${lab.color}55` },
-                        ]}
-                      >
-                        <Ionicons name={lab.icon} size={21} color={lab.color} />
-                      </View>
-                      <View style={{ flex: 1 }}>
-                        <Text style={[styles.labTagText, { color: lab.color }]}>
-                          ✨ İNTERAKTİF LABORATUVAR
-                        </Text>
-                        <Text style={styles.cardTitle}>{lab.title}</Text>
-                        <Text style={[styles.cardSub, { color: lab.color }]}>{lab.subtitle}</Text>
-                      </View>
-                      {hasTierAccess ? (
-                        <Ionicons name="arrow-forward-circle" size={26} color={lab.color} />
-                      ) : (
-                        <Ionicons name="lock-closed" size={19} color="#F87171" />
                       )}
                     </View>
+                  );
+                })}
 
-                    {hasTierAccess ? (
-                      <Text style={[styles.labEnterHint, { color: lab.color }]}>
-                        Laboratuvara Gir →
-                      </Text>
-                    ) : (
-                      <Text style={styles.lockedHint}>
-                        🔒 {tier.lockLabel} • Seviyeleri İncelemek İçin Dokunun →
-                      </Text>
-                    )}
-                  </TouchableOpacity>
-                ))}
+                {/* İnteraktif Simya Laboratuvar Kartları — Minimal "Başlık + Tıkla & Oku" */}
+                {tierLabs.map((lab) => {
+                  const labKey = `lab:${lab.id}`;
+                  const isExpanded = openCardGuideId === labKey;
+
+                  return (
+                    <View
+                      key={lab.id}
+                      style={[
+                        styles.labItemCard,
+                        { borderColor: `${lab.color}55` },
+                        !hasTierAccess && { opacity: 0.86 },
+                      ]}
+                    >
+                      <View style={styles.cardHeaderRow}>
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          style={styles.cardTitleTouch}
+                          onPress={() => {
+                            if (!hasTierAccess) {
+                              router.push('/(dashboard)/seviyeler');
+                              return;
+                            }
+                            router.push(lab.route as any);
+                          }}
+                        >
+                          <View
+                            style={[
+                              styles.cardIconCircle,
+                              hasTierAccess
+                                ? {
+                                    backgroundColor: `${lab.color}20`,
+                                    borderColor: `${lab.color}55`,
+                                  }
+                                : {
+                                    backgroundColor: 'rgba(248,113,113,0.12)',
+                                    borderColor: 'rgba(248,113,113,0.35)',
+                                  },
+                            ]}
+                          >
+                            <Ionicons
+                              name={hasTierAccess ? lab.icon : 'lock-closed'}
+                              size={16}
+                              color={hasTierAccess ? lab.color : '#F87171'}
+                            />
+                          </View>
+                          <Text style={styles.cardTitle} numberOfLines={1}>
+                            {lab.title}
+                          </Text>
+                        </TouchableOpacity>
+
+                        <TouchableOpacity
+                          activeOpacity={0.82}
+                          onPress={() =>
+                            setOpenCardGuideId((prev) => (prev === labKey ? null : labKey))
+                          }
+                          style={styles.readPillBtn}
+                        >
+                          <Text style={styles.readPillText}>
+                            {isExpanded ? 'KAPAT' : 'TIKLA & OKU'}
+                          </Text>
+                          <Ionicons
+                            name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                            size={12}
+                            color="#FDE68A"
+                          />
+                        </TouchableOpacity>
+                      </View>
+
+                      {isExpanded && (
+                        <View style={styles.cardExpandBody}>
+                          <Text style={[styles.cardExpandSub, { color: lab.color }]}>
+                            {lab.subtitle}
+                          </Text>
+                          <Text style={styles.techDetailLine}>
+                            <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                              📜 Kadim Köken:{' '}
+                            </Text>
+                            {lab.origin}
+                          </Text>
+                          <Text style={styles.techDetailLine}>{lab.summary}</Text>
+
+                          <TouchableOpacity
+                            activeOpacity={0.85}
+                            onPress={() => {
+                              if (!hasTierAccess) {
+                                router.push('/(dashboard)/seviyeler');
+                                return;
+                              }
+                              router.push(lab.route as any);
+                            }}
+                            style={styles.expandActionRow}
+                          >
+                            <Text
+                              style={[
+                                styles.expandActionText,
+                                hasTierAccess && { color: lab.color },
+                              ]}
+                            >
+                              {hasTierAccess
+                                ? 'Laboratuvara Gir →'
+                                : `🔒 ${tier.lockLabel} • Seviyeyi Aç →`}
+                            </Text>
+                          </TouchableOpacity>
+                        </View>
+                      )}
+                    </View>
+                  );
+                })}
               </View>
             );
           })}
@@ -1010,44 +1203,84 @@ const styles = StyleSheet.create({
   },
   practiceCard: {
     backgroundColor: 'rgba(15,18,26,0.88)',
-    borderRadius: 18,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.1)',
-    padding: 14,
-    gap: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
   },
   labItemCard: {
     backgroundColor: 'rgba(10,13,20,0.94)',
-    borderRadius: 18,
-    borderWidth: 1.2,
-    padding: 15,
-    gap: 8,
+    borderRadius: 16,
+    borderWidth: 1.1,
+    paddingHorizontal: 12,
+    paddingVertical: 11,
   },
   cardHeaderRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 11,
+    justifyContent: 'space-between',
+    gap: 8,
+  },
+  cardTitleTouch: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
   },
   cardIconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 12,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     backgroundColor: 'rgba(255,149,0,0.12)',
     borderWidth: 1,
-    borderColor: 'rgba(255,149,0,0.3)',
+    borderColor: 'rgba(255,149,0,0.32)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   cardTitle: {
+    flex: 1,
     color: '#FFF',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '800',
   },
-  cardSub: {
-    color: 'rgba(255,255,255,0.6)',
-    fontSize: 11.5,
-    fontWeight: '600',
-    marginTop: 1,
+  readPillBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 6,
+    borderRadius: 10,
+    backgroundColor: 'rgba(212,175,55,0.13)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.32)',
+  },
+  readPillText: {
+    color: '#FDE68A',
+    fontSize: 10,
+    fontWeight: '900',
+    letterSpacing: 0.4,
+  },
+  cardExpandBody: {
+    marginTop: 10,
+    paddingTop: 10,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.09)',
+    gap: 8,
+  },
+  cardExpandSub: {
+    color: '#FDE68A',
+    fontSize: 12,
+    fontWeight: '700',
+  },
+  expandActionRow: {
+    paddingTop: 4,
+    alignItems: 'flex-end',
+  },
+  expandActionText: {
+    color: '#FF9500',
+    fontSize: 12,
+    fontWeight: '800',
   },
   phaseChipsRow: {
     flexDirection: 'row',
