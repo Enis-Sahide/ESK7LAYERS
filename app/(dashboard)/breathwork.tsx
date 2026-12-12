@@ -67,6 +67,15 @@ const INTERACTIVE_LABS: MobileLabMeta[] = [
     icon: 'pulse-outline',
   },
   {
+    id: 'goz-kanali',
+    title: 'Göz Kanalı Nefesi (Altın Çiçek)',
+    subtitle: 'İnteraktif Optik Prana & Kristal Saray Simyası',
+    requiredRole: 'master',
+    route: '/(dashboard)/kadim-uygulamalar/goz-kanali',
+    color: '#FBBF24',
+    icon: 'eye-outline',
+  },
+  {
     id: 'bone-marrow',
     title: 'Kemik İliği Nefesi (Xi Sui Jing)',
     subtitle: 'İnteraktif Gözenek Emilimi & Chi Presleme',
@@ -141,7 +150,7 @@ const TIER_GROUPS: Array<{
     key: 'journeyman',
     minLevel: 2,
     badge: '2. Derece • Kalfa Seviyesi',
-    title: '3. Kademe: Güneş, İçsel Ateş & Meridyen Döngüsü',
+    title: '3. Kademe: Güneş-Ay, İçsel Ateş & Omurga Döngüsü',
     lockLabel: 'Kalfa Seviyesi Gerekli',
     color: '#34D399',
   },
@@ -149,11 +158,40 @@ const TIER_GROUPS: Array<{
     key: 'master',
     minLevel: 3,
     badge: '3. Derece • Usta Seviyesi',
-    title: '4. Kademe: Yüksek İnisiyasyon & 3D Işık Bedeni',
+    title: '4. Kademe: Kristal Saray & 3D Işık Bedeni',
     lockLabel: 'Usta Seviyesi Gerekli',
     color: '#C084FC',
   },
 ];
+
+function classifyBreathPhase(name: string): 'inhale' | 'hold' | 'exhale' | 'rest' {
+  if (
+    name.includes('AL') ||
+    name.includes('DOLUM') ||
+    name.includes('IŞIK ÇEK') ||
+    name.includes('YUKARI')
+  ) {
+    return 'inhale';
+  }
+  if (
+    name.includes('TUT') ||
+    name.includes('PRES') ||
+    name.includes('KİLİDİ') ||
+    name.includes('ODAK')
+  ) {
+    return 'hold';
+  }
+  if (
+    name.includes('VER') ||
+    name.includes('İÇ ÇEK') ||
+    name.includes('YAY') ||
+    name.includes('AT') ||
+    name.includes('AŞAĞI')
+  ) {
+    return 'exhale';
+  }
+  return 'rest';
+}
 
 export default function BreathworkScreen() {
   const router = useRouter();
@@ -161,7 +199,7 @@ export default function BreathworkScreen() {
   const { role } = useProgress();
   const userLevel = ROLE_LEVELS[role] ?? 0;
 
-  const { data: techData } = useContent<any[]>('/api/content/breathwork?v=2');
+  const { data: techData } = useContent<any[]>('/api/content/breathwork?v=3');
   const TECHNIQUES = techData ?? [];
 
   const [activeTech, setActiveTech] = useState<any>(null);
@@ -186,13 +224,9 @@ export default function BreathworkScreen() {
 
   const playCue = (phaseName: string) => {
     if (!soundRef.current) return;
-    const freq = phaseName.includes('AL')
-      ? 432
-      : phaseName.includes('TUT')
-      ? 528
-      : phaseName.includes('VER')
-      ? 396
-      : 285;
+    const kind = classifyBreathPhase(phaseName);
+    const freq =
+      kind === 'inhale' ? 432 : kind === 'hold' ? 528 : kind === 'exhale' ? 396 : 285;
     webviewRef.current?.injectJavaScript(`cue(${freq});true;`);
   };
 
@@ -259,14 +293,17 @@ export default function BreathworkScreen() {
     let toScale = 1;
     let toOpacity = 0.45;
 
-    if (currentPhase.name.includes('AL')) {
+    const kind = classifyBreathPhase(currentPhase.name);
+    if (kind === 'inhale') {
       toScale = 1.26;
       toOpacity = 0.95;
-    } else if (currentPhase.name.includes('VER')) {
+    } else if (kind === 'exhale') {
       toScale = 1;
       toOpacity = 0.45;
-    } else if (currentPhase.name.includes('TUT')) {
-      toScale = index > 0 && techObj.phases[index - 1].name.includes('AL') ? 1.26 : 1;
+    } else if (kind === 'hold') {
+      const prevKind =
+        index > 0 ? classifyBreathPhase(techObj.phases[index - 1].name) : 'inhale';
+      toScale = prevKind === 'inhale' ? 1.26 : 1;
       toOpacity = toScale === 1.26 ? 0.95 : 0.45;
     }
 
@@ -503,7 +540,9 @@ export default function BreathworkScreen() {
         </TouchableOpacity>
         <View style={{ flex: 1 }}>
           <Text style={styles.title}>Nefes &amp; İçsel Simya</Text>
-          <Text style={styles.headerSub}>4 İnisiyasyon Kademesi • 19 Kadim Pratik</Text>
+          <Text style={styles.headerSub}>
+            4 İnisiyasyon Kademesi • {TECHNIQUES.length + INTERACTIVE_LABS.length} Kadim Pratik
+          </Text>
         </View>
       </View>
 

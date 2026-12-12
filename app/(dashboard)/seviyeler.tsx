@@ -50,7 +50,7 @@ const LEVELS_DATA: LevelDetail[] = [
       'Anlık gökyüzü etkileşimleri & Schumann Rezonansı',
       'Doğum haritası, Numeroloji ve İnsan Tasarımı temel görünümleri',
       'Çakra analizi, çakra bilgileri ve şifalandırma frekansları',
-      'Temel denge ve Vagus nefes egzersizleri (5 temel pratik)',
+      'Temel denge, Fizyolojik İç Çekiş ve Vagus nefes egzersizleri (6 temel pratik)',
       'Hastalıkların duygusal nedenleri dersi ve 2 başlangıç sınavı',
     ],
   },
@@ -66,7 +66,7 @@ const LEVELS_DATA: LevelDetail[] = [
     accessList: [
       'Tüm kadim derslerin 1. Derece (Çıraklık) yazılı ve sesli içerikleri',
       '1. Derece Çıraklık sınavlarına giriş hakkı',
-      '1. Derece Nefes & Simya: Ujjayi, Nadi Shodhana, Sitali, Arı Nefesi ve 6 Şifalı Organ Sesi Laboratuvarı',
+      '1. Derece Nefes & Simya: Ujjayi, Nadi Shodhana, Sitali, Kapalabhati, Arı Nefesi ve 6 Şifalı Organ Sesi Laboratuvarı',
       'Bilgelik Meydanı — Çıraklık Özel Kitap & Tefekkür Locası',
       'Çıraklık derecesine özel kadim kitap ve kaynak önerileri',
     ],
@@ -83,7 +83,7 @@ const LEVELS_DATA: LevelDetail[] = [
     accessList: [
       'Tüm kadim derslerin 1. ve 2. Derece (Çıraklık & Kalfalık) yazılı ve sesli içerikleri',
       '2. Derece Kalfalık sınavlarına giriş hakkı',
-      '2. Derece Nefes & Simya: Tummo (Vazo Nefesi) & Mikrokozmik Yörünge Laboratuvarları + Surya Bhedana ve Ateş Nefesi',
+      '2. Derece Nefes & Simya: Tummo & Mikrokozmik Yörünge Laboratuvarları + Surya/Chandra Bhedana, Ateş Nefesi, Taoist Ters Nefes, Tibet 9 Arındırıcı Nefes ve Kriya Omurga Nefesi',
       'Bilgelik Meydanı — Kalfalık ve Çıraklık Özel Kitap & Tefekkür Locaları',
       'Kalfalık derecesine özel ileri kaynak ve eser önerileri',
     ],
@@ -100,7 +100,7 @@ const LEVELS_DATA: LevelDetail[] = [
     accessList: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
       'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
-      'Usta Simya Laboratuvarları: 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir',
+      'Usta Simya Laboratuvarları: Göz Kanalı Nefesi (Altın Çiçek), 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
       'Bilgelik Meydanı — Ustalık, Kalfalık ve Çıraklık Özel Localarına tam erişim',

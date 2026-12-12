@@ -165,4 +165,88 @@ export const ANCIENT_BREATH_GUIDES: Record<string, AncientBreathGuide> = {
     caution:
       'Hamileler, yüksek tansiyon, kalp, fıtık, ülser veya epilepsisi olanlar UYGULAMAMALIDIR. Baş dönmesi olursa hemen durun.',
   },
+  cift_ic_cekis: {
+    origin:
+      'Doğal alveol açma refleksi ("Fizyolojik İç Çekiş / Prana Kurtarma Nefesi"). Çift alışla büzüşen akciğer keseciklerini tam açar, uzun verişle Vagus sinirini uyararak paniği 30 saniyede sıfırlar.',
+    postureAndMudra:
+      'Oturarak, ayakta veya uzanarak uygulanabilir. Omuzları gevşetin; ilk nefesi karna, ikinci kısa ek nefesi göğüs üstüne çekin.',
+    steps: [
+      '1. Burnunuzdan 3 sn derin diyafram nefesi alın.',
+      '2. Hiç vermeden hemen üstüne burnunuzdan 1 sn ikinci kısa bir tepe nefesi daha ekleyin.',
+      '3. Ağzınızdan uzun ve rahatlatıcı bir iç çekişle 7 sn boyunca tüm havayı boşaltın.',
+    ],
+    durationTip: 'Akut stres, çarpıntı veya bunalma anında 3–5 tekrar bile kalp hızını anında düşürür.',
+    caution:
+      'Nefes tutma içermez, tamamen güvenlidir; aşırı hızlı yapmak yerine 3–5 sakin tur uygulayın.',
+  },
+  kapalabhati: {
+    origin:
+      'Hatha Yoga Pradipika (2:35) — "Kapalabhati" (Parlayan Kafatası Nefesi). 6 büyük arınma Kriya’sından biridir; ön beyni ve zihin sisini hızla temizler.',
+    postureAndMudra:
+      'Dik oturun. Bhastrika’dan farkı: YALNIZCA nefes veriş aktiftir; nefes alış karın gevşeyince %100 pasif ve kendiliğinden olur!',
+    steps: [
+      '1. Omuzlar sabitken alt karnı keskin bir darbeyle içeri çekip havayı burnunuzdan 1 saniyede dışarı pompalayın.',
+      '2. Karnı tamamen gevşetin; havanın 2 sn boyunca kendiliğinden sessizce dolmasına izin verin.',
+      '3. 20–30 pompa sonunda durup gözler kapalı 30 sn alnınızdaki berraklığı izleyin.',
+    ],
+    durationTip: 'Sabahları aç karnına 20–30 pompalık 2 set idealdir.',
+    caution:
+      'Hamilelik, yüksek tansiyon, kalp, fıtık, ülser, glokom veya epilepside UYGULANMAMALIDIR.',
+  },
+  chandra_bhedana: {
+    origin:
+      'Hatha Yoga & Swara Yoga — "Chandra Bhedana" (Ay Delici Nefes). Surya Bhedana’nın serinletici ikiz kutbudur; sol burun kanalını (İda / Ay) açar.',
+    postureAndMudra:
+      'Dik oturun, Vishnu Mudra yapın. Kural: Her turda SADECE SOLDAN nefes alınır ve SADECE SAĞDAN verilir!',
+    steps: [
+      '1. Sağ deliği başparmakla kapatıp SOL (Ay) delikten 4 sn serin nefes alın.',
+      '2. İki deliği kapatıp ay serinliğini 4 sn içeride tutun.',
+      '3. Yalnızca SAĞ (Güneş) delikten 6 sn yavaşça verin.',
+    ],
+    durationTip: 'Ateşli pratikler sonrası soğuma veya gece uykusuzlukta 7–12 tur mükemmeldir.',
+    caution:
+      'Aşırı düşük tansiyon, üşüme veya soğuk algınlığı tıkanıklığında uygulanmamalıdır.',
+  },
+  taoist_ters_nefes: {
+    origin:
+      'Taoist Nei Kung — "Ni Huxi" (Ters / Embriyonik Dantian Nefesi). Enerjiyi Alt Dantian kazanına presler ve bedenin etrafında koruyucu Wei Qi (aura kalkanı) örer.',
+    postureAndMudra:
+      'Dik oturun, dil ucu üst damakta, ellerinizi göbek deliğinin 3 parmak altına koyun.',
+    steps: [
+      '1. Burnunuzdan 5 sn nefes ALIRKEN alt karnı hafifçe içeri çekip pelvik tabanı (Huiyin) yukarı vakumlayarak enerjiyi Alt Dantian’da sıkıştırın.',
+      '2. 3 sn Dantian merkezinde yumuşakça tutun.',
+      '3. Burnunuzdan 6 sn VERİRKEN alt karnı genişletip koruyucu altın aura kalkanını tüm bedene yayın.',
+    ],
+    durationTip: 'Mikrokozmik Yörünge veya Kemik İliği öncesi 9–12 tur içsel pili hızla şarj eder.',
+    caution:
+      'Tok karnına, hamilelikte, yüksek tansiyonda ve fıtıkta uygulanmaz; sert ıkınmadan %30–40 yumuşak tonusla yapın.',
+  },
+  tsa_lung_9: {
+    origin:
+      'Tibet Vajrayana & Bön — "Lung Ro Salwa" (9 Arındırıcı Nefes). Tummo öncesi 3 ana kanaldaki (Roma, Kyangma, Uma) 3 kök tıkanıklığı temizleyen zorunlu hazırlıktır.',
+    postureAndMudra:
+      'Omurga ok gibi dik oturun; burun deliklerini sırayla yüzük parmağınızla kapatın.',
+    steps: [
+      '1. İlk 3 Tur: Sağdan 4 sn ışık al, 2 sn tut, soldan 6 sn öfke dumanını at.',
+      '2. İkinci 3 Tur: Soldan 4 sn ışık al, 2 sn tut, sağdan 6 sn bağımlılık/kaygı dumanını at.',
+      '3. Son 3 Tur: İki delikten merkez kanala 4 sn ışık al, 2 sn tut, iki delikten 6 sn zihin sisini boşalt (toplam 9 nefes).',
+    ],
+    durationTip: 'Her enerji çalışması başında 3+3+3 = 9 nefeslik tek seri uygulanır.',
+    caution:
+      'Baş dönmesi olursa zorlamadan daha sakin bir ritimle boşaltın.',
+  },
+  kriya_sushumna: {
+    origin:
+      'Babaji & Lahiri Mahasaya — "Kriya Kundalini Pranayama" (Sushumna Omurga Merkez Kanalı Nefesi). Omurganın en iç ışık tüpünü mıknatıslandırır.',
+    postureAndMudra:
+      'Dik oturun, dil üst damakta, kapalı gözlerin bakışı yumuşakça iki kaş arasına (Ajna) yönelsin.',
+    steps: [
+      '1. İnce Ujjayi fısıltısıyla 6 sn alırken serin ışık akımını kuyruk sokumundan omurga içi tüpten Epifiz/Ajna’ya yükseltin.',
+      '2. İki kaşın gerisindeki Kristal Merkezde 2 sn odaklayın.',
+      '3. 6 sn verirken ılık şifa akımını omurga içinden tüm çakraları yıkayarak tekrar kök çakraya indirin.',
+    ],
+    durationTip: 'Günde 12–24 tur, Epifiz Pompası ve Merkaba çalışmalarına en güçlü omurga köprüsünü kurar.',
+    caution:
+      'Zorlama yoktur; omurgada fazla ısınma olursa bitişte Sitali veya Chandra Bhedana yapın.',
+  },
 };

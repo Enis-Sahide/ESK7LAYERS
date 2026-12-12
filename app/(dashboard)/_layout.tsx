@@ -13,6 +13,7 @@ const ROUTE_MIN_ROLE: Record<string, MinRole> = {
   'kadim-uygulamalar/organ-sesleri': 'apprentice',
   'kadim-uygulamalar/tummo': 'journeyman',
   'kadim-uygulamalar/mikrokozmik': 'journeyman',
+  'kadim-uygulamalar/goz-kanali': 'master',
   'kadim-uygulamalar/bone-marrow': 'master',
   'kadim-uygulamalar/epifiz-pompa': 'master',
   'kadim-uygulamalar/silva': 'master',
