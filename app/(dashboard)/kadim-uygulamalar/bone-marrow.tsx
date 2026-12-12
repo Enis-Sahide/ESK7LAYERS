@@ -18,9 +18,9 @@ const ZONES: Record<TargetZone, { label: string; hz: number; note: string }> = {
     note: 'Kuyruk sokumundan boyun omurlarına kadar tüm omurga iliğine beyaz-altın yaşam ışığı çekin.',
   },
   femur: {
-    label: 'Uzun Kemikler',
+    label: 'Uzun Kemikler (Bacak & Kol)',
     hz: 396,
-    note: 'Ayak tabanları ve avuç içlerinden bacak ve kol kemiklerinin iliğine yoğun prana emilimi yapın.',
+    note: 'Ayak tabanları ve avuç içlerinden bacak (femur) ve kol (humerus) kemiklerinin iliğine yoğun prana emilimi yapın.',
   },
   cranial: {
     label: 'Kafatası & Epifiz',
@@ -219,17 +219,17 @@ export default function MobileBoneMarrowScreen() {
           )}
 
           <View style={{ marginVertical: 14, alignItems: 'center' }}>
-            <Svg width={245} height={245} viewBox="0 0 260 260">
+            <Svg width={250} height={258} viewBox="0 0 260 270">
               {Array.from({ length: 12 }).map((_, idx) => {
                 const ang = (idx * 30 * Math.PI) / 180;
-                const rOuter = phase === 'ABSORB' ? 116 - progress * 38 : 110;
+                const rOuter = phase === 'ABSORB' ? 120 - progress * 36 : 114;
                 return (
                   <Line
                     key={idx}
                     x1={130 + Math.cos(ang) * rOuter}
-                    y1={130 + Math.sin(ang) * rOuter}
-                    x2={130 + Math.cos(ang) * 52}
-                    y2={130 + Math.sin(ang) * 52}
+                    y1={135 + Math.sin(ang) * rOuter}
+                    x2={130 + Math.cos(ang) * 56}
+                    y2={135 + Math.sin(ang) * 56}
                     stroke={phase === 'COMPRESS' ? '#FDE68A' : '#FDA4AF'}
                     strokeWidth={phase === 'COMPRESS' ? '2.4' : '1.3'}
                     strokeDasharray="4,4"
@@ -238,22 +238,107 @@ export default function MobileBoneMarrowScreen() {
                 );
               })}
 
+              {/* Cranial Halo & Pineal Core */}
               <Circle
                 cx="130"
-                cy="48"
-                r="22"
-                fill={zone === 'cranial' ? 'rgba(253,230,138,0.35)' : 'rgba(255,255,255,0.06)'}
+                cy="44"
+                r="21"
+                fill={zone === 'cranial' ? 'rgba(253,230,138,0.32)' : 'rgba(255,255,255,0.06)'}
                 stroke={zone === 'cranial' ? '#FDE68A' : 'rgba(255,255,255,0.28)'}
                 strokeWidth="2.5"
               />
+              <Circle
+                cx="130"
+                cy="42"
+                r={zone === 'cranial' ? 6 : 3.5}
+                fill={zone === 'cranial' ? '#FEF08A' : 'rgba(253,164,175,0.5)'}
+              />
 
+              {/* Shoulder Girdle */}
+              <Line
+                x1="96"
+                y1="80"
+                x2="164"
+                y2="80"
+                stroke={zone === 'femur' ? 'rgba(254,240,138,0.75)' : 'rgba(255,255,255,0.28)'}
+                strokeWidth="4.5"
+                strokeLinecap="round"
+              />
+
+              {/* Left & Right Arm Bones (Humerus + Forearm) */}
+              <Line
+                x1="96"
+                y1="80"
+                x2="70"
+                y2="124"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              <Line
+                x1="70"
+                y1="124"
+                x2="54"
+                y2="168"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              <Line
+                x1="164"
+                y1="80"
+                x2="190"
+                y2="124"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="7.5"
+                strokeLinecap="round"
+              />
+              <Line
+                x1="190"
+                y1="124"
+                x2="206"
+                y2="168"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="6.5"
+                strokeLinecap="round"
+              />
+              {(zone === 'femur' || phase === 'COMPRESS') && (
+                <>
+                  <Line x1="96" y1="80" x2="70" y2="124" stroke="#FB7185" strokeWidth="2.2" strokeLinecap="round" />
+                  <Line x1="70" y1="124" x2="54" y2="168" stroke="#FB7185" strokeWidth="2" strokeLinecap="round" />
+                  <Line x1="164" y1="80" x2="190" y2="124" stroke="#FB7185" strokeWidth="2.2" strokeLinecap="round" />
+                  <Line x1="190" y1="124" x2="206" y2="168" stroke="#FB7185" strokeWidth="2" strokeLinecap="round" />
+                </>
+              )}
+              <Circle cx="96" cy="80" r="3.8" fill="#FDA4AF" />
+              <Circle cx="164" cy="80" r="3.8" fill="#FDA4AF" />
+              <Circle cx="70" cy="124" r="3.6" fill="#FDA4AF" />
+              <Circle cx="190" cy="124" r="3.6" fill="#FDA4AF" />
+              <Circle
+                cx="52"
+                cy="173"
+                r="5.2"
+                fill={zone === 'femur' ? '#FEF08A' : 'rgba(253,164,175,0.45)'}
+                stroke="#FB7185"
+                strokeWidth="1.5"
+              />
+              <Circle
+                cx="208"
+                cy="173"
+                r="5.2"
+                fill={zone === 'femur' ? '#FEF08A' : 'rgba(253,164,175,0.45)'}
+                stroke="#FB7185"
+                strokeWidth="1.5"
+              />
+
+              {/* Spine Vertebrae */}
               {Array.from({ length: 7 }).map((_, v) => (
                 <Rect
                   key={v}
-                  x="118"
-                  y={78 + v * 16}
-                  width="24"
-                  height="11"
+                  x="119"
+                  y={76 + v * 15.5}
+                  width="22"
+                  height="10.5"
                   rx="5"
                   fill={zone === 'spine' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(253,164,175,0.4)'}
                   opacity={zone === 'spine' || phase === 'COMPRESS' ? 0.45 + (densityScore / 100) * 0.55 : 0.45}
@@ -262,23 +347,81 @@ export default function MobileBoneMarrowScreen() {
                 />
               ))}
 
+              {/* Pelvic Hip Girdle */}
               <Line
-                x1="115"
-                y1="194"
-                x2="86"
-                y2="244"
-                stroke={zone === 'femur' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
-                strokeWidth="9"
+                x1="108"
+                y1="188"
+                x2="152"
+                y2="188"
+                stroke={zone === 'femur' ? 'rgba(254,240,138,0.75)' : 'rgba(255,255,255,0.28)'}
+                strokeWidth="5"
+                strokeLinecap="round"
+              />
+
+              {/* Left & Right Leg Bones (Femur + Tibia) */}
+              <Line
+                x1="108"
+                y1="188"
+                x2="94"
+                y2="224"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="8.5"
                 strokeLinecap="round"
               />
               <Line
-                x1="145"
-                y1="194"
-                x2="174"
-                y2="244"
-                stroke={zone === 'femur' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
-                strokeWidth="9"
+                x1="94"
+                y1="224"
+                x2="86"
+                y2="254"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="7.2"
                 strokeLinecap="round"
+              />
+              <Line
+                x1="152"
+                y1="188"
+                x2="166"
+                y2="224"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="8.5"
+                strokeLinecap="round"
+              />
+              <Line
+                x1="166"
+                y1="224"
+                x2="174"
+                y2="254"
+                stroke={zone === 'femur' || phase === 'COMPRESS' ? '#FEF08A' : 'rgba(255,255,255,0.35)'}
+                strokeWidth="7.2"
+                strokeLinecap="round"
+              />
+              {(zone === 'femur' || phase === 'COMPRESS') && (
+                <>
+                  <Line x1="108" y1="188" x2="94" y2="224" stroke="#FB7185" strokeWidth="2.4" strokeLinecap="round" />
+                  <Line x1="94" y1="224" x2="86" y2="254" stroke="#FB7185" strokeWidth="2" strokeLinecap="round" />
+                  <Line x1="152" y1="188" x2="166" y2="224" stroke="#FB7185" strokeWidth="2.4" strokeLinecap="round" />
+                  <Line x1="166" y1="224" x2="174" y2="254" stroke="#FB7185" strokeWidth="2" strokeLinecap="round" />
+                </>
+              )}
+              <Circle cx="108" cy="188" r="4" fill="#FDA4AF" />
+              <Circle cx="152" cy="188" r="4" fill="#FDA4AF" />
+              <Circle cx="94" cy="224" r="3.8" fill="#FDA4AF" />
+              <Circle cx="166" cy="224" r="3.8" fill="#FDA4AF" />
+              <Circle
+                cx="85"
+                cy="258"
+                r="5.2"
+                fill={zone === 'femur' ? '#FEF08A' : 'rgba(253,164,175,0.45)'}
+                stroke="#FB7185"
+                strokeWidth="1.5"
+              />
+              <Circle
+                cx="175"
+                cy="258"
+                r="5.2"
+                fill={zone === 'femur' ? '#FEF08A' : 'rgba(253,164,175,0.45)'}
+                stroke="#FB7185"
+                strokeWidth="1.5"
               />
             </Svg>
           </View>
