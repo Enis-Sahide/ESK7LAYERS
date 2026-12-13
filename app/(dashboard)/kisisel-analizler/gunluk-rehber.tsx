@@ -1,5 +1,5 @@
 import SacredBackground from '@/components/SacredBackground';
-import React, { useState, useRef, useEffect, useMemo } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
 import {
   View,
   Text,
@@ -15,7 +15,7 @@ import {
 } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter, useLocalSearchParams, useFocusEffect } from 'expo-router';
 import { WebView } from 'react-native-webview';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 // @ts-ignore
@@ -176,6 +176,7 @@ export default function GunlukRehberScreen() {
   const routeParams = useLocalSearchParams<{ date?: string; time?: string; auto?: string }>();
   const [isAdminChecking, setIsAdminChecking] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
+  const [userId, setUserId] = useState<string | null>(null);
   const [userEmail, setUserEmail] = useState('');
   const [accessPlanLabel, setAccessPlanLabel] = useState<string | null>(null);
   const [accessExpiresAt, setAccessExpiresAt] = useState<string | null>(null);
@@ -202,13 +203,19 @@ export default function GunlukRehberScreen() {
     tarotCard?: string;
     runeName?: string;
     updatedAt: string;
+    synced?: boolean;
   }
-  const RESONANCE_KEY = '7layers_daily_resonance_v1';
+  const LEGACY_RESONANCE_KEY = '7layers_daily_resonance_v1';
+  const resonanceStorageKey = userId
+    ? `7layers_daily_resonance_v2:${userId}`
+    : LEGACY_RESONANCE_KEY;
   const [resonanceLog, setResonanceLog] = useState<Record<string, ResonanceEntry>>({});
   const [resonanceNoteDraft, setResonanceNoteDraft] = useState('');
   const [showResonanceHistory, setShowResonanceHistory] = useState(false);
   const [resonanceYearFilter, setResonanceYearFilter] = useState<string>('ALL');
   const [resonanceSyncState, setResonanceSyncState] = useState<'idle' | 'saving' | 'saved' | 'local'>('idle');
+  const syncingResonanceRef = useRef(false);
+  const lastLoadedDraftRef = useRef<{ dateStr: string; note: string }>({ dateStr: '', note: '' });
   const [playStorePrices, setPlayStorePrices] = useState<Record<string, string>>({});
   const [buyingPlanId, setBuyingPlanId] = useState<string | null>(null);
   const [restoringPlay, setRestoringPlay] = useState(false);
@@ -216,6 +223,7 @@ export default function GunlukRehberScreen() {
   const refreshDailyGuideAccess = React.useCallback(async () => {
     try {
       const me: any = await getMe();
+      if (me?.user?.id) setUserId(me.user.id);
       if (me?.user?.email) setUserEmail(me.user.email);
       if (me?.role === 'admin' || me?.role === 'master') {
         setHasAccess(true);
@@ -279,6 +287,7 @@ export default function GunlukRehberScreen() {
 
         // 2) Kullanıcı profil ve erişim durumunu al
         const me: any = await getMe();
+        if (me?.user?.id) setUserId(me.user.id);
         if (me?.user?.email) setUserEmail(me.user.email);
 
         let unlocked = false;
@@ -860,51 +869,156 @@ export default function GunlukRehberScreen() {
     </View>
     );
   };
-  useEffect(() => {
-    const loadResonance = async () => {
-      try {
-        const raw = await AsyncStorage.getItem(RESONANCE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') setResonanceLog(parsed);
-        }
-      } catch { }
-      try {
-        const data: any = await authedApiFetch('/api/user/daily-resonance');
-        if (data?.success && Array.isArray(data.entries)) {
-          setResonanceLog((prev) => {
-            const merged: Record<string, ResonanceEntry> = { ...prev };
-            for (const item of data.entries) {
-              merged[item.dateStr] = item;
+  const readLocalResonanceMap = useCallback(async (uid?: string | null): Promise<Record<string, ResonanceEntry>> => {
+    try {
+      if (!uid) {
+        const rawGuest = await AsyncStorage.getItem(LEGACY_RESONANCE_KEY);
+        const parsedGuest = rawGuest ? JSON.parse(rawGuest) : null;
+        return parsedGuest && typeof parsedGuest === 'object' ? parsedGuest : {};
+      }
+      const scopedKey = `7layers_daily_resonance_v2:${uid}`;
+      const rawScoped = await AsyncStorage.getItem(scopedKey);
+      const scopedParsed = rawScoped ? JSON.parse(rawScoped) : null;
+      const scopedMap: Record<string, ResonanceEntry> =
+        scopedParsed && typeof scopedParsed === 'object' ? scopedParsed : {};
+
+      // Eski (v1) cihaz önbelleğindeki kayıtları tek seferlik kullanıcı alanına taşı
+      const rawLegacy = await AsyncStorage.getItem(LEGACY_RESONANCE_KEY);
+      if (rawLegacy) {
+        try {
+          const legacyParsed = JSON.parse(rawLegacy);
+          if (legacyParsed && typeof legacyParsed === 'object') {
+            for (const [dKey, val] of Object.entries(legacyParsed as Record<string, ResonanceEntry>)) {
+              if (val && typeof val === 'object' && /^\d{4}-\d{2}-\d{2}$/.test(dKey) && !scopedMap[dKey]) {
+                scopedMap[dKey] = { ...val, dateStr: dKey, synced: false };
+              }
             }
-            void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(merged)).catch(() => {});
-            return merged;
-          });
-        }
-      } catch { }
-    };
-    void loadResonance();
+            await AsyncStorage.setItem(scopedKey, JSON.stringify(scopedMap));
+          }
+          await AsyncStorage.removeItem(LEGACY_RESONANCE_KEY);
+        } catch { }
+      }
+      return scopedMap;
+    } catch {
+      return {};
+    }
   }, []);
 
+  const syncResonanceWithServer = useCallback(async () => {
+    let uid = userId;
+    if (!uid) {
+      try {
+        const me: any = await getMe();
+        if (me?.user?.id) {
+          uid = me.user.id;
+          setUserId(me.user.id);
+        }
+      } catch { }
+    }
+
+    const localMap = await readLocalResonanceMap(uid);
+    setResonanceLog((prev) => (Object.keys(prev).length === 0 ? localMap : prev));
+
+    if (!uid || syncingResonanceRef.current) return;
+    syncingResonanceRef.current = true;
+    const scopedKey = `7layers_daily_resonance_v2:${uid}`;
+
+    try {
+      const data: any = await authedApiFetch('/api/user/daily-resonance');
+      if (!data?.success || !Array.isArray(data.entries)) return;
+
+      const freshLocal = await readLocalResonanceMap(uid);
+      const serverMap: Record<string, ResonanceEntry> = {};
+      for (const item of data.entries) {
+        if (item?.dateStr) {
+          serverMap[item.dateStr] = { ...item, synced: true };
+        }
+      }
+
+      const toUpload: ResonanceEntry[] = [];
+      for (const [dKey, localEntry] of Object.entries(freshLocal)) {
+        if (!localEntry || !/^\d{4}-\d{2}-\d{2}$/.test(dKey)) continue;
+        const srv = serverMap[dKey];
+        if (!srv) {
+          if (!localEntry.synced) {
+            toUpload.push({ ...localEntry, dateStr: dKey });
+          }
+        } else if (!localEntry.synced) {
+          const localTs = Date.parse(localEntry.updatedAt || '') || 0;
+          const srvTs = Date.parse(srv.updatedAt || '') || 0;
+          if (localTs > srvTs) {
+            toUpload.push({ ...localEntry, dateStr: dKey });
+          }
+        }
+      }
+
+      const nextMap: Record<string, ResonanceEntry> = { ...serverMap };
+      for (const up of toUpload) {
+        try {
+          const saved: any = await authedApiFetch('/api/user/daily-resonance', {
+            method: 'POST',
+            body: JSON.stringify(up),
+          });
+          if (saved?.success) {
+            nextMap[up.dateStr] = { ...(saved.entry || up), synced: true };
+          } else {
+            nextMap[up.dateStr] = { ...up, synced: false };
+          }
+        } catch {
+          nextMap[up.dateStr] = { ...up, synced: false };
+        }
+      }
+
+      await AsyncStorage.setItem(scopedKey, JSON.stringify(nextMap)).catch(() => {});
+      setResonanceLog(nextMap);
+    } catch {
+      // Çevrimdışı durumda yerel önbelleği koru
+    } finally {
+      syncingResonanceRef.current = false;
+    }
+  }, [userId, readLocalResonanceMap]);
+
   useEffect(() => {
-    setResonanceNoteDraft(resonanceLog[appliedDateStr]?.note || '');
+    void syncResonanceWithServer();
+  }, [syncResonanceWithServer]);
+
+  useFocusEffect(
+    useCallback(() => {
+      void syncResonanceWithServer();
+    }, [syncResonanceWithServer])
+  );
+
+  useEffect(() => {
+    const savedNote = resonanceLog[appliedDateStr]?.note || '';
+    setResonanceNoteDraft((prevDraft) => {
+      const dateChanged = lastLoadedDraftRef.current.dateStr !== appliedDateStr;
+      const draftUnmodified = prevDraft === lastLoadedDraftRef.current.note;
+      if (dateChanged || draftUnmodified) {
+        lastLoadedDraftRef.current = { dateStr: appliedDateStr, note: savedNote };
+        return savedNote;
+      }
+      return prevDraft;
+    });
   }, [appliedDateStr, resonanceLog]);
 
   const saveResonanceEntry = async (rating: ResonanceRating, customNote?: string) => {
+    const finalNote = customNote !== undefined ? customNote : resonanceNoteDraft;
     const entry: ResonanceEntry = {
       dateStr: appliedDateStr,
       rating,
-      note: customNote !== undefined ? customNote : resonanceNoteDraft,
+      note: finalNote,
       sealSummary: dailyGuide?.hermeticSeal?.synthesisLine || '',
       worldLabel: dailyGuide?.fivePillarSummary?.activeWorldsSummary || '',
       sefirahName: dailyGuide?.hermeticSeal?.kabbalah?.sefirahName || '',
       tarotCard: dailyGuide?.hermeticSeal?.tarotDecan?.cardName || '',
       runeName: dailyGuide?.hermeticSeal?.rune?.name || '',
       updatedAt: new Date().toISOString(),
+      synced: false,
     };
+    lastLoadedDraftRef.current = { dateStr: appliedDateStr, note: finalNote };
     setResonanceLog((prev) => {
       const next = { ...prev, [appliedDateStr]: entry };
-      void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(next)).catch(() => {});
+      void AsyncStorage.setItem(resonanceStorageKey, JSON.stringify(next)).catch(() => {});
       return next;
     });
     setResonanceSyncState('saving');
@@ -913,7 +1027,17 @@ export default function GunlukRehberScreen() {
         method: 'POST',
         body: JSON.stringify(entry),
       });
-      setResonanceSyncState(data?.success ? 'saved' : 'local');
+      if (data?.success) {
+        const syncedEntry: ResonanceEntry = { ...(data.entry || entry), synced: true };
+        setResonanceLog((prev) => {
+          const next = { ...prev, [appliedDateStr]: syncedEntry };
+          void AsyncStorage.setItem(resonanceStorageKey, JSON.stringify(next)).catch(() => {});
+          return next;
+        });
+        setResonanceSyncState('saved');
+      } else {
+        setResonanceSyncState('local');
+      }
     } catch {
       setResonanceSyncState('local');
     }
@@ -923,10 +1047,11 @@ export default function GunlukRehberScreen() {
     setResonanceLog((prev) => {
       const next = { ...prev };
       delete next[targetDateStr];
-      void AsyncStorage.setItem(RESONANCE_KEY, JSON.stringify(next)).catch(() => {});
+      void AsyncStorage.setItem(resonanceStorageKey, JSON.stringify(next)).catch(() => {});
       return next;
     });
     if (targetDateStr === appliedDateStr) {
+      lastLoadedDraftRef.current = { dateStr: appliedDateStr, note: '' };
       setResonanceNoteDraft('');
       setResonanceSyncState('idle');
     }
