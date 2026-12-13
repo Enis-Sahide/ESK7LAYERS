@@ -488,7 +488,7 @@ export default function SymbolCodesMobileScreen() {
               {showSources && (
                 <View style={{ marginTop: 10 }}>
                   <Text style={styles.sourceItemText}>
-                    Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri, Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) ve Rafet Gökhan Ayyüce&apos;nin Anadolu Nümerolojisi çalışmaları bir arada sentezlenerek hazırlanmıştır.
+                    Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri ve Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) bir arada sentezlenerek hazırlanmıştır.
                   </Text>
                 </View>
               )}
