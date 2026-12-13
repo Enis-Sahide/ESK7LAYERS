@@ -55,6 +55,32 @@ function getLocalNowStrings(d: Date = new Date()): { dateStr: string; timeStr: s
     timeStr: `${hh}:${min}`,
   };
 }
+
+function normalizeProfileBirthDate(raw?: string | null): string | null {
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
+  const dmy = trimmed.match(/^(\d{2})[./-](\d{2})[./-](\d{4})$/);
+  if (dmy) return `${dmy[3]}-${dmy[2]}-${dmy[1]}`;
+  return null;
+}
+
+function normalizeProfileTime(raw?: string | null): string {
+  if (!raw || typeof raw !== 'string') return '12:00';
+  const m = raw.trim().match(/^(\d{1,2}):(\d{2})/);
+  if (!m) return '12:00';
+  return `${m[1].padStart(2, '0')}:${m[2]}`;
+}
+
+function hasValidProfileCity(city: any): boolean {
+  return Boolean(
+    city &&
+      typeof city === 'object' &&
+      typeof city.name === 'string' &&
+      city.name.trim().length > 0 &&
+      (Number.isFinite(Number(city.lat)) || Number.isFinite(Number(city.latitude)))
+  );
+}
 const TR_MONTH_NAMES = [
   'Ocak',
   'Şubat',
@@ -222,34 +248,143 @@ export default function GunlukRehberScreen() {
   useEffect(() => {
     (async () => {
       try {
-        const me: any = await getMe();
-        if (me?.user?.email) setUserEmail(me.user.email);
-        const bp = me?.birthProfile || me?.user;
-        if (bp) {
-          const savedLocal = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY).catch(() => null);
-          if (!savedLocal) {
-            if (bp.birthDate) setNatalDateStr(bp.birthDate);
-            if (bp.birthTime) setNatalTimeStr(bp.birthTime);
-            if (bp.birthCity) {
-              setSelectedCityData(bp.birthCity);
-              setSearchQuery(`${bp.birthCity.name}${bp.birthCity.country ? `, ${bp.birthCity.country}` : ''}`);
-            }
-            if (bp.currentCity) {
-              setSelectedTransitCityData(bp.currentCity);
-              setTransitSearchQuery(`${bp.currentCity.name}${bp.currentCity.country ? `, ${bp.currentCity.country}` : ''}`);
+        // 1) Bilinç kalibrasyonu ve hedef tarih/saat hazırla
+        try {
+          const savedCalRaw = await AsyncStorage.getItem('7layers_calibrated_consciousness_v1');
+          if (savedCalRaw) {
+            const parsedCal = JSON.parse(savedCalRaw);
+            setCalibratedConsciousness(parsedCal);
+            if (parsedCal?.recommendedMode) {
+              setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
             }
           }
-        }
+        } catch { }
+
+        const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
+        const qDate =
+          typeof routeParams.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(routeParams.date)
+            ? routeParams.date
+            : '';
+        const qTime =
+          typeof routeParams.time === 'string' && /^\d{2}:\d{2}$/.test(routeParams.time)
+            ? routeParams.time
+            : '';
+        const tDate = qDate || nowDateStr;
+        const tTime = qTime || nowTimeStr;
+
+        setTransitDateStr(tDate);
+        setTransitTimeStr(tTime);
+        setAppliedDateStr(tDate);
+        setAppliedTimeStr(tTime);
+
+        // 2) Kullanıcı profil ve erişim durumunu al
+        const me: any = await getMe();
+        if (me?.user?.email) setUserEmail(me.user.email);
+
+        let unlocked = false;
         if (me?.role === 'admin' || me?.role === 'master') {
+          unlocked = true;
           setHasAccess(true);
           setAccessPlanLabel(me?.role === 'admin' ? 'Yönetici (Sınırsız)' : 'Usta Üyelik (Ücretsiz Dahil)');
         } else {
           const data: any = await authedApiFetch('/api/user/unlocked-analyses');
           const types: string[] = data?.unlockedTypes || [];
-          const unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
+          unlocked = !!data?.isAllUnlocked || types.includes('daily-guide');
           setHasAccess(unlocked);
           if (data?.dailyGuidePlanLabel) setAccessPlanLabel(data.dailyGuidePlanLabel);
           if (data?.dailyGuideExpiresAt) setAccessExpiresAt(data.dailyGuideExpiresAt);
+        }
+
+        const bp = me?.birthProfile || me?.user;
+        const profDate = normalizeProfileBirthDate(bp?.birthDate);
+        const profHasCity = hasValidProfileCity(bp?.birthCity);
+
+        // 3) Profilde kayıtlı doğum bilgisi varsa formu göstermeden doğrudan rehberi aç
+        if (profDate && profHasCity) {
+          const nTime = normalizeProfileTime(bp?.birthTime);
+          const rawBCity = bp.birthCity;
+          const nCity = {
+            ...rawBCity,
+            lat: Number(rawBCity.lat ?? rawBCity.latitude),
+            lon: Number(rawBCity.lon ?? rawBCity.longitude),
+            latitude: Number(rawBCity.latitude ?? rawBCity.lat),
+            longitude: Number(rawBCity.longitude ?? rawBCity.lon),
+          };
+          const rawCCity = bp?.currentCity;
+          const tCity = hasValidProfileCity(rawCCity)
+            ? {
+                ...rawCCity,
+                lat: Number(rawCCity.lat ?? rawCCity.latitude),
+                lon: Number(rawCCity.lon ?? rawCCity.longitude),
+                latitude: Number(rawCCity.latitude ?? rawCCity.lat),
+                longitude: Number(rawCCity.longitude ?? rawCCity.lon),
+              }
+            : null;
+
+          setNatalDateStr(profDate);
+          setNatalTimeStr(nTime);
+          setSelectedCityData(nCity);
+          setSearchQuery(`${nCity.name}${nCity.country ? `, ${nCity.country}` : ''}`);
+          if (tCity) {
+            setSelectedTransitCityData(tCity);
+            setTransitSearchQuery(`${tCity.name}${tCity.country ? `, ${tCity.country}` : ''}`);
+          } else {
+            setSelectedTransitCityData(null);
+            setTransitSearchQuery('');
+          }
+
+          if (unlocked) {
+            await executeCalculation({
+              nDate: profDate,
+              nTime,
+              nCity,
+              tCity,
+              tDate,
+              tTime,
+            });
+          }
+        } else {
+          // 4) Profilde doğum bilgisi yoksa yerel önbellekteki son değerleri form için yükle
+          const raw = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY).catch(() => null);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const nDate = parsed.natalDateStr || '1990-01-01';
+            const nTime = parsed.natalTimeStr || '12:00';
+            const nCity = parsed.selectedCityData || ASTRO_CITIES[0];
+            const tCity = parsed.selectedTransitCityData || null;
+
+            setNatalDateStr(nDate);
+            setNatalTimeStr(nTime);
+            setSelectedCityData(nCity);
+            setSearchQuery(`${nCity.name}, ${nCity.country || ''}`.replace(/,\s*$/, ''));
+            if (tCity) {
+              setSelectedTransitCityData(tCity);
+              setTransitSearchQuery(`${tCity.name}, ${tCity.country || ''}`.replace(/,\s*$/, ''));
+            }
+
+            if (parsed.transitDateStr || parsed.transitTimeStr || parsed.autoLoad !== undefined) {
+              await AsyncStorage.setItem(
+                DAILY_GUIDE_STORAGE_KEY,
+                JSON.stringify({
+                  natalDateStr: nDate,
+                  natalTimeStr: nTime,
+                  selectedCityData: nCity,
+                  selectedTransitCityData: tCity,
+                })
+              ).catch(() => {});
+            }
+
+            if (unlocked && (routeParams.auto === '1' || parsed.autoLoad)) {
+              await executeCalculation({
+                nDate,
+                nTime,
+                nCity,
+                tCity,
+                tDate,
+                tTime,
+              });
+            }
+          }
         }
       } catch {
         setHasAccess(false);
@@ -866,80 +1001,6 @@ export default function GunlukRehberScreen() {
     };
   }, [resonanceLog, resonanceYearFilter]);
 
-  useEffect(() => {
-    const loadSavedContext = async () => {
-      try {
-        const savedCalRaw = await AsyncStorage.getItem('7layers_calibrated_consciousness_v1');
-        if (savedCalRaw) {
-          const parsedCal = JSON.parse(savedCalRaw);
-          setCalibratedConsciousness(parsedCal);
-          if (parsedCal?.recommendedMode) {
-            setConsciousnessMode(parsedCal.recommendedMode as ConsciousnessPracticeMode);
-          }
-        }
-        const { dateStr: nowDateStr, timeStr: nowTimeStr } = getLocalNowStrings();
-        const qDate =
-          typeof routeParams.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(routeParams.date)
-            ? routeParams.date
-            : '';
-        const qTime =
-          typeof routeParams.time === 'string' && /^\d{2}:\d{2}$/.test(routeParams.time)
-            ? routeParams.time
-            : '';
-        const tDate = qDate || nowDateStr;
-        const tTime = qTime || nowTimeStr;
-
-        setTransitDateStr(tDate);
-        setTransitTimeStr(tTime);
-        setAppliedDateStr(tDate);
-        setAppliedTimeStr(tTime);
-
-        const raw = await AsyncStorage.getItem(DAILY_GUIDE_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          const nDate = parsed.natalDateStr || '1990-01-01';
-          const nTime = parsed.natalTimeStr || '12:00';
-          const nCity = parsed.selectedCityData || ASTRO_CITIES[0];
-          const tCity = parsed.selectedTransitCityData || null;
-
-          setNatalDateStr(nDate);
-          setNatalTimeStr(nTime);
-          setSelectedCityData(nCity);
-          setSearchQuery(`${nCity.name}, ${nCity.country || ''}`.replace(/,\s*$/, ''));
-          if (tCity) {
-            setSelectedTransitCityData(tCity);
-            setTransitSearchQuery(`${tCity.name}, ${tCity.country || ''}`.replace(/,\s*$/, ''));
-          }
-
-          // Eski kayıtlardan kalma transitDateStr / transitTimeStr / autoLoad alanlarını temizle
-          if (parsed.transitDateStr || parsed.transitTimeStr || parsed.autoLoad !== undefined) {
-            await AsyncStorage.setItem(
-              DAILY_GUIDE_STORAGE_KEY,
-              JSON.stringify({
-                natalDateStr: nDate,
-                natalTimeStr: nTime,
-                selectedCityData: nCity,
-                selectedTransitCityData: tCity,
-              })
-            ).catch(() => {});
-          }
-
-          if (routeParams.auto === '1' || parsed.autoLoad) {
-            void executeCalculation({
-              nDate,
-              nTime,
-              nCity,
-              tCity,
-              tDate,
-              tTime,
-            });
-          }
-        }
-      } catch { }
-    };
-    void loadSavedContext();
-  }, []);
-
   const shiftDateStrByDays = (baseDateStr: string, deltaDays: number): string => {
     const parts = baseDateStr.split('-').map(Number);
     const dt =
@@ -1236,8 +1297,11 @@ export default function GunlukRehberScreen() {
         showsVerticalScrollIndicator={false}
       >
         {isAdminChecking ? (
-          <View style={{ paddingVertical: 60, alignItems: 'center' }}>
+          <View style={{ paddingVertical: 60, alignItems: 'center', gap: 10 }}>
             <ActivityIndicator size="large" color={COLORS.primary} />
+            <Text style={{ fontSize: 13, fontWeight: '700', color: '#FDE68A' }}>
+              Günlük Meditasyon Rehberiniz Açılıyor...
+            </Text>
           </View>
         ) : !hasAccess ? (
           <View>
