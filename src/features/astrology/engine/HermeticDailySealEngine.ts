@@ -1,4 +1,6 @@
+import { Body, Ecliptic, GeoMoon, GeoVector, MakeTime, SiderealTime } from 'astronomy-engine';
 import { AstroPoint } from './AstrologyConstants';
+import { GATE_TITLES } from './AstroHumanDesignSynthesis';
 
 export type ClassicalPlanetKey =
   | 'Saturn'
@@ -50,10 +52,34 @@ export interface RuneDailySeal {
   dailyIntention: string;
 }
 
+export interface HumanDesignDailySeal {
+  sunGate: number;
+  sunLine: number;
+  sunTitle: string;
+  earthGate: number;
+  earthLine: number;
+  earthTitle: string;
+  moonGate: number;
+  moonLine: number;
+  localHorizonGate: number;
+  localHorizonLine: number;
+  localHorizonTitle: string;
+  cityName: string;
+  activationMode: 'CHANNEL_COMPLETED' | 'OWN_GATE_REINFORCED' | 'OPEN_FIELD_WISDOM';
+  sourceLabel: string;
+  personalStatusBadge: string;
+  shortTag: string;
+  colorHex: string;
+  lightLesson: string;
+  shadowAlert: string;
+  dailyIntention: string;
+}
+
 export interface HermeticDailySeal {
   kabbalah: KabbalahDailySeal;
   tarotDecan: TarotDecanDailySeal;
   rune: RuneDailySeal;
+  humanDesign: HumanDesignDailySeal;
   synthesisLine: string;
 }
 
@@ -148,6 +174,7 @@ const PLANET_SEFIRAH_MAP: Record<
   },
 };
 
+// Sefer Yetzirah 12 Basit Harf (Ay'ın Zodyak Geçiş Yolu)
 const ZODIAC_HEBREW_PATH: Array<{ signTr: string; letter: string; name: string }> = [
   { signTr: 'Koç', letter: 'ה', name: 'He (Nefes & Görüş)' },
   { signTr: 'Boğa', letter: 'ו', name: 'Vav (Bağ & İşitme)' },
@@ -163,7 +190,8 @@ const ZODIAC_HEBREW_PATH: Array<{ signTr: string; letter: string; name: string }
   { signTr: 'Balık', letter: 'ק', name: 'Kof (Ufuk & Rüyalar)' },
 ];
 
-interface DecanCatalogItem {
+// ── 2. GOLDEN DAWN (BOOK T) 36 ZODYAK DEKANI → 36 KÜÇÜK ARKANA TAROT ────────
+export interface DecanCatalogItem {
   cardName: string;
   suitSymbol: string;
   shortTag: string;
@@ -173,46 +201,59 @@ interface DecanCatalogItem {
   dailyIntention: string;
 }
 
-const GOLDEN_DAWN_36_DECANS: DecanCatalogItem[] = [
+export const GOLDEN_DAWN_36_DECANS: DecanCatalogItem[] = [
+  // Koç (0°-30°)
   { cardName: 'Değnek İkilisi', suitSymbol: '🔥', shortTag: 'Vizyon & Karar', colorHex: '#F97316', lightLesson: 'Ufka bakıp yönünü cesurca belirlemek.', shadowAlert: 'Kararsız bekleyiş veya kontrol takıntısı.', dailyIntention: '“İlk adımı net bir vizyonla atıyorum.”' },
   { cardName: 'Değnek Üçlüsü', suitSymbol: '🔥', shortTag: 'İlk Erdem', colorHex: '#FB923C', lightLesson: 'Attığın tohumların karşılığını güvenle izlemek.', shadowAlert: 'Sabırsızlanıp süreci erken bozmak.', dailyIntention: '“Emeğimin olgunlaşmasına güvenle alan tanıyorum.”' },
   { cardName: 'Değnek Dörtlüsü', suitSymbol: '🔥', shortTag: 'Tamamlanma', colorHex: '#F59E0B', lightLesson: 'Küçük kazanımları kutlamak ve huzurlu temel kurmak.', shadowAlert: 'Hiçbir başarıyı yeterli görmemek.', dailyIntention: '“Bugün ulaştığım dengeye şükrediyorum.”' },
+  // Boğa (30°-60°)
   { cardName: 'Tılsım Beşlisi', suitSymbol: '🌿', shortTag: 'Dayanışma', colorHex: '#10B981', lightLesson: 'Eksiklik hissini bırakıp mevcut desteğe gözünü açmak.', shadowAlert: 'Yalnızlık veya kıtlık bilincine kapılmak.', dailyIntention: '“İhtiyacım olan destek şu an erişebileceğim yerde.”' },
   { cardName: 'Tılsım Altılısı', suitSymbol: '🌿', shortTag: 'Alma-Verme', colorHex: '#34D399', lightLesson: 'Adil paylaşım ve dengeli alışveriş kurmak.', shadowAlert: 'Karşılık bekleyerek vermek ya da almayı reddetmek.', dailyIntention: '“Verirken de alırken de kalbim dengede.”' },
   { cardName: 'Tılsım Yedilisi', suitSymbol: '🌿', shortTag: 'Sabırlı Hasat', colorHex: '#059669', lightLesson: 'Durup emeğini değerlendirmek ve akıllıca budamak.', shadowAlert: 'Sonuç gecikti diye vazgeçmek.', dailyIntention: '“Sabrım, kalıcı meyvelerin toprağıdır.”' },
+  // İkizler (60°-90°)
   { cardName: 'Kılıç Sekizlisi', suitSymbol: '🌬️', shortTag: 'Zihin Kilidi', colorHex: '#38BDF8', lightLesson: 'Kendi kurduğun kısıtlayıcı düşünceleri fark edip çözmek.', shadowAlert: '“Çaresizim” hikâyesine inanmak.', dailyIntention: '“Zihnimin bağlarını farkındalıkla çözüyorum.”' },
   { cardName: 'Kılıç Dokuzlusu', suitSymbol: '🌬️', shortTag: 'Kaygıdan Uyanış', colorHex: '#60A5FA', lightLesson: 'Gece büyüyen endişeleri gün ışığında gerçekle sınamak.', shadowAlert: 'Olmamış senaryolarla kendini yormak.', dailyIntention: '“Düşüncelerim gerçek değil; şimdi ve güvendeyim.”' },
   { cardName: 'Kılıç Onlusu', suitSymbol: '🌬️', shortTag: 'Eski Döngü Sonu', colorHex: '#818CF8', lightLesson: 'Biten bir zihinsel alışkanlığı tamamen geride bırakmak.', shadowAlert: 'Kapanmış bir defteri yeniden kanatmak.', dailyIntention: '“Eskiyi bırakıyorum; şafak zaten söktü.”' },
+  // Yengeç (90°-120°)
   { cardName: 'Kupa İkilisi', suitSymbol: '💧', shortTag: 'Kalp Rezonansı', colorHex: '#2DD4BF', lightLesson: 'Samimi bağ kurmak ve karşılıklı anlayışı beslemek.', shadowAlert: 'Kendi sınırını unutup fazla uyarlanmak.', dailyIntention: '“İçimdeki ve dışımdaki uyumla buluşuyorum.”' },
   { cardName: 'Kupa Üçlüsü', suitSymbol: '💧', shortTag: 'Neşe & Bereket', colorHex: '#22D3EE', lightLesson: 'Paylaşılan sevinci ve gönül dostluğunu beslemek.', shadowAlert: 'Yüzeysel dağılma veya duygusal kaçış.', dailyIntention: '“Hayatın hafifliğini ve paylaşımını kucaklıyorum.”' },
   { cardName: 'Kupa Dörtlüsü', suitSymbol: '💧', shortTag: 'İçsel Durgunluk', colorHex: '#06B6D4', lightLesson: 'Dış gürültüden çekilip gerçekte ne istediğini duymak.', shadowAlert: 'Önündeki yeni fırsatı bıkkınlıkla görmezden gelmek.', dailyIntention: '“Durgunluğumda yeni bir kapıyı fark ediyorum.”' },
+  // Aslan (120°-150°)
   { cardName: 'Değnek Beşlisi', suitSymbol: '🔥', shortTag: 'Yapıcı Mücadele', colorHex: '#F97316', lightLesson: 'Sürtünmeyi ego savaşına değil ustalığa çevirmek.', shadowAlert: 'Haklı çıkmak için enerji tüketmek.', dailyIntention: '“Rekabeti değil, kendi ustalığımı büyütüyorum.”' },
   { cardName: 'Değnek Altılısı', suitSymbol: '🔥', shortTag: 'Görünür Başarı', colorHex: '#FBBF24', lightLesson: 'Özgüvenle öne çıkmak ve emeğinin karşılığını sahiplenmek.', shadowAlert: 'Kibir veya dış alkışa bağımlılık.', dailyIntention: '“Işığımı tevazu ve özgüvenle taşıyorum.”' },
   { cardName: 'Değnek Yedilisi', suitSymbol: '🔥', shortTag: 'Duruş & Cesaret', colorHex: '#EA580C', lightLesson: 'Değerlerini baskı altında bile sakinlikle savunmak.', shadowAlert: 'Sürekli savunma modunda gergin kalmak.', dailyIntention: '“Hakikatimde sakin ve sarsılmaz duruyorum.”' },
+  // Başak (150°-180°)
   { cardName: 'Tılsım Sekizlisi', suitSymbol: '🌿', shortTag: 'Ustalık & Özen', colorHex: '#10B981', lightLesson: 'Küçük bir işi tam dikkat ve zanaat özeniyle yapmak.', shadowAlert: 'Mükemmeliyetçilik yüzünden işi bitirememek.', dailyIntention: '“Bugünkü emeğimi sade bir ustalıkla işliyorum.”' },
   { cardName: 'Tılsım Dokuzlusu', suitSymbol: '🌿', shortTag: 'Öz Yeterlilik', colorHex: '#34D399', lightLesson: 'Kendi emeğinle kurduğun dinginliğin tadını çıkarmak.', shadowAlert: 'Kendini yalnızlaştırıp paylaşımı unutmak.', dailyIntention: '“Kendi köklerimde huzurlu ve yeterliyim.”' },
   { cardName: 'Tılsım Onlusu', suitSymbol: '🌿', shortTag: 'Kalıcı Miras', colorHex: '#059669', lightLesson: 'Büyük tabloyu, kökleri ve uzun vadeli sağlamlığı gözetmek.', shadowAlert: 'Sadece maddi güvenceye sıkışmak.', dailyIntention: '“Bugün attığım adım uzun vadeli bir bereket taşıyor.”' },
+  // Terazi (180°-210°)
   { cardName: 'Kılıç İkilisi', suitSymbol: '🌬️', shortTag: 'Dengeli Seçim', colorHex: '#38BDF8', lightLesson: 'Zihin ve kalbi susturup net bir karara varmak.', shadowAlert: 'Görmezden gelerek kararı süresiz ertelemek.', dailyIntention: '“Gerçeği sakince görüp net seçim yapıyorum.”' },
   { cardName: 'Kılıç Üçlüsü', suitSymbol: '🌬️', shortTag: 'Acıtan Gerçek', colorHex: '#60A5FA', lightLesson: 'İllüzyonu bırakıp kalbi hakikatle arındırmak.', shadowAlert: 'Kırgınlığı büyütüp kabuk bağlamasını engellemek.', dailyIntention: '“Hakikat beni yaralamak için değil, özgürleştirmek için gelir.”' },
   { cardName: 'Kılıç Dörtlüsü', suitSymbol: '🌬️', shortTag: 'Zihinsel Sükûnet', colorHex: '#818CF8', lightLesson: 'Bilinçli bir mola verip sinir sistemini onarmak.', shadowAlert: 'Dinlenmeyi suçluluk gibi görmek.', dailyIntention: '“Sessizlikte zihnim ve enerjim yenileniyor.”' },
+  // Akrep (210°-240°)
   { cardName: 'Kupa Beşlisi', suitSymbol: '💧', shortTag: 'Yas & Dönüşüm', colorHex: '#A855F7', lightLesson: 'Dökülenin yasını kısa tutup ayakta kalanlara dönmek.', shadowAlert: 'Sadece kayba bakıp eldekini unutmak.', dailyIntention: '“Geçmişi sevgiyle bırakıp hâlâ dolu olan kadehlere dönüyorum.”' },
   { cardName: 'Kupa Altılısı', suitSymbol: '💧', shortTag: 'Saf Hatıra', colorHex: '#C084FC', lightLesson: 'Çocuksu saflığı ve şifalı anıları bugüne taşımak.', shadowAlert: 'Nostaljiye sığınıp şimdiden kaçmak.', dailyIntention: '“Geçmişin bilgeliğini alıp bugünün kalbine yerleşiyorum.”' },
   { cardName: 'Kupa Yedilisi', suitSymbol: '💧', shortTag: 'Berrak Seçim', colorHex: '#E879F9', lightLesson: 'Hayal gücünü somut tek bir hedefe indirgemek.', shadowAlert: 'Çok fazla seçenek içinde dağılmak.', dailyIntention: '“Hayallerim arasından bugün somut olan tek adımı seçiyorum.”' },
+  // Yay (240°-270°)
   { cardName: 'Değnek Sekizlisi', suitSymbol: '🔥', shortTag: 'Hızlı Akış', colorHex: '#F97316', lightLesson: 'Açılan ivmeyi yakalayıp net ve hızlı iletişim kurmak.', shadowAlert: 'Aceleyle dikkatsiz karar vermek.', dailyIntention: '“Akışın hızını berrak bir odakla yönlendiriyorum.”' },
   { cardName: 'Değnek Dokuzlusu', suitSymbol: '🔥', shortTag: 'Son Dayanıklılık', colorHex: '#FB923C', lightLesson: 'Tecrübenle sınırını koruyup son düzlüğü tamamlamak.', shadowAlert: 'Eski yaralar yüzünden herkese karşı tetikte olmak.', dailyIntention: '“Tecrübem kalkanım; yorgunluğum değil gücüm rehberim.”' },
   { cardName: 'Değnek Onlusu', suitSymbol: '🔥', shortTag: 'Yük Hafifletme', colorHex: '#EA580C', lightLesson: 'Sana ait olmayan sorumlulukları fark edip bırakmak.', shadowAlert: 'Her şeyi tek başına sırtlanmaya çalışmak.', dailyIntention: '“Sadece bana ait olan öz sorumluluğu taşıyorum.”' },
+  // Oğlak (270°-300°)
   { cardName: 'Tılsım İkilisi', suitSymbol: '🌿', shortTag: 'Esnek Denge', colorHex: '#10B981', lightLesson: 'Değişen koşullar arasında ritmini kaybetmeden denge kurmak.', shadowAlert: 'Aynı anda çok fazla işe bölünüp yorulmak.', dailyIntention: '“Değişimin içinde esnek ve dengedeyim.”' },
   { cardName: 'Tılsım Üçlüsü', suitSymbol: '🌿', shortTag: 'Ortak İnşa', colorHex: '#34D399', lightLesson: 'Bilgiyi paylaşmak ve kaliteli bir temel örmek.', shadowAlert: 'Destek istemekten çekinmek.', dailyIntention: '“Özenli emek ve doğru iş birliğiyle kalıcı değer üretiyorum.”' },
   { cardName: 'Tılsım Dörtlüsü', suitSymbol: '🌿', shortTag: 'Sağlam Kök', colorHex: '#059669', lightLesson: 'Kaynaklarını akıllıca korumak ve düzenli tutmak.', shadowAlert: 'Kaybetme korkusuyla aşırı tutuculuk.', dailyIntention: '“Güvendeyim; korurken de akışa açık kalıyorum.”' },
+  // Kova (300°-330°)
   { cardName: 'Kılıç Beşlisi', suitSymbol: '🌬️', shortTag: 'Akıllı Çekilme', colorHex: '#38BDF8', lightLesson: 'Kazananı olmayan tartışmadan zarafetle çekilmek.', shadowAlert: 'Sırf üstün gelmek için kalp kırmak.', dailyIntention: '“Haklı olmayı değil, huzuru ve bilgeliği seçiyorum.”' },
   { cardName: 'Kılıç Altılısı', suitSymbol: '🌬️', shortTag: 'Sakin Geçiş', colorHex: '#60A5FA', lightLesson: 'Fırtınalı bir düşünceden daha sakin sulara geçmek.', shadowAlert: 'Geçiş anında geriye dönüp şüpheye düşmek.', dailyIntention: '“Daha duru bir bilinç kıyısına güvenle geçiyorum.”' },
   { cardName: 'Kılıç Yedilisi', suitSymbol: '🌬️', shortTag: 'Stratejik Zekâ', colorHex: '#818CF8', lightLesson: 'Alışılmış yol yerine yaratıcı ve sade bir çözüm bulmak.', shadowAlert: 'Kendine karşı dürüst olmamak veya kaçamak davranmak.', dailyIntention: '“Açık kalple ve kıvrak zekâyla en temiz yolu buluyorum.”' },
+  // Balık (330°-360°)
   { cardName: 'Kupa Sekizlisi', suitSymbol: '💧', shortTag: 'Derine Yolculuk', colorHex: '#A855F7', lightLesson: 'Artık ruhunu beslemeyen yüzeysel uğraşı geride bırakmak.', shadowAlert: 'Alışkanlık yüzünden boşalan kapta oyalanmak.', dailyIntention: '“Ruhumun gerçek derinliğine doğru cesurca yürüyorum.”' },
   { cardName: 'Kupa Dokuzlusu', suitSymbol: '💧', shortTag: 'Gönül Doyumu', colorHex: '#2DD4BF', lightLesson: 'Şükranla dolmak ve içsel tatmini hissetmek.', shadowAlert: 'Dış konforu gerçek huzurla karıştırmak.', dailyIntention: '“İçsel şükranım bugünün bereketini çoğaltıyor.”' },
   { cardName: 'Kupa Onlusu', suitSymbol: '💧', shortTag: 'Bütünlük & Huzur', colorHex: '#22D3EE', lightLesson: 'Gönül bağlarını, aile/topluluk sıcaklığını ve barışı beslemek.', shadowAlert: 'Kusursuz tablo beklerken anın güzelliğini kaçırmak.', dailyIntention: '“Kalbimde barış, hayatımda bütünlük hâkim.”' },
 ];
 
-interface RuneCatalogItem {
+// ── 3. ELDER FUTHARK 24 RUNE (YAZ DÖNÜMÜ 0° YENGEÇ = FEHU, HER 15° = 1 RUNE) ──
+export interface RuneCatalogItem {
   glyph: string;
   name: string;
   phonetic: string;
@@ -223,7 +264,7 @@ interface RuneCatalogItem {
   dailyIntention: string;
 }
 
-const ELDER_FUTHARK_24: RuneCatalogItem[] = [
+export const ELDER_FUTHARK_24: RuneCatalogItem[] = [
   { glyph: 'ᚠ', name: 'Fehu', phonetic: 'F', shortTag: 'Akışkan Bereket', colorHex: '#F59E0B', lightLesson: 'Enerjini ve kaynaklarını dolaşımda tutarak çoğaltmak.', shadowAlert: 'Kıtlık korkusuyla sıkı sıkıya tutmak.', dailyIntention: '“Enerjim ve bereketim canlı bir akış içinde.”' },
   { glyph: 'ᚢ', name: 'Uruz', phonetic: 'U', shortTag: 'Ham Yaşam Gücü', colorHex: '#EF4444', lightLesson: 'Bedensel canlılığı ve içsel dayanıklılığı uyandırmak.', shadowAlert: 'Gücü kontrolsüz savurmak veya ihmal etmek.', dailyIntention: '“Bedenimdeki kadim yaşam gücü uyanık ve dengede.”' },
   { glyph: 'ᚦ', name: 'Thurisaz', phonetic: 'Th', shortTag: 'Eşik & Koruma', colorHex: '#F97316', lightLesson: 'Tepki vermeden önce durup bilinçli sınır çizmek.', shadowAlert: 'Düşünmeden sert karşılık vermek.', dailyIntention: '“Eşikte bir nefes duruyor, bilinçle hareket ediyorum.”' },
@@ -318,33 +359,182 @@ function findNatalHouseNumber(pointLon: number, natalHouses?: AstroPoint[]): num
     if (start <= end) {
       if (lon >= start && lon < end) return i + 1;
     } else {
+      // Wrap around 360° -> 0°
       if (lon >= start || lon < end) return i + 1;
     }
   }
   return null;
 }
 
-function getRuneAettInfo(runeIndex: number): { name: string; theme: string } {
+export function getRuneAettInfo(runeIndex: number): { name: string; theme: string } {
   if (runeIndex < 8) return { name: "Freyr'in Aett'i", theme: 'İnşa & Bereket' };
   if (runeIndex < 16) return { name: "Heimdall'ın Aett'i", theme: 'Dönüşüm & Sınav' };
   return { name: "Tyr'in Aett'i", theme: 'Ustalık & Bilinç' };
+}
+
+// ── 4. HUMAN DESIGN 64 I-CHING KAPISI, 36 KANAL & BULUNDUĞU İL YEREL UFUK MOTORU ──
+const HD_GATES_SEQUENCE = [
+  41, 19, 13, 49, 30, 55, 37, 63, 22, 36, 25, 17, 21, 51, 42, 3,
+  27, 24, 2, 23, 8, 20, 16, 35, 45, 12, 15, 52, 39, 53, 62, 56,
+  31, 33, 7, 4, 29, 59, 40, 64, 47, 6, 46, 18, 48, 57, 32, 50,
+  28, 44, 1, 43, 14, 34, 9, 5, 26, 11, 10, 58, 38, 54, 61, 60,
+] as const;
+
+const HD_CHANNELS: Array<{ gates: [number, number]; centersTr: [string, string] }> = [
+  { gates: [1, 8], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [2, 14], centersTr: ['Kimlik (G)', 'Sakral'] },
+  { gates: [3, 60], centersTr: ['Sakral', 'Kök'] },
+  { gates: [4, 63], centersTr: ['Zihin (Ajna)', 'Taç'] },
+  { gates: [5, 15], centersTr: ['Sakral', 'Kimlik (G)'] },
+  { gates: [6, 59], centersTr: ['Duygu (Solar Pleksus)', 'Sakral'] },
+  { gates: [7, 31], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [9, 52], centersTr: ['Sakral', 'Kök'] },
+  { gates: [10, 20], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [10, 34], centersTr: ['Kimlik (G)', 'Sakral'] },
+  { gates: [10, 57], centersTr: ['Kimlik (G)', 'Dalak (Sezgi)'] },
+  { gates: [11, 56], centersTr: ['Zihin (Ajna)', 'Boğaz'] },
+  { gates: [12, 22], centersTr: ['Boğaz', 'Duygu (Solar Pleksus)'] },
+  { gates: [13, 33], centersTr: ['Kimlik (G)', 'Boğaz'] },
+  { gates: [16, 48], centersTr: ['Boğaz', 'Dalak (Sezgi)'] },
+  { gates: [17, 62], centersTr: ['Zihin (Ajna)', 'Boğaz'] },
+  { gates: [18, 58], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [19, 49], centersTr: ['Kök', 'Duygu (Solar Pleksus)'] },
+  { gates: [20, 34], centersTr: ['Boğaz', 'Sakral'] },
+  { gates: [20, 57], centersTr: ['Boğaz', 'Dalak (Sezgi)'] },
+  { gates: [21, 45], centersTr: ['Kalp (İrade)', 'Boğaz'] },
+  { gates: [23, 43], centersTr: ['Boğaz', 'Zihin (Ajna)'] },
+  { gates: [24, 61], centersTr: ['Zihin (Ajna)', 'Taç'] },
+  { gates: [25, 51], centersTr: ['Kimlik (G)', 'Kalp (İrade)'] },
+  { gates: [26, 44], centersTr: ['Kalp (İrade)', 'Dalak (Sezgi)'] },
+  { gates: [27, 50], centersTr: ['Sakral', 'Dalak (Sezgi)'] },
+  { gates: [28, 38], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [29, 46], centersTr: ['Sakral', 'Kimlik (G)'] },
+  { gates: [30, 41], centersTr: ['Duygu (Solar Pleksus)', 'Kök'] },
+  { gates: [32, 54], centersTr: ['Dalak (Sezgi)', 'Kök'] },
+  { gates: [34, 57], centersTr: ['Sakral', 'Dalak (Sezgi)'] },
+  { gates: [35, 36], centersTr: ['Boğaz', 'Duygu (Solar Pleksus)'] },
+  { gates: [37, 40], centersTr: ['Duygu (Solar Pleksus)', 'Kalp (İrade)'] },
+  { gates: [39, 55], centersTr: ['Kök', 'Duygu (Solar Pleksus)'] },
+  { gates: [42, 53], centersTr: ['Sakral', 'Kök'] },
+  { gates: [47, 64], centersTr: ['Zihin (Ajna)', 'Taç'] },
+];
+
+function computeHdGateAndLine(longitude: number): { gate: number; line: number } {
+  let offsetLon = normalizeDeg(longitude) - 302.0;
+  if (offsetLon < 0) offsetLon += 360;
+  const degPerGate = 360 / 64;
+  const degPerLine = degPerGate / 6;
+  const totalLines = Math.floor(offsetLon / degPerLine);
+  const gateIdx = Math.min(63, Math.max(0, Math.floor(totalLines / 6)));
+  const lineIdx = Math.min(5, Math.max(0, totalLines % 6));
+  return {
+    gate: HD_GATES_SEQUENCE[gateIdx],
+    line: lineIdx + 1,
+  };
+}
+
+function computeDesignUtcDate88Deg(birthUtc: Date): Date {
+  const birthTime = MakeTime(birthUtc);
+  const birthSunLon = Ecliptic(GeoVector(Body.Sun, birthTime, true)).elon;
+  const targetLon = normalizeDeg(birthSunLon - 88.0);
+
+  let bestTimeMs = birthUtc.getTime() - 88.15 * 24 * 3600 * 1000;
+  for (let i = 0; i < 18; i++) {
+    const t = MakeTime(new Date(bestTimeMs));
+    const lon = Ecliptic(GeoVector(Body.Sun, t, true)).elon;
+    let diff = lon - targetLon;
+    while (diff > 180) diff -= 360;
+    while (diff < -180) diff += 360;
+    bestTimeMs -= (diff / 360) * 365.25 * 24 * 3600 * 1000;
+    if (Math.abs(diff) < 0.0001) break;
+  }
+  return new Date(bestTimeMs);
+}
+
+function compute13BodyGatesAtUtc(utcDate: Date): number[] {
+  const gates: number[] = [];
+  try {
+    const t = MakeTime(utcDate);
+    const sunLon = Ecliptic(GeoVector(Body.Sun, t, true)).elon;
+    const earthLon = normalizeDeg(sunLon + 180);
+    gates.push(computeHdGateAndLine(sunLon).gate);
+    gates.push(computeHdGateAndLine(earthLon).gate);
+
+    const moonVec = GeoMoon(t);
+    const moonLon = Ecliptic(moonVec).elon;
+    gates.push(computeHdGateAndLine(moonLon).gate);
+
+    const jd = utcDate.getTime() / 86400000 + 2440587.5;
+    const jc = (jd - 2451545.0) / 36525.0;
+    const northNodeLon = normalizeDeg(125.04452 - 1934.136261 * jc);
+    const southNodeLon = normalizeDeg(northNodeLon + 180);
+    gates.push(computeHdGateAndLine(northNodeLon).gate);
+    gates.push(computeHdGateAndLine(southNodeLon).gate);
+
+    const planets: Body[] = [
+      Body.Mercury,
+      Body.Venus,
+      Body.Mars,
+      Body.Jupiter,
+      Body.Saturn,
+      Body.Uranus,
+      Body.Neptune,
+      Body.Pluto,
+    ];
+    for (const body of planets) {
+      const lon = Ecliptic(GeoVector(body, t, true)).elon;
+      gates.push(computeHdGateAndLine(lon).gate);
+    }
+  } catch {
+    // fallback handled by caller
+  }
+  return gates;
+}
+
+function computeLocalAscendantLon(utcDate: Date, lat: number, lon: number): number {
+  try {
+    const gastHours = SiderealTime(MakeTime(utcDate));
+    const ramcDeg = normalizeDeg(gastHours * 15 + lon);
+    const ramcRad = (ramcDeg * Math.PI) / 180;
+    const latRad = (Math.max(-66, Math.min(66, lat)) * Math.PI) / 180;
+    const epsRad = (23.4392911 * Math.PI) / 180;
+    const y = Math.cos(ramcRad);
+    const x = -(Math.sin(ramcRad) * Math.cos(epsRad) + Math.tan(latRad) * Math.sin(epsRad));
+    return normalizeDeg((Math.atan2(y, x) * 180) / Math.PI);
+  } catch {
+    return 0;
+  }
 }
 
 export function generateHermeticDailySeal(params: {
   transitPlanets: AstroPoint[];
   natalPlanets?: AstroPoint[];
   natalHouses?: AstroPoint[];
+  transitHouses?: AstroPoint[];
   triggeredNatalPlanetTr?: string;
   activePlanetEn: ClassicalPlanetKey;
   targetDate: Date;
+  lat?: number;
+  lon?: number;
+  cityName?: string;
+  natalBirthDate?: Date | string;
+  natalUtcIso?: string;
+  transitUtcIso?: string;
 }): HermeticDailySeal {
   const {
     transitPlanets,
     natalPlanets = [],
     natalHouses = [],
+    transitHouses = [],
     triggeredNatalPlanetTr,
     activePlanetEn,
     targetDate,
+    lat = 41.0082,
+    lon = 28.9784,
+    cityName = 'İstanbul',
+    natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
   } = params;
 
   const dayOfYear = Math.floor(
@@ -357,11 +547,13 @@ export function generateHermeticDailySeal(params: {
   const moonLon = findPointLongitude(transitPlanets, ['moon', 'ay'], fallbackMoonLon);
   const natalSunLon = findPointLongitude(natalPlanets, ['sun', 'güneş', 'gunes'], sunLon);
 
+  // Transit Ay'ın kişinin doğum haritasındaki gerçek evi (1.-12. Ev)
   const moonNatalHouseNo = findNatalHouseNumber(moonLon, natalHouses);
   const moonHouseSuffix = moonNatalHouseNo
     ? ` • Senin ${moonNatalHouseNo}. Evinde (${NATAL_HOUSE_THEMES[moonNatalHouseNo]})`
     : '';
 
+  // 1. KABALA: Kişinin o gün tetiklenen gezegen Sefirası + Transit Ay'ın kişisel ev/burç yolu
   const baseSefirah = PLANET_SEFIRAH_MAP[activePlanetEn] || PLANET_SEFIRAH_MAP.Sun;
   const moonSignIdx = Math.floor(moonLon / 30) % 12;
   const moonPath = ZODIAC_HEBREW_PATH[moonSignIdx] || ZODIAC_HEBREW_PATH[0];
@@ -371,6 +563,9 @@ export function generateHermeticDailySeal(params: {
     moonSignPath: `Ay ${moonPath.signTr} (${moonPath.letter})${moonHouseSuffix}`,
   };
 
+  // 2. GOLDEN DAWN 36 DEKAN TAROT (BOOK T — SIFIR UYDURMA, %100 OTANTİK):
+  // Aktif 0°00' günlerinde o gün tetiklenen Natal gezegenin gerçek 10° Dekanı;
+  // Doğal Akış günlerinde Transit Ay Dekanı × Kişinin Natal Evi + Öz Doğum Güneş Dekanı.
   let triggeredNatalLon: number | null = null;
   if (triggeredNatalPlanetTr) {
     const normKey = triggeredNatalPlanetTr.trim().toLowerCase();
@@ -416,6 +611,7 @@ export function generateHermeticDailySeal(params: {
     dailyIntention: activeDecanCard.dailyIntention,
   };
 
+  // 3. ELDER FUTHARK 24 RUNE (GELENEKSEL 15° GÜNEŞ / HALF-MONTH TAKVİMİ × DOĞUM RUNEN & 3 AETT — SIFIR UYDURMA)
   const solarRuneIdx = Math.floor(normalizeDeg(sunLon - 90) / 15) % 24;
   const birthRuneIdx = Math.floor(normalizeDeg(natalSunLon - 90) / 15) % 24;
   const solarRune = ELDER_FUTHARK_24[solarRuneIdx] || ELDER_FUTHARK_24[0];
@@ -442,12 +638,163 @@ export function generateHermeticDailySeal(params: {
     dailyIntention: solarRune.dailyIntention,
   };
 
-  const synthesisLine = `${kabbalah.sefirahName} (${kabbalah.shortTag}) • ${tarotDecan.cardName} • ${rune.glyph} ${rune.name}`;
+  // 4. HUMAN DESIGN NÖTRİNO KAPISI & BULUNDUĞU İL YEREL UFUK / KİŞİSEL KANAL ETKİSİ
+  const resolvedCity = (cityName || 'İstanbul').split(',')[0].trim() || 'İstanbul';
+  const transitUtcDate =
+    transitUtcIso && !Number.isNaN(new Date(transitUtcIso).getTime())
+      ? new Date(transitUtcIso)
+      : targetDate;
+
+  const earthLon = normalizeDeg(sunLon + 180);
+  const localHorizonLon =
+    transitHouses.length > 0 && typeof transitHouses[0]?.longitude === 'number'
+      ? normalizeDeg(transitHouses[0].longitude)
+      : computeLocalAscendantLon(transitUtcDate, lat, lon);
+
+  const sunGL = computeHdGateAndLine(sunLon);
+  const earthGL = computeHdGateAndLine(earthLon);
+  const moonGL = computeHdGateAndLine(moonLon);
+  const horizonGL = computeHdGateAndLine(localHorizonLon);
+
+  const sunMeta = GATE_TITLES[sunGL.gate] || {
+    title: `${sunGL.gate}. Kapı Bilinci`,
+    gift: 'Berrak Farkındalık',
+    shadow: 'Tepkisellik',
+  };
+  const earthMeta = GATE_TITLES[earthGL.gate] || {
+    title: `${earthGL.gate}. Kapı Topraklanması`,
+    gift: 'İçsel Denge',
+    shadow: 'Dengesizlik',
+  };
+  const horizonMeta = GATE_TITLES[horizonGL.gate] || {
+    title: `${horizonGL.gate}. Kapı Çevre Alanı`,
+    gift: 'Uyumlu Akış',
+    shadow: 'Acelecilik',
+  };
+
+  const natalGateSet = new Set<number>();
+  for (const np of natalPlanets) {
+    if (typeof np?.longitude === 'number' && !Number.isNaN(np.longitude)) {
+      const g = computeHdGateAndLine(np.longitude).gate;
+      natalGateSet.add(g);
+      if ((np.name || '').toLowerCase().includes('güneş') || (np.name || '').toLowerCase() === 'sun') {
+        natalGateSet.add(computeHdGateAndLine(np.longitude + 180).gate);
+      }
+    }
+  }
+
+  let parsedBirthUtc: Date | null = null;
+  if (natalUtcIso && !Number.isNaN(new Date(natalUtcIso).getTime())) {
+    parsedBirthUtc = new Date(natalUtcIso);
+  } else if (natalBirthDate) {
+    const cand = natalBirthDate instanceof Date ? natalBirthDate : new Date(natalBirthDate);
+    if (!Number.isNaN(cand.getTime())) parsedBirthUtc = cand;
+  }
+
+  if (parsedBirthUtc) {
+    for (const g of compute13BodyGatesAtUtc(parsedBirthUtc)) natalGateSet.add(g);
+    const designUtc = computeDesignUtcDate88Deg(parsedBirthUtc);
+    for (const g of compute13BodyGatesAtUtc(designUtc)) natalGateSet.add(g);
+  }
+
+  const todayGateTriggers: Array<{ gate: number; labelTr: string }> = [
+    { gate: sunGL.gate, labelTr: `Güneş (${sunGL.gate}.${sunGL.line})` },
+    { gate: earthGL.gate, labelTr: `Dünya (${earthGL.gate}.${earthGL.line})` },
+    { gate: horizonGL.gate, labelTr: `${resolvedCity} Yerel Ufku (${horizonGL.gate}.${horizonGL.line})` },
+    { gate: moonGL.gate, labelTr: `Ay (${moonGL.gate}.${moonGL.line})` },
+  ];
+
+  let completedChannelMatch: {
+    triggerGate: number;
+    triggerLabelTr: string;
+    partnerNatalGate: number;
+    centersTr: [string, string];
+  } | null = null;
+
+  for (const trig of todayGateTriggers) {
+    for (const ch of HD_CHANNELS) {
+      const [g1, g2] = ch.gates;
+      const alreadyFullyNatal = natalGateSet.has(g1) && natalGateSet.has(g2);
+      if (alreadyFullyNatal) continue;
+      if (trig.gate === g1 && natalGateSet.has(g2)) {
+        completedChannelMatch = {
+          triggerGate: g1,
+          triggerLabelTr: trig.labelTr,
+          partnerNatalGate: g2,
+          centersTr: ch.centersTr,
+        };
+        break;
+      }
+      if (trig.gate === g2 && natalGateSet.has(g1)) {
+        completedChannelMatch = {
+          triggerGate: g2,
+          triggerLabelTr: trig.labelTr,
+          partnerNatalGate: g1,
+          centersTr: ch.centersTr,
+        };
+        break;
+      }
+    }
+    if (completedChannelMatch) break;
+  }
+
+  const ownReinforcedTrigger = !completedChannelMatch
+    ? todayGateTriggers.find((t) => natalGateSet.has(t.gate)) || null
+    : null;
+
+  let hdActivationMode: HumanDesignDailySeal['activationMode'] = 'OPEN_FIELD_WISDOM';
+  let hdShortTag = `🌿 ${sunGL.gate}. Kapı Gözlemi`;
+  let hdStatusBadge = `🌿 ${resolvedCity} Konumunda Açık Kapı Farkındalığı`;
+  let hdLightLesson = `Bugün Güneş ${sunGL.gate}. Kapıdan (${sunMeta.title}) geçerken Dünya ${earthGL.gate}. Kapı (${earthMeta.title}) ile denge kuruyor; ${resolvedCity} yerel ufkunuzda ise ${horizonGL.gate}. Kapı (${horizonMeta.title}) çalışıyor. Bu kapı haritanızda açık olduğu için çevrenizdeki enerjiyi kendi üstünüze almadan "${sunMeta.gift}" armağanını sakin bir gözlemci olarak deneyimleyin.`;
+  let hdShadowAlert = `Açık kapı koşullamasıyla çevrenizdeki "${sunMeta.shadow}" veya "${horizonMeta.shadow}" telaşını kendi iç baskınız sanmamaya dikkat edin.`;
+
+  if (completedChannelMatch) {
+    hdActivationMode = 'CHANNEL_COMPLETED';
+    const lo = Math.min(completedChannelMatch.triggerGate, completedChannelMatch.partnerNatalGate);
+    const hi = Math.max(completedChannelMatch.triggerGate, completedChannelMatch.partnerNatalGate);
+    hdShortTag = `⚡ ${lo}–${hi} Kanalı Açık`;
+    hdStatusBadge = `⚡ Geçici Kanal: ${lo}–${hi} (${completedChannelMatch.centersTr[0]} ↔ ${completedChannelMatch.centersTr[1]})`;
+    hdLightLesson = `Bugün ${resolvedCity} gökyüzündeki ${completedChannelMatch.triggerLabelTr} geçişi, doğum tasarımınızdaki ${completedChannelMatch.partnerNatalGate}. Kapı ile birleşerek ${lo}–${hi} Kanalını ve [${completedChannelMatch.centersTr[0]} – ${completedChannelMatch.centersTr[1]}] merkezlerinizi bugün için aktif hale getiriyor. Günün "${sunMeta.gift}" armağanını bu birleşik akışla somut üretime ve net ifadeye dönüştürebilirsiniz.`;
+    hdShadowAlert = `Geçici kanalın verdiği ani enerji artışıyla acele söz vermeyin; "${sunMeta.shadow}" gölgesine düşmeden kendi iç otoritenizi dinleyin.`;
+  } else if (ownReinforcedTrigger) {
+    hdActivationMode = 'OWN_GATE_REINFORCED';
+    const ownMeta = GATE_TITLES[ownReinforcedTrigger.gate] || sunMeta;
+    hdShortTag = `✦ ${ownReinforcedTrigger.gate}. Öz Kapın Aktif`;
+    hdStatusBadge = `✦ Doğum Tasarımındaki ${ownReinforcedTrigger.gate}. Kapı Güçleniyor (${resolvedCity})`;
+    hdLightLesson = `Bugün ${resolvedCity} konumuna göre aktif olan ${ownReinforcedTrigger.labelTr} geçişi zaten sizin doğum tasarımınızda tanımlı! Doğuştan taşıdığınız "${ownMeta.title}" kapasitesi ve "${ownMeta.gift}" armağanı bugün çok daha akıcı ve görünür çalışır; aynı zamanda ${resolvedCity} yerel ufkundaki ${horizonGL.gate}. Kapı (${horizonMeta.title}) çevreyle uyumunuzu destekliyor.`;
+    hdShadowAlert = `Alışık olduğunuz bu güçlü enerjiyi aşırı zorlamaya çevirmeyin; "${ownMeta.shadow}" gölgesine kaydığınızı fark ettiğiniz an nefesinize dönün.`;
+  }
+
+  const humanDesign: HumanDesignDailySeal = {
+    sunGate: sunGL.gate,
+    sunLine: sunGL.line,
+    sunTitle: sunMeta.title,
+    earthGate: earthGL.gate,
+    earthLine: earthGL.line,
+    earthTitle: earthMeta.title,
+    moonGate: moonGL.gate,
+    moonLine: moonGL.line,
+    localHorizonGate: horizonGL.gate,
+    localHorizonLine: horizonGL.line,
+    localHorizonTitle: horizonMeta.title,
+    cityName: resolvedCity,
+    activationMode: hdActivationMode,
+    sourceLabel: `☉ Güneş ${sunGL.gate}.${sunGL.line} • ⊕ Dünya ${earthGL.gate}.${earthGL.line} • 📍 ${resolvedCity} Ufku ${horizonGL.gate}.${horizonGL.line}`,
+    personalStatusBadge: hdStatusBadge,
+    shortTag: hdShortTag,
+    colorHex: '#34D399',
+    lightLesson: hdLightLesson,
+    shadowAlert: hdShadowAlert,
+    dailyIntention: `“Bugün ${sunGL.gate}. Kapının '${sunMeta.shadow}' gölgesini bırakıyor, '${sunMeta.gift}' armağanını kendi merkezimde dinginlikle yaşıyorum.”`,
+  };
+
+  const synthesisLine = `${kabbalah.sefirahName} (${kabbalah.shortTag}) • ${tarotDecan.cardName} • ${rune.glyph} ${rune.name} • HD ${sunGL.gate}.${sunGL.line} (${hdShortTag})`;
 
   return {
     kabbalah,
     tarotDecan,
     rune,
+    humanDesign,
     synthesisLine,
   };
 }

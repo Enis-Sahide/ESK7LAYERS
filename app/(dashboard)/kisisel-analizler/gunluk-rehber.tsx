@@ -183,7 +183,7 @@ export default function GunlukRehberScreen() {
   const { dateStr: defaultTDate, timeStr: defaultTTime } = getLocalNowStrings(today);
 
   // Dokun-Aç (Tap-to-Expand) Ferah Mobil UX Durumları
-  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | null>(null);
+  const [openHermeticTab, setOpenHermeticTab] = useState<'kabbalah' | 'tarot' | 'rune' | 'humanDesign' | null>(null);
   const [openPracticeTab, setOpenPracticeTab] = useState<'mudra' | 'direction' | 'crystal' | 'color' | null>(null);
   const [showChakraDetails, setShowChakraDetails] = useState(false);
   const [showBreathSteps, setShowBreathSteps] = useState(false);
@@ -727,7 +727,7 @@ export default function GunlukRehberScreen() {
           marginBottom: 10,
         }}
       >
-        7Layers Günlük Meditasyon Rehberi; gökyüzündeki gerçek astronomik konumları alıp Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle senkronize eder:
+        7Layers Günlük Meditasyon Rehberi; gökyüzündeki gerçek astronomik konumları ve bulunduğunuz şehrin yerel koordinatlarını alıp Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Human Design Nötrino Kapısı, Keldani Saatleri ve Çakra/Nefes pratiğiyle senkronize eder:
       </Text>
 
       <View
@@ -847,6 +847,9 @@ export default function GunlukRehberScreen() {
         </Text>
         <Text style={{ fontSize: 11.5, color: '#E5E7EB', lineHeight: 17 }}>
           • 24 Elder Futhark Rune &amp; 3 Aett: Geleneksel 15° Güneş Runik Takviminden (0° Yengeç = ᚠ Fehu) 15 günlük Mevsim Runesi × Doğum Runeniz ve 3 Aett ailesi etkileşimi sunulur.
+        </Text>
+        <Text style={{ fontSize: 11.5, color: '#A7F3D0', lineHeight: 17 }}>
+          • Human Design Nötrino Kapısı &amp; Yerel Ufuk: Bulunduğunuz ilin saat dilimi ve koordinatlarına göre günün Güneş, Dünya ve Yerel Ufuk (Yükselen) I-Ching kapıları, doğum anı + 88° öncesi sabit kapılarınızla eşleştirilerek geçici kanal veya açık kapı etkiniz belirlenir.
         </Text>
         <Text style={{ fontSize: 11.5, color: '#BAE6FD', lineHeight: 17 }}>
           • ✦ 3 Saniyelik Rezonans Aynası: Her gün tek dokunuşla kendi deneyim uyumunuzu hesabınıza kalıcı olarak kaydeder; yıl bazlı geçmiş, en güçlü Sefira ve Âlem örüntünüzle kişisel doğruluğu kendiniz gözlemlersiniz.
@@ -1041,12 +1044,15 @@ export default function GunlukRehberScreen() {
       allTransitAspects: transitData.transitAspects,
       natalPlanets: transitData.natalChart.planets,
       natalHouses: transitData.natalChart.houses,
+      transitHouses: transitData.transitHouses,
       targetDate: targetDateObj,
       dateStr: appliedDateStr,
       lat: activeCity?.lat ?? activeCity?.latitude ?? 41.0082,
       lon: activeCity?.lon ?? activeCity?.longitude ?? 28.9784,
       cityName: activeCity?.name || 'İstanbul',
       natalBirthDate: `${natalDateStr}T${natalTimeStr || '12:00'}:00`,
+      natalUtcIso: transitData.natalUtcIso,
+      transitUtcIso: transitData.transitUtcIso,
       consciousnessMode,
     });
   }, [transitData, appliedDateStr, appliedTimeStr, selectedCityData, selectedTransitCityData, natalDateStr, natalTimeStr, consciousnessMode]);
@@ -2476,88 +2482,119 @@ export default function GunlukRehberScreen() {
               </View>
             </View>
 
-            {/* 1. BÖLÜM: 🗝️ GÜNÜN HERMETİK MÜHRÜ (KABALA • TAROT DEKAN • ELDER FUTHARK RUNE — DOKUN-AÇ) */}
+            {/* 1. BÖLÜM: 🗝️ GÜNÜN HERMETİK MÜHRÜ (KABALA • TAROT DEKAN • RUNE • HUMAN DESIGN KAPISI — DOKUN-AÇ) */}
             <View style={[styles.layerCard, { borderColor: 'rgba(212,175,55,0.4)' }]}>
               <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37', marginBottom: 2 }}>
                 🗝️ GÜNÜN HERMETİK MÜHRÜ • DOKUNARAK AÇIN
               </Text>
-              <Text style={{ fontSize: 14.5, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
-                Kabala Sefirası, Dekan Tarotu &amp; Kadim Rune
+              <Text style={{ fontSize: 14, fontWeight: '900', color: '#FFF', marginBottom: 10 }}>
+                Kabala, Dekan Tarotu, Rune &amp; Human Design Kapısı
               </Text>
 
-              <View style={{ flexDirection: 'row', gap: 7 }}>
-                <TouchableOpacity
-                  onPress={() => setOpenHermeticTab((v) => (v === 'kabbalah' ? null : 'kabbalah'))}
-                  style={{
-                    flex: 1,
-                    backgroundColor: openHermeticTab === 'kabbalah' ? 'rgba(168,85,247,0.2)' : 'rgba(0,0,0,0.5)',
-                    borderWidth: 1,
-                    borderColor: openHermeticTab === 'kabbalah' ? '#C084FC' : 'rgba(255,255,255,0.12)',
-                    borderRadius: 12,
-                    padding: 10,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#C084FC' }}>KABALA</Text>
-                    <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.kabbalah.colorHex }}>
-                      {dailyGuide.hermeticSeal.kabbalah.hebrewLetter}
+              <View style={{ gap: 7 }}>
+                <View style={{ flexDirection: 'row', gap: 7 }}>
+                  <TouchableOpacity
+                    onPress={() => setOpenHermeticTab((v) => (v === 'kabbalah' ? null : 'kabbalah'))}
+                    style={{
+                      flex: 1,
+                      backgroundColor: openHermeticTab === 'kabbalah' ? 'rgba(168,85,247,0.2)' : 'rgba(0,0,0,0.5)',
+                      borderWidth: 1,
+                      borderColor: openHermeticTab === 'kabbalah' ? '#C084FC' : 'rgba(255,255,255,0.12)',
+                      borderRadius: 12,
+                      padding: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 9, fontWeight: '900', color: '#C084FC' }}>KABALA</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.kabbalah.colorHex }}>
+                        {dailyGuide.hermeticSeal.kabbalah.hebrewLetter}
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.kabbalah.sefirahName}
                     </Text>
-                  </View>
-                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.kabbalah.sefirahName}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.kabbalah.shortTag}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setOpenHermeticTab((v) => (v === 'tarot' ? null : 'tarot'))}
-                  style={{
-                    flex: 1,
-                    backgroundColor: openHermeticTab === 'tarot' ? 'rgba(245,158,11,0.2)' : 'rgba(0,0,0,0.5)',
-                    borderWidth: 1,
-                    borderColor: openHermeticTab === 'tarot' ? '#FBBF24' : 'rgba(255,255,255,0.12)',
-                    borderRadius: 12,
-                    padding: 10,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#FBBF24' }}>TAROT</Text>
-                    <Text style={{ fontSize: 13 }}>{dailyGuide.hermeticSeal.tarotDecan.suitSymbol}</Text>
-                  </View>
-                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.tarotDecan.cardName}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.tarotDecan.shortTag}
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  onPress={() => setOpenHermeticTab((v) => (v === 'rune' ? null : 'rune'))}
-                  style={{
-                    flex: 1,
-                    backgroundColor: openHermeticTab === 'rune' ? 'rgba(6,182,212,0.2)' : 'rgba(0,0,0,0.5)',
-                    borderWidth: 1,
-                    borderColor: openHermeticTab === 'rune' ? '#22D3EE' : 'rgba(255,255,255,0.12)',
-                    borderRadius: 12,
-                    padding: 10,
-                  }}
-                >
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <Text style={{ fontSize: 9, fontWeight: '900', color: '#22D3EE' }}>RUNE</Text>
-                    <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.rune.colorHex }}>
-                      {dailyGuide.hermeticSeal.rune.glyph}
+                    <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.kabbalah.shortTag}
                     </Text>
-                  </View>
-                  <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.rune.name}
-                  </Text>
-                  <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
-                    {dailyGuide.hermeticSeal.rune.shortTag}
-                  </Text>
-                </TouchableOpacity>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setOpenHermeticTab((v) => (v === 'tarot' ? null : 'tarot'))}
+                    style={{
+                      flex: 1,
+                      backgroundColor: openHermeticTab === 'tarot' ? 'rgba(245,158,11,0.2)' : 'rgba(0,0,0,0.5)',
+                      borderWidth: 1,
+                      borderColor: openHermeticTab === 'tarot' ? '#FBBF24' : 'rgba(255,255,255,0.12)',
+                      borderRadius: 12,
+                      padding: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 9, fontWeight: '900', color: '#FBBF24' }}>TAROT</Text>
+                      <Text style={{ fontSize: 13 }}>{dailyGuide.hermeticSeal.tarotDecan.suitSymbol}</Text>
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.tarotDecan.cardName}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.tarotDecan.shortTag}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={{ flexDirection: 'row', gap: 7 }}>
+                  <TouchableOpacity
+                    onPress={() => setOpenHermeticTab((v) => (v === 'rune' ? null : 'rune'))}
+                    style={{
+                      flex: 1,
+                      backgroundColor: openHermeticTab === 'rune' ? 'rgba(6,182,212,0.2)' : 'rgba(0,0,0,0.5)',
+                      borderWidth: 1,
+                      borderColor: openHermeticTab === 'rune' ? '#22D3EE' : 'rgba(255,255,255,0.12)',
+                      borderRadius: 12,
+                      padding: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 9, fontWeight: '900', color: '#22D3EE' }}>RUNE</Text>
+                      <Text style={{ fontSize: 15, fontWeight: '900', color: dailyGuide.hermeticSeal.rune.colorHex }}>
+                        {dailyGuide.hermeticSeal.rune.glyph}
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.rune.name}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.rune.shortTag}
+                    </Text>
+                  </TouchableOpacity>
+
+                  <TouchableOpacity
+                    onPress={() => setOpenHermeticTab((v) => (v === 'humanDesign' ? null : 'humanDesign'))}
+                    style={{
+                      flex: 1,
+                      backgroundColor: openHermeticTab === 'humanDesign' ? 'rgba(16,185,129,0.2)' : 'rgba(0,0,0,0.5)',
+                      borderWidth: 1,
+                      borderColor: openHermeticTab === 'humanDesign' ? '#34D399' : 'rgba(255,255,255,0.12)',
+                      borderRadius: 12,
+                      padding: 10,
+                    }}
+                  >
+                    <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <Text style={{ fontSize: 9, fontWeight: '900', color: '#34D399' }} numberOfLines={1}>
+                        HD • {dailyGuide.hermeticSeal.humanDesign.cityName.toLocaleUpperCase('tr-TR')}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#6EE7B7' }}>
+                        {dailyGuide.hermeticSeal.humanDesign.sunGate}.{dailyGuide.hermeticSeal.humanDesign.sunLine}
+                      </Text>
+                    </View>
+                    <Text style={{ fontSize: 12.5, fontWeight: '900', color: '#FFF', marginTop: 3 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.humanDesign.sunGate}. Kapı: {dailyGuide.hermeticSeal.humanDesign.sunTitle}
+                    </Text>
+                    <Text style={{ fontSize: 10, color: '#D1D5DB', marginTop: 2 }} numberOfLines={1}>
+                      {dailyGuide.hermeticSeal.humanDesign.shortTag}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
               </View>
 
               {openHermeticTab && (
@@ -2619,6 +2656,25 @@ export default function GunlukRehberScreen() {
                       </Text>
                       <Text style={{ fontSize: 11.5, color: '#FDE68A', fontStyle: 'italic', lineHeight: 17 }}>
                         🕯️ {dailyGuide.hermeticSeal.rune.dailyIntention}
+                      </Text>
+                    </>
+                  )}
+                  {openHermeticTab === 'humanDesign' && (
+                    <>
+                      <Text style={{ fontSize: 12, fontWeight: '900', color: '#A7F3D0' }}>
+                        {dailyGuide.hermeticSeal.humanDesign.sunGate}. Kapı ({dailyGuide.hermeticSeal.humanDesign.sunTitle}) • {dailyGuide.hermeticSeal.humanDesign.sourceLabel}
+                      </Text>
+                      <Text style={{ fontSize: 10.5, color: '#6EE7B7', fontWeight: '700' }}>
+                        {dailyGuide.hermeticSeal.humanDesign.personalStatusBadge}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#A7F3D0', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>✦ Kişisel Kapı &amp; Armağan: </Text>{dailyGuide.hermeticSeal.humanDesign.lightLesson}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FECDD3', lineHeight: 17 }}>
+                        <Text style={{ fontWeight: '900' }}>⚠ Gölge &amp; Koşullanma: </Text>{dailyGuide.hermeticSeal.humanDesign.shadowAlert}
+                      </Text>
+                      <Text style={{ fontSize: 11.5, color: '#FDE68A', fontStyle: 'italic', lineHeight: 17 }}>
+                        🕯️ {dailyGuide.hermeticSeal.humanDesign.dailyIntention}
                       </Text>
                     </>
                   )}
@@ -2893,7 +2949,7 @@ export default function GunlukRehberScreen() {
               </Text>
               <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)', marginBottom: 9, gap: 3 }}>
                 <Text style={{ fontSize: 11.5, fontWeight: '900', color: '#FDE68A' }}>
-                  {dailyGuide.hermeticSeal.kabbalah.shortTag} • {dailyGuide.hermeticSeal.tarotDecan.shortTag} • {dailyGuide.hermeticSeal.rune.shortTag}
+                  {dailyGuide.hermeticSeal.kabbalah.shortTag} • {dailyGuide.hermeticSeal.tarotDecan.shortTag} • {dailyGuide.hermeticSeal.rune.shortTag} • {dailyGuide.hermeticSeal.humanDesign.shortTag}
                 </Text>
                 <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 16 }}>
                   ✦ {dailyGuide.hermeticSeal.tarotDecan.lightLesson} {dailyGuide.hermeticSeal.kabbalah.lightLesson}

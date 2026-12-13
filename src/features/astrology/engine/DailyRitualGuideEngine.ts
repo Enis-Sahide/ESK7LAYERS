@@ -723,12 +723,15 @@ export function generate7LayersDailyGuide(params: {
   allTransitAspects: TransitAspect[];
   natalPlanets: AstroPoint[];
   natalHouses: AstroPoint[];
+  transitHouses?: AstroPoint[];
   targetDate: Date;
   dateStr: string;
   lat: number;
   lon: number;
   cityName: string;
   natalBirthDate?: Date | string;
+  natalUtcIso?: string;
+  transitUtcIso?: string;
   consciousnessMode?: ConsciousnessPracticeMode;
 }): SevenLayersDailyGuideReport | null {
   const {
@@ -736,12 +739,15 @@ export function generate7LayersDailyGuide(params: {
     allTransitAspects,
     natalPlanets,
     natalHouses,
+    transitHouses,
     targetDate,
     dateStr,
     lat,
     lon,
     cityName,
     natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
     consciousnessMode = 'AUTO',
   } = params;
 
@@ -777,6 +783,7 @@ export function generate7LayersDailyGuide(params: {
     frequencySafetyAlert =
       '🌿 Kabalistik Kap (Keli) Dengesi: Bugün harita katmanlarınızda tam 0°00\' zirve yapan bir gezegen açısı yok. Enerji bedeniniz kendi doğal Sushumna dengesindedir; aşırı yükleme yapmadan hafif dinlenme modunda kalabilirsiniz.';
   } else if (consciousnessMode === 'GROUNDING_SHIELD') {
+    // 1. Mod: Beden & Duygu Dengeleme (Düşük/Yoğun/Stresli Frekans Güvenlik Kalkanı - Şevirat Ha-Kelim Koruması)
     adaptedBreathType = '4-4-8 Nefes';
     adaptedGrounding = '1 saat+ Topraklan (Sinir Sistemi Sigortası)';
     adaptedColorName = 'Zümrüt Yeşili & Toprak Tonları (Sinir Sistemi Yatıştırıcı)';
@@ -784,6 +791,7 @@ export function generate7LayersDailyGuide(params: {
     adaptedColorReason =
       'Stres, öfke, kaygı veya yorgunluk anlarında üst harita/yüksek voltaj frekanslarının sinir sisteminde kısa devre (baş ağrısı ve gerginlik) yapmasını önlemek için Kalp ve Toprak dengeleyici Zümrüt Yeşili kullanılır.';
 
+    // Kök Çakra (396 Hz) devrede yoksa en başa koruyucu sigorta olarak ekle, aşırı yüksek Taç (963 Hz) tek başınaysa dengele
     const hasRoot = adaptedChakras.some((c) => c.chakraId === 1);
     if (!hasRoot) {
       adaptedChakras.unshift({
@@ -805,6 +813,7 @@ export function generate7LayersDailyGuide(params: {
       '🛡️ Beden & Duygu Dengeleme Modu Aktif (Şevirat Ha-Kelim / Kap Koruması): Ezoterik yasalara göre stres, öfke, korku veya yorgunluk halindeyken doğrudan üst çakra (3. Göz/Taç) ve uzun nefes tutma yüklemesi yapmak sinir sisteminde aşırı şarj (baş ağrısı, uykusuzluk, tahammülsüzlük) yaratır. Reçeteniz şu an sinir sisteminizi soğutan 4-4-8 Deşarj Nefesi, 396 Hz Kök Sigortası ve Kalp/Toprak dengesine uyarlanmıştır.';
     adaptedExplanation = `[🛡️ Beden & Duygu Güvenlik Modu] ${basePrescription.explanation} (Not: Bugün yüksek voltajı güvenle topraklamak için nefesiniz 4-4-8 yatıştırıcı moda ve çakra devreniz Kök korumasına alınmıştır.)`;
   } else if (consciousnessMode === 'QUANTUM_ASCENSION') {
+    // 2. Mod: Üst Bilinç & Kuantum Sıçrama Modu (3. Beriyah & 4. Atziluth Yüksek Frekans Aktivasyonu)
     adaptedBreathType = 'Pranayama Nefesi';
     adaptedGrounding = '1 saat+ Topraklan (Yüksek Voltaj Mühürleme)';
     if (!basePrescription.hasFixedStarHit) {
@@ -832,9 +841,10 @@ export function generate7LayersDailyGuide(params: {
     }
 
     frequencySafetyAlert =
-      '⚡ Üst Bilinç & Kuantum Sıçrama Modu Aktif (3. Beriyah & 4. Atziluth Oktavı): Duygu üretmeyi durdurmuş gözlemci bilincindeki uygulayıcılar için sıradan sakinleşme çalışmaları etkisiz kalır. Reçeteniz şu an sağ-sol beyni eşitleyen 4-4-6 Pranayama nefesi, 852/963 Hz Epifiz-Taç üst oktav köprüsü ve doğrudan Söz/Niyet tezahür mührüne yükseltilmiştir. (Uyarı: Uygulama sırasında öfke veya ego tetiklenirse 🛡️ Dengeleme Moduna geçin).';
+      '⚡ Üst Bilinç & Kuantum Sıçrama Modu Aktif (3. Beriyah & 4. Atziluth Oktavı): Duygu üretmeyi durdurmuş gözlemci bilincindeki uygulayıcılar için sıradan sakinleşme çalışmaları etkisiz kalır. Reçeteniz şu an sağ-sol beyni eşitleyen 4-4-6 Pranayama nefesi, 852/963 Hz Epifiz-Taç üst oktav köprüsü ve doğrudan Söz/Niyet tezahür mührüne yükseltilmiştir. (Uyarı: Uygulama sırasında öfke veya ego tetiklenirse तुरंत 🛡️ Dengeleme Moduna geçin).';
     adaptedExplanation = `[⚡ Üst Bilinç & Kuantum Sıçrama Modu] ${basePrescription.explanation} (Not: Bugünkü açıyı 3. Zihin ve 4. Kudret haritası frekansında değerlendirmeniz için Pranayama nöron aktivasyonu ve üst çakra köprüsü devreye alınmıştır.)`;
   } else {
+    // AUTO (Varsayılan Doğal Harita Modu)
     frequencySafetyAlert = isUpperWorldDay
       ? '⚖️ Kabalistik Frekans & Kap (Keli) Uyarısı: Bugün haritanızda üst boyut (2. Ruh, 3. Zihin, 4. Kudret veya Sabit Yıldız) kapısı aktif. Eğer bugün kendinizi gergin, öfkeli, kaygılı veya fiziksel olarak yorgun hissediyorsanız bu yüksek frekans sinir sisteminizi yorabilir; yukarıdan "🛡️ 1. Beden & Duygu Dengeleme Modu"nu seçin. Tam gözlemci ve dingin bilincindeyseniz "⚡ 2. Üst Bilinç & Sıçrama Modu" ile tam kapasite çalıştırabilirsiniz.'
       : '⚖️ Kabalistik Frekans & Kap (Keli) Uyarısı: Bugün 1. Beden (Assiah) haritanız ön planda. Eğer duygu üretmeyen yüksek gözlemci bilincindeyseniz ve bugünkü fiziksel açıyı sığ bırakmayıp üst haritalara (3. Zihin & 4. Kudret) sıçrama için kullanmak istiyorsanız yukarıdan "⚡ 2. Üst Bilinç & Sıçrama Modu"na geçebilirsiniz.';
@@ -1155,10 +1165,17 @@ export function generate7LayersDailyGuide(params: {
     transitPlanets,
     natalPlanets,
     natalHouses,
+    transitHouses,
     triggeredNatalPlanetTr:
       aspectMode === 'SUSHUMNA_REST' ? undefined : primaryChkItem?.natalPlanet,
     activePlanetEn,
     targetDate,
+    lat,
+    lon,
+    cityName,
+    natalBirthDate,
+    natalUtcIso,
+    transitUtcIso,
   });
 
   return {
