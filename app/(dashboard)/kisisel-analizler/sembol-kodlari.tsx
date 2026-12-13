@@ -69,28 +69,6 @@ export default function SymbolCodesMobileScreen() {
   const [birthMinute, setBirthMinute] = useState('');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = React.useRef(false);
-
-  useEffect(() => {
-    if (!birthProfile || profileAppliedRef.current) return;
-    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
-    if (!year && birthProfile.birthDate) {
-      const p = birthProfile.birthDate.split('-');
-      if (p.length === 3) {
-        setYear(p[0]);
-        setMonth(p[1]);
-        setDay(p[2]);
-      }
-    }
-    if (!birthHour && birthProfile.birthTime) {
-      const t = birthProfile.birthTime.split(':');
-      if (t.length === 2) {
-        setBirthHour(t[0]);
-        setBirthMinute(t[1]);
-      }
-    }
-    profileAppliedRef.current = true;
-  }, [birthProfile]);
-
   const [result, setResult] = useState<SymbolCodeAnalysisResult | null>(null);
   const [selectedBodyId, setSelectedBodyId] = useState<string>('body-karmic-soul');
   const [showAllExpanded, setShowAllExpanded] = useState<boolean>(false);
@@ -105,6 +83,45 @@ export default function SymbolCodesMobileScreen() {
     }
     return undefined;
   }, [birthProfile]);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    const initName = fullName || birthProfile.fullName || 'Misafir';
+    let d = day;
+    let m = month;
+    let y = year;
+    let bh = birthHour;
+    let bm = birthMinute;
+    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!year && birthProfile.birthDate) {
+      const p = birthProfile.birthDate.split('-');
+      if (p.length === 3) {
+        y = p[0];
+        m = p[1];
+        d = p[2];
+        setYear(p[0]);
+        setMonth(p[1]);
+        setDay(p[2]);
+      }
+    }
+    if (!birthHour && birthProfile.birthTime) {
+      const t = birthProfile.birthTime.split(':');
+      if (t.length === 2) {
+        bh = t[0];
+        bm = t[1];
+        setBirthHour(t[0]);
+        setBirthMinute(t[1]);
+      }
+    }
+    if (d && m && y && !result) {
+      const formattedDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      const timeStr = bh && bh.trim() !== '' ? `${bh.trim()}:${(bm || '00').trim()}` : undefined;
+      const computed = analyzePersonalSymbolCodes(initName, formattedDate, timeStr, resolvedBirthLocation);
+      setResult(computed);
+      if (timeStr) setSelectedBodyId('birth-time-portal');
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile, resolvedBirthLocation]);
 
   const runAnalysis = (n: string, d: string, m: string, y: string, bh?: string, bm?: string) => {
     const cleanName = (n || 'Misafir').trim();
@@ -323,6 +340,114 @@ export default function SymbolCodesMobileScreen() {
 
         {result && (
           <>
+            {/* YENİ 1. BÖLÜM: 4 KADİM GELENEKTEN ASTRONOMİK ERK HAYVANLARINIZ */}
+            <View style={[styles.sectionCard, { borderColor: 'rgba(16,185,129,0.45)' }]}>
+              <Text style={[styles.sectionPill, { color: '#6EE7B7' }]}>
+                4 KADİM KÜLTÜR • ASTRONOMİK ERK HAYVANLARINIZ (SYNTHEMATA)
+              </Text>
+              <Text style={styles.sectionHeading}>
+                Üst Benlik Erk Hayvanlarınız & Doğadaki İşaret Dili
+              </Text>
+              <Text style={[styles.sectionSub, { color: '#FDE68A', fontWeight: '700', marginBottom: 4 }]}>
+                Mühür: {result.ancientHigherSelf.higherSelfIdentity.daimonTitle}
+              </Text>
+              <Text style={styles.sectionSub}>
+                {result.ancientHigherSelf.higherSelfIdentity.philosophicalSummary}
+              </Text>
+
+              {result.ancientHigherSelf.powerAnimals.map((pa) => (
+                <View
+                  key={pa.id}
+                  style={[styles.syncCard, { borderColor: pa.color + '66', marginTop: 10 }]}
+                >
+                  <Text style={[styles.syncSourceTag, { color: pa.color }]}>
+                    {pa.traditionBadge} • {pa.cosmicCoordinate}
+                  </Text>
+                  <Text style={{ color: '#9CA3AF', fontSize: 11, fontWeight: '600', marginTop: 2 }}>
+                    {pa.systemTitle}
+                  </Text>
+                  <Text style={[styles.syncTitle, { color: pa.color, fontSize: 17, marginTop: 2 }]}>
+                    {pa.animalName}
+                  </Text>
+                  <Text style={{ color: '#FDE68A', fontSize: 11.5, fontWeight: '700', marginTop: 2 }}>
+                    {pa.secondaryDetail}
+                  </Text>
+                  <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 2, marginBottom: 8 }}>
+                    {pa.realmOrElement}
+                  </Text>
+
+                  <Text style={styles.syncWhenText}>
+                    <Text style={{ fontWeight: '800', color: '#FFF' }}>✦ Ruhsal Erk & Yetenek: </Text>
+                    {pa.coreGift}
+                  </Text>
+
+                  <View style={[styles.syncActionBox, { marginTop: 8 }]}>
+                    <Text style={styles.syncActionText}>
+                      <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
+                        🦅 Karşınıza Çıktığında Mesajı:{' '}
+                      </Text>
+                      {pa.whenYouEncounterIt}
+                    </Text>
+                  </View>
+
+                  <View
+                    style={{
+                      marginTop: 8,
+                      padding: 10,
+                      borderRadius: 10,
+                      backgroundColor: 'rgba(244,63,94,0.12)',
+                      borderWidth: 1,
+                      borderColor: 'rgba(244,63,94,0.3)'
+                    }}
+                  >
+                    <Text style={{ color: '#FECDD3', fontSize: 12, lineHeight: 17 }}>
+                      <Text style={{ fontWeight: '800', color: '#FDA4AF' }}>⚠️ Gölge Sınavı: </Text>
+                      {pa.shadowTest}
+                    </Text>
+                  </View>
+
+                  <Text style={{ color: '#9CA3AF', fontSize: 10.5, marginTop: 8 }}>
+                    Kaynak: {pa.sourceCitation}
+                  </Text>
+                </View>
+              ))}
+            </View>
+
+            {/* YENİ 2. BÖLÜM: HAKİKİ KADİM GEZEGEN KAMEA (VEFK) & PİSAGOR SAYI MÜHÜRLERİ */}
+            <View style={[styles.sectionCard, { borderColor: 'rgba(212,175,55,0.45)' }]}>
+              <Text style={[styles.sectionPill, { color: '#FDE68A' }]}>
+                İHVÂN-I SAFÂ • AGRİPPA • PİSAGOR ARİTMETİK TEOLOJİSİ
+              </Text>
+              <Text style={styles.sectionHeading}>
+                7 Gezegen Kamea (Vefk) & Kadim Sayı Mühürleriniz
+              </Text>
+              <Text style={styles.sectionSub}>
+                Modern &ldquo;melek sayısı&rdquo; kurgularından farklı olarak kadim gelenekte sayı mesajları, yönetici gezegeninizin Kutsal Kamea (Vefk) matris sabitleri ({result.ancientHigherSelf.primaryKamea.planet}: Satır Kodu {result.ancientHigherSelf.primaryKamea.rowConstant} • Toplam {result.ancientHigherSelf.primaryKamea.totalSum}) ve Pisagor Monad–Dekad yasaları üzerinden okunur:
+              </Text>
+
+              {result.ancientHigherSelf.sacredNumberSignatures.map((sig, idx) => (
+                <View
+                  key={idx}
+                  style={[styles.syncCard, { borderColor: 'rgba(212,175,55,0.4)', marginTop: 10 }]}
+                >
+                  <View style={styles.syncHeaderRow}>
+                    <View style={{ flex: 1, paddingRight: 8 }}>
+                      <Text style={[styles.syncSourceTag, { color: '#34D399' }]}>
+                        {sig.originTradition}
+                      </Text>
+                      <Text style={styles.syncTitle}>{sig.label}</Text>
+                    </View>
+                    <View style={[styles.syncCodeBadge, { borderColor: COLORS.primary }]}>
+                      <Text style={[styles.syncCodeBadgeText, { color: '#FDE68A' }]}>
+                        {sig.code}
+                      </Text>
+                    </View>
+                  </View>
+                  <Text style={[styles.syncWhenText, { marginTop: 6 }]}>{sig.meaningWhenSeen}</Text>
+                </View>
+              ))}
+            </View>
+
             <TouchableOpacity
               onPress={() => setShowAllExpanded((p) => !p)}
               style={[
@@ -449,8 +574,8 @@ export default function SymbolCodesMobileScreen() {
               </Text>
               <View style={styles.methodologyItem}>
                 <Text style={styles.methodologyText}>
-                  <Text style={{ color: '#34D399', fontWeight: '800' }}>Kadim Kaynak (Keldani Hora): </Text>
-                  Doğum saati nöbetçi gezegeni, Helenistik ve Keldani Gezegen Saatleri (Batlamyus, Vettius Valens, El-Biruni) sistemine göre gerçek astronomik gün doğumu ve gün batımıyla hesaplanır.
+                  <Text style={{ color: '#34D399', fontWeight: '800' }}>Kadim Kaynaklar (Hora • Nakşatra Yoni • 12 Hayvanlı Türk Takvimi • Maya Tzolk’in • Kamea): </Text>
+                  Keldani nöbetçi gezegen (Batlamyus, El-Biruni), 27 Ay Nakşatrası 14 Yoni hayvanı (Brihat Parashara Hora Shastra), 21 Mart Nevruz bazlı 12 Hayvanlı Türk Ongun takvimi (Kaşgarlı Mahmud, Kutadgu Bilig), Maya 260 günlük Tzolk’in Nagual mührü (Popol Vuh, GMT 584283) ve 7 Gezegen Kamea/Synthemata sistemleri (İamblikhos De Mysteriis IX, İhvân-ı Safâ, Picatrix, Agrippa) birincil metinlere göre astronomik hesaplanır.
                 </Text>
               </View>
               <View style={styles.methodologyItem}>
