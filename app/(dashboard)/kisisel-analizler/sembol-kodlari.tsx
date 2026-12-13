@@ -357,8 +357,7 @@ export default function SymbolCodesMobileScreen() {
                 Günlük Hayatta Size Mesaj Taşıyan 3 Gerçek Sayınız
               </Text>
               <Text style={styles.sectionSub}>
-                Herkes için aynı olan kalıp saat yorumları yerine; koruyucu gezegeninizin (
-                {result.ancientHigherSelf.primaryKamea.planet}) kadim sayı tablosundan ve doğum tarihinizden çıkan kişisel sayılarınız:
+                Koruyucu gezegeninizin ({result.ancientHigherSelf.primaryKamea.planet}) kadim sayı tablosundan ve doğum tarihinizden hesaplanan kişisel sayılarınız:
               </Text>
 
               {result.ancientHigherSelf.sacredNumberSignatures.map((sig, idx) => (

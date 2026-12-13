@@ -727,7 +727,7 @@ export default function GunlukRehberScreen() {
           marginBottom: 10,
         }}
       >
-        7Layers Günlük Meditasyon Rehberi, genel burç yorumları veya rastgele kart çekimleri üretmez. Gökyüzündeki gerçek astronomik konumları alıp Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle senkronize eder:
+        7Layers Günlük Meditasyon Rehberi; gökyüzündeki gerçek astronomik konumları alıp Kabala Sefirot, Golden Dawn 36 Dekan Tarot, 24 Elder Futhark Rune, Keldani Saatleri ve Çakra/Nefes pratiğiyle senkronize eder:
       </Text>
 
       <View
