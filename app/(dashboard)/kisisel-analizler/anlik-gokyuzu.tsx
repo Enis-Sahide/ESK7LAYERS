@@ -34,6 +34,7 @@ import { getSkyPlanetSignInterpretation, getSkyAspectInterpretation } from '@/sr
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { LinearGradient } from 'expo-linear-gradient';
 import MobileLunationCard, { LunationBackendData } from '@/src/features/astrology/components/MobileLunationCard';
+import { computeDailySkyHighlights } from '@/src/features/astrology/engine/DailySkyHighlightsEngine';
 
 const { width } = Dimensions.get('window');
 const CHART_SIZE = width - 20;
@@ -285,6 +286,16 @@ export default function AnlikGokyuzuScreen() {
     if (!skyChartData?.planets || !skyChartData?.aspects) return null;
     return generateCurrentSkyOverview(skyChartData.planets, skyChartData.aspects);
   }, [skyChartData]);
+
+  const dailySkyHighlights = React.useMemo(() => {
+    const targetD = skyChartData?.date || transitDateStr;
+    if (!targetD || !/^\d{4}-\d{2}-\d{2}$/.test(targetD)) return null;
+    try {
+      return computeDailySkyHighlights(targetD, userTz || 'Europe/Istanbul');
+    } catch {
+      return null;
+    }
+  }, [skyChartData?.date, transitDateStr, userTz]);
 
   const unifiedSkyPlanets = React.useMemo(() => {
     if (!skyChartData?.planets || !skyChartData?.aspects) return [];
@@ -1286,6 +1297,168 @@ export default function AnlikGokyuzuScreen() {
         <Text style={[styles.guidanceText, { color: '#E5E7EB', fontSize: 15, lineHeight: 23 }]}>
           {currentSkyOverview.vibeNarrative}
         </Text>
+
+        {/* Derli Toplu Günün Önemli Gökyüzü Gündemi & Titreşim Pusulası */}
+        {dailySkyHighlights && (
+          <View
+            style={{
+              marginTop: 14,
+              backgroundColor: 'rgba(9, 13, 24, 0.88)',
+              borderRadius: 14,
+              padding: 13,
+              borderWidth: 1,
+              borderColor: 'rgba(212, 175, 55, 0.35)',
+            }}
+          >
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                flexWrap: 'wrap',
+                gap: 6,
+                paddingBottom: 9,
+                marginBottom: 10,
+                borderBottomWidth: 1,
+                borderBottomColor: 'rgba(255,255,255,0.08)',
+              }}
+            >
+              <View style={{ flex: 1, minWidth: 170 }}>
+                <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A', letterSpacing: 0.6 }}>
+                  GÜNÜN ÖNEMLİ GÖKYÜZÜ GÜNDEMİ
+                </Text>
+                <Text style={{ fontSize: 11.5, color: '#9CA3AF', marginTop: 2 }}>
+                  {dailySkyHighlights.dayFullTr} • Derli Toplu Özet
+                </Text>
+              </View>
+              <View
+                style={{
+                  paddingHorizontal: 9,
+                  paddingVertical: 4,
+                  borderRadius: 999,
+                  borderWidth: 1,
+                  backgroundColor:
+                    dailySkyHighlights.category === 'FAVORABLE'
+                      ? 'rgba(16,185,129,0.16)'
+                      : dailySkyHighlights.category === 'VIBRATION'
+                      ? 'rgba(168,85,247,0.18)'
+                      : 'rgba(244,63,94,0.16)',
+                  borderColor:
+                    dailySkyHighlights.category === 'FAVORABLE'
+                      ? 'rgba(16,185,129,0.45)'
+                      : dailySkyHighlights.category === 'VIBRATION'
+                      ? 'rgba(192,132,252,0.5)'
+                      : 'rgba(244,63,94,0.45)',
+                }}
+              >
+                <Text
+                  style={{
+                    fontSize: 10.5,
+                    fontWeight: '800',
+                    color:
+                      dailySkyHighlights.category === 'FAVORABLE'
+                        ? '#6EE7B7'
+                        : dailySkyHighlights.category === 'VIBRATION'
+                        ? '#E9D5FF'
+                        : '#FDA4AF',
+                  }}
+                >
+                  {dailySkyHighlights.categoryBadge}
+                </Text>
+              </View>
+            </View>
+
+            {dailySkyHighlights.bullets.map((b, bIdx) => {
+              const bColor =
+                b.tone === 'emerald'
+                  ? '#6EE7B7'
+                  : b.tone === 'purple'
+                  ? '#D8B4FE'
+                  : b.tone === 'rose'
+                  ? '#FDA4AF'
+                  : b.tone === 'amber'
+                  ? '#FDE68A'
+                  : '#7DD3FC';
+              return (
+                <View
+                  key={`mdsh-${bIdx}`}
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.03)',
+                    borderRadius: 10,
+                    padding: 10,
+                    marginBottom: 8,
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.08)',
+                    flexDirection: 'row',
+                    alignItems: 'flex-start',
+                  }}
+                >
+                  <Text style={{ fontSize: 13, fontWeight: '900', color: bColor, marginRight: 8, marginTop: 1 }}>
+                    {b.icon}
+                  </Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: 12.5, fontWeight: '800', color: bColor, lineHeight: 17 }}>
+                      {b.label}
+                    </Text>
+                    <Text style={{ fontSize: 12, color: '#D1D5DB', lineHeight: 17, marginTop: 2 }}>
+                      {b.detail}
+                    </Text>
+                  </View>
+                </View>
+              );
+            })}
+
+            {dailySkyHighlights.vibrationGuide && (
+              <View
+                style={{
+                  marginTop: 4,
+                  backgroundColor: 'rgba(88, 28, 135, 0.22)',
+                  borderRadius: 11,
+                  padding: 11,
+                  borderWidth: 1,
+                  borderColor: 'rgba(192, 132, 252, 0.42)',
+                }}
+              >
+                <Text style={{ fontSize: 11, fontWeight: '900', color: '#E9D5FF', marginBottom: 8 }}>
+                  ⚡ TİTREŞİME GÖRE ÇİFT KUTUP EŞİĞİ • {dailySkyHighlights.vibrationGuide.triggerLabel}
+                </Text>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(16,185,129,0.1)',
+                    borderRadius: 8,
+                    padding: 9,
+                    borderWidth: 1,
+                    borderColor: 'rgba(16,185,129,0.28)',
+                    marginBottom: 7,
+                  }}
+                >
+                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#6EE7B7', marginBottom: 2 }}>
+                    ▲ Yüksek Titreşimde (Bilinç Sıçraması)
+                  </Text>
+                  <Text style={{ fontSize: 12, color: '#E5E7EB', lineHeight: 17 }}>
+                    {dailySkyHighlights.vibrationGuide.highVibration}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(244,63,94,0.1)',
+                    borderRadius: 8,
+                    padding: 9,
+                    borderWidth: 1,
+                    borderColor: 'rgba(244,63,94,0.28)',
+                  }}
+                >
+                  <Text style={{ fontSize: 11.5, fontWeight: '800', color: '#FDA4AF', marginBottom: 2 }}>
+                    ▼ Düşük Titreşimde (Tepkisel Gölge)
+                  </Text>
+                  <Text style={{ fontSize: 12, color: '#E5E7EB', lineHeight: 17 }}>
+                    {dailySkyHighlights.vibrationGuide.lowVibration}
+                  </Text>
+                </View>
+              </View>
+            )}
+          </View>
+        )}
 
         {/* Fırsatlar & Dikkat Edilmesi Gerekenler (Sentezlenmiş + astroTag) */}
         <View style={{ marginTop: 14 }}>
