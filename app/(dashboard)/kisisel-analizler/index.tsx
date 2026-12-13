@@ -110,8 +110,8 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
   },
   {
     id: 'sembolkodlari',
-    title: 'Üst Benlik Sembol & Kod Analizi',
-    description: 'Ruh, Beden ve 3. Harita senteziyle 12 kişisel kodunuzu, karmik borçlarınızı ve günlük Üst Benlik işaretlerinizi çözün.',
+    title: 'Üst Benlik Sembol & Mesaj Rehberi',
+    description: 'Doğum anınıza ve isminize göre 4 rehber erk hayvanınızı ve kişisel Üst Benlik sayı-sembol mesajlarınızı keşfedin.',
     icon: 'key-outline',
     route: '/(dashboard)/kisisel-analizler/sembol-kodlari',
     color: '#F43F5E',
@@ -296,7 +296,7 @@ export default function AnalysisHubScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {ANALYSIS_TOOLS.filter((tool) => tool.id !== 'sembolkodlari' || isAdmin).map((tool) => {
+        {ANALYSIS_TOOLS.map((tool) => {
           const isLockedForUser = Boolean(tool.isAdminOnly && !hasDailyGuideAccess);
           return (
           <TouchableOpacity

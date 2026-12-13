@@ -22,8 +22,6 @@ import {
 
 export default function SymbolCodesMobileScreen() {
   const router = useRouter();
-  const [adminChecked, setAdminChecked] = useState(false);
-  const [isAdmin, setIsAdmin] = useState(false);
   const [accountName, setAccountName] = useState('');
 
   useEffect(() => {
@@ -31,29 +29,17 @@ export default function SymbolCodesMobileScreen() {
     (async () => {
       try {
         const me: any = await getMe();
-        const ok = me?.role === 'admin';
-        if (mounted) {
-          setIsAdmin(ok);
-          setAdminChecked(true);
-          if (me?.fullName || me?.name) {
-            setAccountName(me.fullName || me.name);
-          }
-          if (!ok) {
-            router.back();
-          }
+        if (mounted && (me?.fullName || me?.name || me?.user?.fullName)) {
+          setAccountName(me.fullName || me.name || me.user.fullName);
         }
       } catch {
-        if (mounted) {
-          setIsAdmin(false);
-          setAdminChecked(true);
-          router.back();
-        }
+        // misafir veya çevrimdışı kullanımda devam et
       }
     })();
     return () => {
       mounted = false;
     };
-  }, [router]);
+  }, []);
 
   const params = useLocalSearchParams<{ name?: string; day?: string; month?: string; year?: string }>();
 
@@ -180,14 +166,6 @@ export default function SymbolCodesMobileScreen() {
     }
     runAnalysis(fullName, day, month, year, birthHour, birthMinute);
   };
-
-  if (!adminChecked || !isAdmin) {
-    return (
-      <SacredBackground>
-        <View style={{ flex: 1 }} />
-      </SacredBackground>
-    );
-  }
 
   const birthTimePortalItem = result?.codes.find((c) => c.id === 'birth-time-portal');
 
