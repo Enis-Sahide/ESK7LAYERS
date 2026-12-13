@@ -17,6 +17,7 @@ import { getMe } from '@/src/core/api/client';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import {
   analyzePersonalSymbolCodes,
+  splitSymbolGivenAndSurname,
   SymbolCodeAnalysisResult
 } from '@/src/features/numerology/SymbolCodeEngine';
 
@@ -41,9 +42,17 @@ export default function SymbolCodesMobileScreen() {
     };
   }, []);
 
-  const params = useLocalSearchParams<{ name?: string; day?: string; month?: string; year?: string }>();
+  const params = useLocalSearchParams<{
+    name?: string;
+    surname?: string;
+    day?: string;
+    month?: string;
+    year?: string;
+  }>();
 
-  const [fullName, setFullName] = useState(params.name || '');
+  const initialSplit = splitSymbolGivenAndSurname(params.name || '', params.surname);
+  const [firstName, setFirstName] = useState(initialSplit.givenNames);
+  const [surname, setSurname] = useState(initialSplit.surname);
   const [day, setDay] = useState(params.day || '');
   const [month, setMonth] = useState(params.month || '');
   const [year, setYear] = useState(params.year || '');
@@ -74,15 +83,19 @@ export default function SymbolCodesMobileScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    const initName = fullName || birthProfile.fullName || accountName || 'Misafir';
+    const rawSavedName = birthProfile.fullName || accountName || '';
+    const sp = splitSymbolGivenAndSurname(rawSavedName);
+    const initGiven = firstName || sp.givenNames;
+    const initSurname = surname || sp.surname;
     let d = day;
     let m = month;
     let y = year;
     let bh = birthHour;
     let bm = birthMinute;
 
-    if (!fullName && (birthProfile.fullName || accountName)) {
-      setFullName(birthProfile.fullName || accountName);
+    if (!firstName && !surname && rawSavedName) {
+      setFirstName(sp.givenNames);
+      setSurname(sp.surname);
     }
     if (!year && birthProfile.birthDate) {
       const p = birthProfile.birthDate.split('-');
@@ -109,10 +122,11 @@ export default function SymbolCodesMobileScreen() {
       const formattedDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const timeStr = bh && bh.trim() !== '' ? `${bh.trim()}:${(bm || '00').trim()}` : undefined;
       const computed = analyzePersonalSymbolCodes(
-        initName,
+        initGiven || 'Misafir',
         formattedDate,
         timeStr,
-        resolvedBirthLocation
+        resolvedBirthLocation,
+        initSurname
       );
       setResult(computed);
       setShowForm(false);
@@ -122,15 +136,24 @@ export default function SymbolCodesMobileScreen() {
     profileAppliedRef.current = true;
   }, [birthProfile, accountName, resolvedBirthLocation]);
 
-  const runAnalysis = (n: string, d: string, m: string, y: string, bh?: string, bm?: string) => {
-    const cleanName = (n || 'Misafir').trim();
+  const runAnalysis = (
+    givenN: string,
+    surN: string,
+    d: string,
+    m: string,
+    y: string,
+    bh?: string,
+    bm?: string
+  ) => {
+    const cleanGiven = (givenN || 'Misafir').trim();
     const formattedDate = `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
     const timeStr = bh && bh.trim() !== '' ? `${bh.trim()}:${(bm || '00').trim()}` : undefined;
     const computed = analyzePersonalSymbolCodes(
-      cleanName,
+      cleanGiven,
       formattedDate,
       timeStr,
-      resolvedBirthLocation
+      resolvedBirthLocation,
+      surN.trim()
     );
     setResult(computed);
     setShowForm(false);
@@ -138,7 +161,8 @@ export default function SymbolCodesMobileScreen() {
 
   useEffect(() => {
     if (params.day && params.month && params.year) {
-      runAnalysis(params.name || '', params.day, params.month, params.year);
+      const sp = splitSymbolGivenAndSurname(params.name || '', params.surname);
+      runAnalysis(sp.givenNames, sp.surname, params.day, params.month, params.year);
     }
   }, [params.day, params.month, params.year]);
 
@@ -164,7 +188,7 @@ export default function SymbolCodesMobileScreen() {
       Alert.alert('Eksik veya Geçersiz Tarih', 'Lütfen geçerli bir doğum tarihi (Gün, Ay, Yıl) girin.');
       return;
     }
-    runAnalysis(fullName, day, month, year, birthHour, birthMinute);
+    runAnalysis(firstName, surname, day, month, year, birthHour, birthMinute);
   };
 
   const birthTimePortalItem = result?.codes.find((c) => c.id === 'birth-time-portal');
@@ -210,12 +234,23 @@ export default function SymbolCodesMobileScreen() {
           </View>
         ) : (
           <View style={styles.inputCard}>
-            <Text style={[styles.inputLabel, { color: '#FDE68A' }]}>Adınız Soyadınız</Text>
+            <Text style={[styles.inputLabel, { color: '#FDE68A' }]}>
+              Öz Adınız (Varsa 2. Adınız)
+            </Text>
             <TextInput
               style={styles.textInput}
-              value={fullName}
-              onChangeText={setFullName}
-              placeholder="Ad Soyad"
+              value={firstName}
+              onChangeText={setFirstName}
+              placeholder="Örn: Ahmet veya Mehmet Ali"
+              placeholderTextColor="rgba(255,255,255,0.35)"
+            />
+
+            <Text style={[styles.inputLabel, { color: '#FDE68A' }]}>Soyadınız</Text>
+            <TextInput
+              style={styles.textInput}
+              value={surname}
+              onChangeText={setSurname}
+              placeholder="Örn: Yılmaz"
               placeholderTextColor="rgba(255,255,255,0.35)"
             />
 

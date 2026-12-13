@@ -354,8 +354,11 @@ export default function NumerolojiKisiselAnalizScreen() {
         ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
         : '1990-05-15';
     const symbolAnalysis = analyzePersonalSymbolCodes(
-      includeName ? combinedFullName : '',
-      formattedDate
+      includeName ? name : '',
+      formattedDate,
+      undefined,
+      undefined,
+      includeName ? surname : undefined
     );
     const m = symbolAnalysis.summaryMetrics;
     const karmicItem = symbolAnalysis.codes.find((c) => c.id === 'karmic-debt');
