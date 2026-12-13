@@ -60,24 +60,43 @@ interface NumerologyResults {
   destiny: number;
   soulUrge: number;
   personality: number;
+  givenNamesDestiny?: number;
+  surnameHeritage?: number | null;
   purpose: number;
   challenges: string;
   chakraMatrix: number[];
+}
+
+function splitMobileGivenAndSurname(full: string): { given: string; surname: string } {
+  const clean = (full || '').trim().replace(/\s+/g, ' ');
+  const parts = clean.split(' ').filter(Boolean);
+  if (parts.length <= 1) return { given: clean, surname: '' };
+  return {
+    given: parts.slice(0, -1).join(' '),
+    surname: parts[parts.length - 1]
+  };
 }
 
 export default function NumerolojiKisiselAnalizScreen() {
   const { isUnlocked } = useAnalysisAccess('numerology');
   const router = useRouter();
   const scrollViewRef = useRef<ScrollView>(null);
+  const surnameRef = useRef<TextInput>(null);
   const dayRef = useRef<TextInput>(null);
   const monthRef = useRef<TextInput>(null);
   const yearRef = useRef<TextInput>(null);
   
   const [name, setName] = useState('');
+  const [surname, setSurname] = useState('');
   const [day, setDay] = useState('');
   const [month, setMonth] = useState('');
   const [year, setYear] = useState('');
   const [isAdmin, setIsAdmin] = useState(false);
+
+  const combinedFullName = React.useMemo(
+    () => [name.trim(), surname.trim()].filter(Boolean).join(' '),
+    [name, surname]
+  );
 
   useEffect(() => {
     (async () => {
@@ -94,7 +113,11 @@ export default function NumerolojiKisiselAnalizScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (!name && birthProfile.fullName) setName(birthProfile.fullName);
+    if (!name && !surname && birthProfile.fullName) {
+      const sp = splitMobileGivenAndSurname(birthProfile.fullName);
+      setName(sp.given);
+      setSurname(sp.surname);
+    }
     if (birthProfile.birthDate && !year) {
       const parts = birthProfile.birthDate.split('-');
       if (parts.length === 3) {
@@ -151,8 +174,8 @@ export default function NumerolojiKisiselAnalizScreen() {
   }, []);
 
   const calculateNumerology = async () => {
-    if (!name || !day || !month || !year) {
-      Alert.alert("Eksik Bilgi", "Lütfen tüm alanları doldurun.");
+    if (!name.trim() || !surname.trim() || !day || !month || !year) {
+      Alert.alert("Eksik Bilgi", "Lütfen öz adınız, doğum soyadınız ve doğum tarihinizi eksiksiz girin.");
       return;
     }
 
@@ -176,7 +199,12 @@ export default function NumerolojiKisiselAnalizScreen() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ birthDate: birthDateStr, name, additionalName: additionalNameInput }),
+        body: JSON.stringify({
+          birthDate: birthDateStr,
+          name: name.trim(),
+          surname: surname.trim(),
+          additionalName: additionalNameInput
+        }),
       });
 
       if (!response.ok) {
@@ -195,6 +223,8 @@ export default function NumerolojiKisiselAnalizScreen() {
         destiny: data.nameAnalysis.destiny,
         soulUrge: data.nameAnalysis.soulUrge,
         personality: data.nameAnalysis.personality,
+        givenNamesDestiny: data.nameAnalysis.givenNamesDestiny,
+        surnameHeritage: data.nameAnalysis.surnameHeritage ?? null,
         purpose: data.nameAnalysis.purpose,
         challenges: data.nameAnalysis.challenges,
         chakraMatrix: data.nameAnalysis.chakraMatrix
@@ -221,7 +251,12 @@ export default function NumerolojiKisiselAnalizScreen() {
         const res = await fetch(`${API_BASE_URL}/api/numerology`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ action: 'simulateName', name, additionalName: newAddName }),
+          body: JSON.stringify({
+            action: 'simulateName',
+            name: name.trim(),
+            surname: surname.trim(),
+            additionalName: newAddName
+          }),
         });
         if (res.ok) {
           const data = await res.json();
@@ -319,7 +354,7 @@ export default function NumerolojiKisiselAnalizScreen() {
         ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
         : '1990-05-15';
     const symbolAnalysis = analyzePersonalSymbolCodes(
-      includeName ? name : '',
+      includeName ? combinedFullName : '',
       formattedDate
     );
     const m = symbolAnalysis.summaryMetrics;
@@ -538,19 +573,38 @@ export default function NumerolojiKisiselAnalizScreen() {
 
           {/* NAME & DATE TAB INPUTS */}
           {activeTab === 'name' && (
-            <View style={styles.inputGroup}>
-              <Text style={styles.inputLabel}>Nüfus Cüzdanındaki Tam Adınız</Text>
-              <TextInput
-                style={styles.input}
-                placeholder="Örn: Fatma Yılmaz"
-                placeholderTextColor="rgba(255,255,255,0.3)"
-                value={name}
-                onChangeText={setName}
-                returnKeyType="next"
-                onSubmitEditing={() => dayRef.current?.focus()}
-                blurOnSubmit={false}
-              />
-            </View>
+            <>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Öz Adınız (Varsa 2. Adınız) *</Text>
+                <TextInput
+                  style={styles.input}
+                  placeholder="Örn: Enis Şahide veya Fatma"
+                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  value={name}
+                  onChangeText={setName}
+                  returnKeyType="next"
+                  onSubmitEditing={() => surnameRef.current?.focus()}
+                  blurOnSubmit={false}
+                />
+              </View>
+              <View style={styles.inputGroup}>
+                <Text style={styles.inputLabel}>Doğum Soyadınız *</Text>
+                <TextInput
+                  ref={surnameRef}
+                  style={styles.input}
+                  placeholder="Örn: Kesik veya Yılmaz"
+                  placeholderTextColor="rgba(255,255,255,0.3)"
+                  value={surname}
+                  onChangeText={setSurname}
+                  returnKeyType="next"
+                  onSubmitEditing={() => dayRef.current?.focus()}
+                  blurOnSubmit={false}
+                />
+                <Text style={{ color: '#9CA3AF', fontSize: 11, marginTop: 5, lineHeight: 15 }}>
+                  Çift isminiz varsa her iki adınızı da üst kutuya yazın. Kök analiz için doğumdaki soyadınızı girin.
+                </Text>
+              </View>
+            </>
           )}
 
           {/* DATE INPUTS FOR NAME & DATE TABS */}
@@ -670,7 +724,7 @@ export default function NumerolojiKisiselAnalizScreen() {
             {!isUnlocked && (
               <WebLockedAnalysisCard title="Numeroloji Kapsamlı Görünüm" analysisType="numerology" />
             )}
-            <Text style={styles.mainHeading}>{name.toLocaleUpperCase('tr-TR')} ÖZEL KISA NUMEROLOJİ ANALİZİ</Text>
+            <Text style={styles.mainHeading}>{combinedFullName.toLocaleUpperCase('tr-TR')} ÖZEL KISA NUMEROLOJİ ANALİZİ</Text>
 
             {/* ÖZET TABLOSU */}
             <View style={styles.summaryTable}>
@@ -696,6 +750,23 @@ export default function NumerolojiKisiselAnalizScreen() {
                 <Text style={styles.summaryCellData}>{results.purpose}</Text>
               </View>
             </View>
+
+            {results.surnameHeritage !== undefined && results.surnameHeritage !== null && (
+              <View style={{ flexDirection: 'row', gap: 8, marginBottom: 14 }}>
+                <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
+                  <Text style={{ color: '#9CA3AF', fontSize: 10.5 }}>Öz Ad(lar) ({name.trim()})</Text>
+                  <Text style={{ color: '#AF52DE', fontSize: 16, fontWeight: '800', marginTop: 2 }}>
+                    {results.givenNamesDestiny}
+                  </Text>
+                </View>
+                <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 12, padding: 10, borderWidth: 1, borderColor: 'rgba(255,255,255,0.1)' }}>
+                  <Text style={{ color: '#9CA3AF', fontSize: 10.5 }}>Soyisim Mirası ({surname.trim()})</Text>
+                  <Text style={{ color: COLORS.primary, fontSize: 16, fontWeight: '800', marginTop: 2 }}>
+                    {results.surnameHeritage}
+                  </Text>
+                </View>
+              </View>
+            )}
 
             {!isLoggedIn ? (
               <View style={styles.authGateCard}>
@@ -949,6 +1020,42 @@ export default function NumerolojiKisiselAnalizScreen() {
                   </View>
                 </View>
 
+                {additionalNameInput.trim().length > 0 && simulationData.numberComparison && (
+                  <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 14, padding: 12, borderWidth: 1, borderColor: 'rgba(212,175,55,0.35)', marginBottom: 12 }}>
+                    <Text style={{ color: '#D1D5DB', fontSize: 11.5, marginBottom: 4 }}>
+                      Simüle Edilen Tam İsim:{' '}
+                      <Text style={{ color: '#FDE68A', fontWeight: '800' }}>
+                        {String(simulationData.simulatedFullName || '').toLocaleUpperCase('tr-TR')}
+                      </Text>
+                    </Text>
+                    <Text style={{ color: simulationData.numberComparison.simulatedKarmicDebts?.length > 0 ? '#FDA4AF' : '#6EE7B7', fontSize: 11, fontWeight: '700', marginBottom: 8 }}>
+                      {simulationData.numberComparison.simulatedKarmicDebts?.length > 0
+                        ? `İsim Karmik Sayısı: ${simulationData.numberComparison.simulatedKarmicDebts.join(', ')}`
+                        : '✓ Yeni isim kombinasyonu karmik borç oluşturmuyor'}
+                    </Text>
+                    <View style={{ flexDirection: 'row', gap: 6 }}>
+                      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 8, alignItems: 'center' }}>
+                        <Text style={{ color: '#9CA3AF', fontSize: 10 }}>İsim No</Text>
+                        <Text style={{ color: '#FFF', fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
+                          {simulationData.numberComparison.originalDestiny} → {simulationData.numberComparison.simulatedDestiny}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 8, alignItems: 'center' }}>
+                        <Text style={{ color: '#9CA3AF', fontSize: 10 }}>Ruh Güdüsü</Text>
+                        <Text style={{ color: '#FFF', fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
+                          {simulationData.numberComparison.originalSoulUrge} → {simulationData.numberComparison.simulatedSoulUrge}
+                        </Text>
+                      </View>
+                      <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 10, padding: 8, alignItems: 'center' }}>
+                        <Text style={{ color: '#9CA3AF', fontSize: 10 }}>Kişilik</Text>
+                        <Text style={{ color: '#FFF', fontSize: 12.5, fontWeight: '800', marginTop: 2 }}>
+                          {simulationData.numberComparison.originalPersonality} → {simulationData.numberComparison.simulatedPersonality}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                )}
+
                 {/* Dominant Verdict */}
                 <View style={styles.verdictBox}>
                   <Ionicons name="sparkles" size={16} color={COLORS.primary} style={{ marginRight: 6 }} />
@@ -1044,6 +1151,11 @@ export default function NumerolojiKisiselAnalizScreen() {
                             </Text>
                           </View>
                         </View>
+                        {item.matchedMissingChakras && item.matchedMissingChakras.length > 0 && (
+                          <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '700', marginBottom: 4 }}>
+                            ✓ Eksik {item.matchedMissingChakras.join('. ve ')}. Çakrayı Tamamlar
+                          </Text>
+                        )}
                         <Text style={styles.recItemReason}>{item.reason}</Text>
                         <TouchableOpacity 
                           style={styles.recSimulateBtn} 
