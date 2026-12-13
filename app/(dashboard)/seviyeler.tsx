@@ -99,7 +99,7 @@ const LEVELS_DATA: LevelDetail[] = [
     prerequisiteNote: 'Şart: Kalfa derecesinde olmak ve 7 adet 2. Derece sınavından en az %80 başarı',
     accessList: [
       'Günlük Meditasyon Rehberi & 365 Günlük 4 Âlem Takvimi (Ücretsiz Dahil)',
-      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Karmik & Enkarnasyon, Kozmik Matris)',
+      'Tüm kapsamlı analiz raporlarına sınırsız erişim (Doğum Haritası, Kabalistik 4 Âlem, Kariyer, Human Design, Numeroloji, Üst Benlik Sembol & Mesaj Rehberi, Karmik & Enkarnasyon, Kozmik Matris)',
       'Usta Simya Laboratuvarları: Göz Kanalı Nefesi (Altın Çiçek), 3D Merkaba Uyanışı, Kemik İliği Nefesi, Epifiz Kristal Pompa, Silva Teta Ekranı ve Kimatik Zikir',
       'Tüm kadim derslerin 1., 2. ve 3. Derece (Ustalık) yazılı ve sesli içerikleri',
       '3. Derece Ustalık sınavlarına giriş hakkı',
