@@ -1342,13 +1342,17 @@ export default function AnlikGokyuzuScreen() {
                       ? 'rgba(16,185,129,0.16)'
                       : dailySkyHighlights.category === 'VIBRATION'
                       ? 'rgba(168,85,247,0.18)'
-                      : 'rgba(244,63,94,0.16)',
+                      : dailySkyHighlights.category === 'CAUTION'
+                      ? 'rgba(244,63,94,0.16)'
+                      : 'rgba(14,165,233,0.16)',
                   borderColor:
                     dailySkyHighlights.category === 'FAVORABLE'
                       ? 'rgba(16,185,129,0.45)'
                       : dailySkyHighlights.category === 'VIBRATION'
                       ? 'rgba(192,132,252,0.5)'
-                      : 'rgba(244,63,94,0.45)',
+                      : dailySkyHighlights.category === 'CAUTION'
+                      ? 'rgba(244,63,94,0.45)'
+                      : 'rgba(56,189,248,0.45)',
                 }}
               >
                 <Text
@@ -1360,7 +1364,9 @@ export default function AnlikGokyuzuScreen() {
                         ? '#6EE7B7'
                         : dailySkyHighlights.category === 'VIBRATION'
                         ? '#E9D5FF'
-                        : '#FDA4AF',
+                        : dailySkyHighlights.category === 'CAUTION'
+                        ? '#FDA4AF'
+                        : '#7DD3FC',
                   }}
                 >
                   {dailySkyHighlights.categoryBadge}
