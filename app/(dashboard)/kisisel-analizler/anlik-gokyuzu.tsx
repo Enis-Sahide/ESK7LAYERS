@@ -1328,7 +1328,7 @@ export default function AnlikGokyuzuScreen() {
                   GÜNÜN ÖNEMLİ GÖKYÜZÜ GÜNDEMİ
                 </Text>
                 <Text style={{ fontSize: 11.5, color: '#9CA3AF', marginTop: 2 }}>
-                  {dailySkyHighlights.dayFullTr} • Derli Toplu Özet
+                  {dailySkyHighlights.dayFullTr} • Burç Geçişleri, Retro/İleri &amp; Ay Akışı
                 </Text>
               </View>
               <View
