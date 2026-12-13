@@ -24,6 +24,7 @@ export default function SymbolCodesMobileScreen() {
   const router = useRouter();
   const [adminChecked, setAdminChecked] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [accountName, setAccountName] = useState('');
 
   useEffect(() => {
     let mounted = true;
@@ -34,6 +35,9 @@ export default function SymbolCodesMobileScreen() {
         if (mounted) {
           setIsAdmin(ok);
           setAdminChecked(true);
+          if (me?.fullName || me?.name) {
+            setAccountName(me.fullName || me.name);
+          }
           if (!ok) {
             router.back();
           }
@@ -84,14 +88,16 @@ export default function SymbolCodesMobileScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    const initName = fullName || birthProfile.fullName || 'Misafir';
+    const initName = fullName || birthProfile.fullName || accountName || 'Misafir';
     let d = day;
     let m = month;
     let y = year;
     let bh = birthHour;
     let bm = birthMinute;
 
-    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!fullName && (birthProfile.fullName || accountName)) {
+      setFullName(birthProfile.fullName || accountName);
+    }
     if (!year && birthProfile.birthDate) {
       const p = birthProfile.birthDate.split('-');
       if (p.length === 3) {
@@ -128,7 +134,7 @@ export default function SymbolCodesMobileScreen() {
       setShowForm(true);
     }
     profileAppliedRef.current = true;
-  }, [birthProfile, resolvedBirthLocation]);
+  }, [birthProfile, accountName, resolvedBirthLocation]);
 
   const runAnalysis = (n: string, d: string, m: string, y: string, bh?: string, bm?: string) => {
     const cleanName = (n || 'Misafir').trim();
@@ -176,7 +182,11 @@ export default function SymbolCodesMobileScreen() {
   };
 
   if (!adminChecked || !isAdmin) {
-    return <SacredBackground><View style={{ flex: 1 }} /></SacredBackground>;
+    return (
+      <SacredBackground>
+        <View style={{ flex: 1 }} />
+      </SacredBackground>
+    );
   }
 
   const birthTimePortalItem = result?.codes.find((c) => c.id === 'birth-time-portal');
@@ -189,8 +199,8 @@ export default function SymbolCodesMobileScreen() {
           <Ionicons name="arrow-back" size={22} color="#FFF" />
         </TouchableOpacity>
         <View style={{ alignItems: 'center', flex: 1 }}>
-          <Text style={styles.headerTitle}>Erk Hayvanları & Sayı İşaretleri</Text>
-          <Text style={styles.headerSubtitle}>Doğum Anınıza Özel Sembol Rehberi</Text>
+          <Text style={styles.headerTitle}>Üst Benlik Sembol & Mesaj Rehberi</Text>
+          <Text style={styles.headerSubtitle}>Kişisel Sembol ve Eşzamanlı Mesaj Sözlüğü</Text>
         </View>
         <View style={{ width: 34 }} />
       </View>
@@ -204,8 +214,9 @@ export default function SymbolCodesMobileScreen() {
         {result && !showForm ? (
           <View style={styles.summaryBar}>
             <View style={{ flex: 1, paddingRight: 8 }}>
-              <Text style={{ color: '#9CA3AF', fontSize: 11 }}>Doğum Bilgisi:</Text>
-              <Text style={{ color: '#FFF', fontSize: 13.5, fontWeight: '800', marginTop: 1 }}>
+              <Text style={{ color: '#9CA3AF', fontSize: 11 }}>Analiz Bilgisi:</Text>
+              <Text style={{ color: '#FFF', fontSize: 13, fontWeight: '800', marginTop: 1 }}>
+                {result.fullName && result.fullName !== 'Misafir' ? `${result.fullName} • ` : ''}
                 {result.birthDate}
                 {result.birthTime ? ` • Saat ${result.birthTime}` : ' • Saat girilmedi'}
                 {resolvedBirthLocation?.name ? ` • ${resolvedBirthLocation.name}` : ''}
@@ -221,6 +232,15 @@ export default function SymbolCodesMobileScreen() {
           </View>
         ) : (
           <View style={styles.inputCard}>
+            <Text style={[styles.inputLabel, { color: '#FDE68A' }]}>Adınız Soyadınız</Text>
+            <TextInput
+              style={styles.textInput}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Ad Soyad"
+              placeholderTextColor="rgba(255,255,255,0.35)"
+            />
+
             <Text style={styles.inputLabel}>Doğum Tarihiniz</Text>
             <View style={styles.dateRow}>
               <TextInput
@@ -288,13 +308,13 @@ export default function SymbolCodesMobileScreen() {
 
         {result && (
           <>
-            {/* 1. BÖLÜM: DOĞADAKİ 4 REHBER HAYVANINIZ */}
+            {/* 1. BÖLÜM: DOĞADA VE RÜYADA KARŞINIZA ÇIKAN 4 REHBER HAYVANINIZ */}
             <View style={[styles.sectionCard, { borderColor: 'rgba(16,185,129,0.4)' }]}>
               <Text style={[styles.sectionPill, { color: '#6EE7B7' }]}>
-                1. BÖLÜM • REHBER ERK HAYVANLARINIZ
+                1. BÖLÜM • REHBER ERK HAYVANI MESAJLARINIZ
               </Text>
               <Text style={styles.sectionHeading}>
-                Sizi Temsil Eden ve Mesaj Taşıyan 4 Rehber Hayvanınız
+                Doğada ve Rüyada Size Mesaj Taşıyan 4 Rehber Hayvanınız
               </Text>
               <Text style={styles.sectionSub}>
                 {result.ancientHigherSelf.higherSelfIdentity.philosophicalSummary}
@@ -322,7 +342,7 @@ export default function SymbolCodesMobileScreen() {
 
                   <View style={styles.giftBox}>
                     <Text style={styles.boxBodyText}>
-                      <Text style={{ fontWeight: '800', color: '#FFF' }}>✦ Doğal Gücünüz: </Text>
+                      <Text style={{ fontWeight: '800', color: '#FFF' }}>✦ Temsil Ettiği Öz Güç: </Text>
                       {pa.coreGift}
                     </Text>
                   </View>
@@ -339,7 +359,7 @@ export default function SymbolCodesMobileScreen() {
                   <View style={styles.cautionBox}>
                     <Text style={[styles.boxBodyText, { color: '#FECDD3' }]}>
                       <Text style={{ fontWeight: '800', color: '#FDA4AF' }}>
-                        Dikkat Edeceğiniz Nokta:{' '}
+                        Dikkat Uyarısı:{' '}
                       </Text>
                       {pa.shadowTest}
                     </Text>
@@ -348,67 +368,87 @@ export default function SymbolCodesMobileScreen() {
               ))}
             </View>
 
-            {/* 2. BÖLÜM: KİŞİSEL SAYI İŞARETLERİNİZ */}
+            {/* 2. BÖLÜM: KİŞİSEL SAYI VE SEMBOL MESAJ SÖZLÜĞÜNÜZ */}
             <View style={[styles.sectionCard, { borderColor: 'rgba(212,175,55,0.4)' }]}>
               <Text style={[styles.sectionPill, { color: '#FDE68A' }]}>
-                2. BÖLÜM • KİŞİSEL SAYI İŞARETLERİNİZ
+                2. BÖLÜM • KİŞİSEL SAYI & SEMBOL MESAJ SÖZLÜĞÜNÜZ
               </Text>
               <Text style={styles.sectionHeading}>
-                Günlük Hayatta Size Mesaj Taşıyan 3 Gerçek Sayınız
+                Bu Sayı veya Sembolleri Gördüğünüzde Üst Benliğiniz Ne Mesaj Veriyor?
               </Text>
               <Text style={styles.sectionSub}>
-                Koruyucu gezegeninizin ({result.ancientHigherSelf.primaryKamea.planet}) kadim sayı tablosundan ve doğum tarihinizden hesaplanan kişisel sayılarınız:
+                Saatte, plakada, kapı numarasında, fişte veya rüyanızda size özel aşağıdaki 6 işaret dikkat çekecek şekilde karşınıza çıktığında, o anki anlamı ve uygulamanız gereken adım:
               </Text>
 
-              {result.ancientHigherSelf.sacredNumberSignatures.map((sig, idx) => (
-                <View key={idx} style={styles.numberCard}>
-                  <View style={styles.rowBetween}>
-                    <View style={{ flex: 1, paddingRight: 10 }}>
-                      <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '600' }}>
-                        {sig.subtitle}
-                      </Text>
-                      <Text style={styles.numberTitle}>{sig.label}</Text>
-                    </View>
-                    <View style={styles.numberBadge}>
-                      <Text style={styles.numberBadgeText}>{sig.code}</Text>
+              {result.higherSelfSignMessages.map((msg) => (
+                <View
+                  key={msg.id}
+                  style={[styles.animalCard, { borderColor: msg.color + '55' }]}
+                >
+                  <View style={[styles.rowBetween, { flexWrap: 'wrap', gap: 6 }]}>
+                    <Text style={[styles.badgeTag, { color: msg.color }]}>
+                      {msg.roleBadge}
+                    </Text>
+                    <View style={[styles.signCodeBadge, { borderColor: msg.color + '66' }]}>
+                      <Text style={styles.signCodeText}>{msg.signCode}</Text>
                     </View>
                   </View>
-                  <Text style={[styles.boxBodyText, { marginTop: 8 }]}>
-                    {sig.meaningWhenSeen}
+
+                  <Text style={styles.signTitle}>{msg.title}</Text>
+                  <Text style={{ color: '#FDE68A', fontSize: 12, fontWeight: '600', marginBottom: 10 }}>
+                    Eşlik Eden Sembol: <Text style={{ color: '#FFF' }}>{msg.associatedSymbol}</Text>
                   </Text>
+
+                  <View style={styles.giftBox}>
+                    <Text style={styles.boxBodyText}>
+                      <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
+                        ✦ Karşınıza Çıktığında Üst Benliğinizin Mesajı:{'\n'}
+                      </Text>
+                      {msg.whenSeenMessage}
+                    </Text>
+                  </View>
+
+                  <View style={styles.messageBox}>
+                    <Text style={[styles.boxBodyText, { color: '#D1FAE5' }]}>
+                      <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
+                        ➜ O An Yapmanız Gereken Adım:{'\n'}
+                      </Text>
+                      {msg.immediateAction}
+                    </Text>
+                  </View>
                 </View>
               ))}
             </View>
 
-            {/* 3. BÖLÜM: DOĞUM SAATİ GÖKYÜZÜ NÖBETÇİNİZ */}
+            {/* 3. BÖLÜM: DOĞUM SAATİ GÖKYÜZÜ ELÇİNİZ VE MESAJ KANALINIZ */}
             {birthTimePortalItem ? (
               <View style={[styles.sectionCard, { borderColor: 'rgba(45,212,191,0.4)' }]}>
                 <Text style={[styles.sectionPill, { color: '#5EEAD4' }]}>
-                  3. BÖLÜM • DOĞDUĞUNUZ DAKİKANIN GÖKYÜZÜ ETKİSİ
+                  3. BÖLÜM • DOĞDUĞUNUZ DAKİKANIN MESAJ KANALI
                 </Text>
                 <Text style={styles.sectionHeading}>
-                  Doğum Saati Gezegeniniz: {result.summaryMetrics.chaldeanHourPlanet} (
+                  Gökyüzü Nöbetçi Gezegeniniz: {result.summaryMetrics.chaldeanHourPlanet} (
                   {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu' : 'Gece Doğumu'})
                 </Text>
 
                 <View style={[styles.giftBox, { marginTop: 8 }]}>
                   <Text style={styles.boxBodyText}>
                     <Text style={{ fontWeight: '800', color: '#5EEAD4' }}>
-                      ✦ Gün İçindeki Şanslı Vakitleriniz:{' '}
+                      ✦ İşaretlerin En Açık Geldiği Vakitler:{' '}
                     </Text>
                     Doğduğunuz dakika gökyüzünde nöbette olan{' '}
-                    {result.summaryMetrics.chaldeanHourPlanet} gezegeni önemli kararlar için doğal destekçinizdir. Gün içinde bu gezegenin saatleri sizin için ekstra akıcı çalışır.
+                    {result.summaryMetrics.chaldeanHourPlanet} gezegeni sizin özel haberleşme kanalınızdır. Gün içinde bu gezegenin saatlerinde aklınıza düşen ani fikirler, gelen telefonlar ve karşılaştığınız semboller doğrudan yol gösterici mesaj taşır.
                   </Text>
                 </View>
 
                 <View style={[styles.giftBox, { marginTop: 8 }]}>
                   <Text style={styles.boxBodyText}>
                     <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
-                      ✦ {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu:' : 'Gece Doğumu:'}{' '}
+                      ✦ {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu Mesaj Biçimi:' : 'Gece Doğumu Mesaj Biçimi:'}{' '}
                     </Text>
                     {result.summaryMetrics.isDayBirth
-                      ? 'Güneş ufkun üzerindeyken doğduğunuz için gücünüzü açık iletişimle, görünür olarak ve doğrudan harekete geçerek kullandığınızda en yüksek verimi alırsınız.'
-                      : 'Güneş battıktan sonra doğduğunuz için en güçlü kararlarınız derin sezgiyle, sessiz hazırlıkla ve projelerinizi olgunlaşmadan önce herkese açmadığınızda başarıya ulaşır.'}
+                      ? 'Güneş ufkun üzerindeyken doğduğunuz için üst benlik mesajlarınız size çoğunlukla dış dünyadan; insanların kurduğu bir cümle, karşınıza çıkan açık bir fırsat veya görsel bir sembol üzerinden gelir.'
+                      : 'Güneş battıktan sonra doğduğunuz için en güçlü üst benlik mesajlarınız rüyalar, uykuya geçiş anındaki içe doğuşlar ve yalnız kaldığınızda beliren sessiz sezgiler üzerinden gelir.'}
                   </Text>
                 </View>
               </View>
@@ -422,14 +462,14 @@ export default function SymbolCodesMobileScreen() {
                 <Text style={{ color: '#D1D5DB', fontSize: 12, flex: 1, lineHeight: 17 }}>
                   Doğum saatinizi biliyorsanız ekleyerek{' '}
                   <Text style={{ color: '#5EEAD4', fontWeight: '700' }}>
-                    Doğum Dakikası Gezegeninizi ve Gece/Gündüz Doğumu
+                    Doğum Dakikası Gökyüzü Elçinizi ve Mesaj Alma Biçiminizi
                   </Text>{' '}
-                  etkinizi de açabilirsiniz.
+                  de görebilirsiniz.
                 </Text>
               </TouchableOpacity>
             )}
 
-            {/* KAPALI AÇILIR KAYNAK KUTUSU */}
+            {/* EN ALTTA TEK BÜTÜN HALİNDE KAYNAKÇA KUTUSU */}
             <View style={styles.sourcesCard}>
               <TouchableOpacity
                 onPress={() => setShowSources((p) => !p)}
@@ -437,7 +477,7 @@ export default function SymbolCodesMobileScreen() {
                 activeOpacity={0.75}
               >
                 <Text style={{ color: '#D1D5DB', fontSize: 12.5, fontWeight: '700' }}>
-                  Bu Hesaplamalar Hangi Kadim Kaynaklara Dayanır?
+                  Yararlanılan Kaynaklar ve Ekoller
                 </Text>
                 <Ionicons
                   name={showSources ? 'chevron-up' : 'chevron-down'}
@@ -446,18 +486,9 @@ export default function SymbolCodesMobileScreen() {
                 />
               </TouchableOpacity>
               {showSources && (
-                <View style={{ marginTop: 10, gap: 6 }}>
+                <View style={{ marginTop: 10 }}>
                   <Text style={styles.sourceItemText}>
-                    • <Text style={{ color: '#FFF', fontWeight: '700' }}>Duygu ve İçgüdü Hayvanı:</Text> Doğum anındaki gerçek Ay derecesinin 27 Ay Durağı sistemindeki karşılığından hesaplanır.
-                  </Text>
-                  <Text style={styles.sourceItemText}>
-                    • <Text style={{ color: '#FFF', fontWeight: '700' }}>Yaşam Gücü Hayvanı:</Text> 21 Mart Bahar Ekinoksu esaslı 12 Hayvanlı Kadim Türk Takviminden (Kaşgarlı Mahmud & Kutadgu Bilig) hesaplanır.
-                  </Text>
-                  <Text style={styles.sourceItemText}>
-                    • <Text style={{ color: '#FFF', fontWeight: '700' }}>Ruhsal İkiz Hayvanı:</Text> 260 günlük Maya Kutsal Doğum Takvimi gün mühründen hesaplanır.
-                  </Text>
-                  <Text style={styles.sourceItemText}>
-                    • <Text style={{ color: '#FFF', fontWeight: '700' }}>Kişisel Sayı İşaretleri:</Text> Doğum saati Güneş doğuş/batış gezegen saatleri (El-Birûnî), İhvân-ı Safâ 7 Gezegen Sayı Kareleri ve Pisagor sayı ilkelerine dayanır.
+                    Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri, Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) ve Rafet Gökhan Ayyüce&apos;nin Anadolu Nümerolojisi çalışmaları bir arada sentezlenerek hazırlanmıştır.
                   </Text>
                 </View>
               )}
@@ -487,7 +518,7 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     color: '#FFFFFF',
-    fontSize: 17,
+    fontSize: 16.5,
     fontWeight: '800'
   },
   headerSubtitle: {
@@ -537,6 +568,18 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '700',
     marginBottom: 6
+  },
+  textInput: {
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.15)',
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    color: '#FFF',
+    fontSize: 14,
+    fontWeight: '600',
+    marginBottom: 14
   },
   dateRow: {
     flexDirection: 'row',
@@ -618,6 +661,25 @@ const styles = StyleSheet.create({
     fontWeight: '900',
     marginVertical: 2
   },
+  signTitle: {
+    color: '#FFFFFF',
+    fontSize: 16.5,
+    fontWeight: '800',
+    marginTop: 6,
+    marginBottom: 2
+  },
+  signCodeBadge: {
+    backgroundColor: 'rgba(212,175,55,0.14)',
+    borderWidth: 1,
+    borderRadius: 10,
+    paddingHorizontal: 10,
+    paddingVertical: 4
+  },
+  signCodeText: {
+    color: '#FDE68A',
+    fontSize: 12.5,
+    fontWeight: '900'
+  },
   giftBox: {
     backgroundColor: 'rgba(255,255,255,0.04)',
     borderRadius: 12,
@@ -646,33 +708,6 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     lineHeight: 18.5
   },
-  numberCard: {
-    backgroundColor: 'rgba(255,255,255,0.03)',
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.1)',
-    marginTop: 10
-  },
-  numberTitle: {
-    color: '#FFFFFF',
-    fontSize: 15,
-    fontWeight: '800',
-    marginTop: 2
-  },
-  numberBadge: {
-    backgroundColor: 'rgba(212,175,55,0.16)',
-    borderWidth: 1,
-    borderColor: 'rgba(212,175,55,0.45)',
-    borderRadius: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 6
-  },
-  numberBadgeText: {
-    color: '#FDE68A',
-    fontSize: 17,
-    fontWeight: '900'
-  },
   addTimeBanner: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -694,6 +729,6 @@ const styles = StyleSheet.create({
   sourceItemText: {
     color: '#9CA3AF',
     fontSize: 11.5,
-    lineHeight: 17
+    lineHeight: 17.5
   }
 });
