@@ -22,6 +22,7 @@ import { BlurView } from 'expo-blur';
 import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
 import { API_BASE_URL } from '@/src/core/config';
+import { analyzePersonalSymbolCodes } from '@/src/features/numerology/SymbolCodeEngine';
 export type TargetGoal = 'wealth' | 'fame' | 'love' | 'spiritual';
 export type BodyCenter = 'heart' | 'stomach' | 'throat' | 'head';
 export type SimulationComparison = any;
@@ -309,6 +310,47 @@ export default function NumerolojiKisiselAnalizScreen() {
           <Text style={styles.planetText}>Gezegen: {data.planet} • Element: {data.element}</Text>
         </View>
       </View>
+    );
+  };
+
+  const renderKarmicLessonMobileCard = (includeName: boolean) => {
+    const formattedDate =
+      year && month && day
+        ? `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+        : '1990-05-15';
+    const symbolAnalysis = analyzePersonalSymbolCodes(
+      includeName ? name : '',
+      formattedDate
+    );
+    const m = symbolAnalysis.summaryMetrics;
+    const karmicItem = symbolAnalysis.codes.find((c) => c.id === 'karmic-debt');
+    if (!karmicItem) return null;
+    const hasKarmic = m.detectedKarmicList.length > 0;
+
+    return (
+      <CollapsibleCard
+        title={`Karmik Dönüşüm & Yaşam Sınavı (${hasKarmic ? m.primaryKarmicCode : 'Açık Kontrat'})`}
+        badgeNumber={hasKarmic ? m.primaryKarmicCode : '✓'}
+        subtitle={
+          hasKarmic
+            ? m.detectedKarmicList.map((d) => `${d.code} • ${d.source}`).join(' | ')
+            : 'Karmik Borç Sayısı Bulunmuyor'
+        }
+      >
+        <View style={styles.webDetailSection}>
+          <Text style={styles.webDetailHeading}>{karmicItem.archetypeTitle}</Text>
+          <Text style={styles.webDetailText}>{karmicItem.summary}</Text>
+          <Text style={[styles.webDetailText, { marginTop: 6, color: '#9CA3AF', fontSize: 12 }]}>
+            {karmicItem.calculationFormula}
+          </Text>
+          {karmicItem.sections.map((sec, sIdx) => (
+            <View key={sIdx} style={{ marginTop: 12 }}>
+              <Text style={styles.webDetailHeading}>{sec.heading}</Text>
+              <Text style={styles.webDetailText}>{sec.content}</Text>
+            </View>
+          ))}
+        </View>
+      </CollapsibleCard>
     );
   };
 
@@ -655,39 +697,6 @@ export default function NumerolojiKisiselAnalizScreen() {
               </View>
             </View>
 
-            {isAdmin && (
-              <TouchableOpacity
-                style={{
-                  backgroundColor: 'rgba(212,175,55,0.14)',
-                  borderColor: COLORS.primary,
-                  borderWidth: 1,
-                  borderRadius: 16,
-                  padding: 14,
-                  marginBottom: 18,
-                  flexDirection: 'row',
-                  alignItems: 'center',
-                  justifyContent: 'space-between'
-                }}
-                onPress={() =>
-                  router.push({
-                    pathname: '/(dashboard)/kisisel-analizler/sembol-kodlari' as any,
-                    params: { name, day, month, year }
-                  })
-                }
-                activeOpacity={0.85}
-              >
-                <View style={{ flex: 1, paddingRight: 10 }}>
-                  <Text style={{ color: COLORS.primary, fontSize: 13, fontWeight: '800', marginBottom: 3 }}>
-                    🔑 Üst Benlik Sembol & Kişisel Kod Analizi
-                  </Text>
-                  <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 16 }}>
-                    Beden Haritası Çekirdek Kodlarınız (Karmik Borç, Doğum Matrisi Alan Kodunuz, Gezegen Yöneticisi ve Astronomik Keldani Doğum Saati) için dokunun.
-                  </Text>
-                </View>
-                <Ionicons name="arrow-forward-circle" size={26} color={COLORS.primary} />
-              </TouchableOpacity>
-            )}
-
             {!isLoggedIn ? (
               <View style={styles.authGateCard}>
                 <View style={styles.authGateIconBox}>
@@ -782,6 +791,7 @@ export default function NumerolojiKisiselAnalizScreen() {
               {renderAnalysisCard("En Ön Plandaki Kişilik", results.personality, "personalityDetails")}
               {renderAnalysisCard("İsim Numaranız (Kader)", results.destiny, "description")}
               {renderAnalysisCard("Ruhunuzu Tanımlama (Ruh Güdüsü)", results.soulUrge, "soulUrgeDetails")}
+              {renderKarmicLessonMobileCard(true)}
             </View>
 
             {/* 4 BEDENSEL REZONANS MERKEZİ */}
@@ -1447,6 +1457,8 @@ export default function NumerolojiKisiselAnalizScreen() {
                 </Text>
               </View>
             </CollapsibleCard>
+
+            {renderKarmicLessonMobileCard(false)}
                   </>
                 )}
               </>
@@ -1466,13 +1478,10 @@ export default function NumerolojiKisiselAnalizScreen() {
             }}
           >
             <Text style={{ color: COLORS.primary, fontSize: 11, fontWeight: '800', marginBottom: 6 }}>
-              KAYNAK & METODOLOJİ ŞEFFAFLIĞI
+              KAYNAK & METODOLOJİ
             </Text>
-            <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 17, marginBottom: 6 }}>
-              Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Pisagor Okları ve Kişisel Yıl hesapları 20. yüzyıl Batı Pisagor numerolojisi (L. Dow Balliett, Juno Jordan, Matthew O. Goodwin, David A. Phillips) formüllerine dayanır.
-            </Text>
-            <Text style={{ color: '#9CA3AF', fontSize: 11.5, lineHeight: 17 }}>
-              9 Çakra harf matrisi, 4 Bedensel Rezonans Merkezi ve Ouroboros Marka Akustiği ise kişisel farkındalık ve iletişim odaklı modern fonetik/numerolojik sentez modelleridir; antik el yazmalarında bu adlarla yer almaz.
+            <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 17 }}>
+              Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/4, 14/5, 16/7, 19/1), Pisagor Okları ve Kişisel Yıl hesapları klasik Batı Pisagor numerolojisi (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) formüllerine; 9 Çakra harf dağılımı, 4 Bedensel Rezonans Merkezi ve Marka Akustiği ise çağdaş fonetik rezonans sentezine dayanır.
             </Text>
           </View>
         )}
