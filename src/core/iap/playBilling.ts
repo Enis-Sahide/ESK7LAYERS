@@ -164,6 +164,16 @@ export const PLAY_CATALOG: PlayCatalogItem[] = [
 
   // 24 Saatlik Tekil Analizler (Tek Seferlik Alım)
   {
+    sku: 'gp_analysis_symbol_codes',
+    kind: 'inapp',
+    internalTarget: 'symbol-codes',
+    analysisType: 'symbol-codes',
+    title: 'Üst Benlik Sembol & Mesaj Rehberi',
+    subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
+    defaultPriceTry: 333,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
     sku: 'gp_analysis_astrology',
     kind: 'inapp',
     internalTarget: 'astrology',

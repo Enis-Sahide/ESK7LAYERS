@@ -12,8 +12,10 @@ import {
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import SacredBackground from '@/components/SacredBackground';
+import WebLockedAnalysisCard from '@/components/WebLockedAnalysisCard';
 import { COLORS } from '@/src/theme';
 import { getMe } from '@/src/core/api/client';
+import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import {
   analyzePersonalSymbolCodes,
@@ -23,6 +25,7 @@ import {
 
 export default function SymbolCodesMobileScreen() {
   const router = useRouter();
+  const { isUnlocked, isLoggedIn } = useAnalysisAccess('symbol-codes');
   const [accountName, setAccountName] = useState('');
 
   useEffect(() => {
@@ -321,191 +324,286 @@ export default function SymbolCodesMobileScreen() {
 
         {result && (
           <>
-            {/* 1. BÖLÜM: DOĞADA VE RÜYADA KARŞINIZA ÇIKAN 4 REHBER HAYVANINIZ */}
-            <View style={[styles.sectionCard, { borderColor: 'rgba(16,185,129,0.4)' }]}>
-              <Text style={[styles.sectionPill, { color: '#6EE7B7' }]}>
-                1. BÖLÜM • REHBER ERK HAYVANI MESAJLARINIZ
-              </Text>
-              <Text style={styles.sectionHeading}>
-                Doğada ve Rüyada Size Mesaj Taşıyan 4 Rehber Hayvanınız
-              </Text>
-              <Text style={styles.sectionSub}>
-                {result.ancientHigherSelf.higherSelfIdentity.philosophicalSummary}
-              </Text>
-
-              {result.ancientHigherSelf.powerAnimals.map((pa) => (
-                <View
-                  key={pa.id}
-                  style={[styles.animalCard, { borderColor: pa.color + '55' }]}
-                >
-                  <View style={styles.rowBetween}>
-                    <Text style={[styles.badgeTag, { color: pa.color }]}>
-                      {pa.traditionBadge}
-                    </Text>
-                    <Text style={{ color: '#9CA3AF', fontSize: 11 }}>{pa.cosmicCoordinate}</Text>
-                  </View>
-
-                  <Text style={{ color: '#9CA3AF', fontSize: 11.5, marginTop: 6 }}>
-                    {pa.systemTitle}
-                  </Text>
-                  <Text style={[styles.animalTitle, { color: pa.color }]}>{pa.animalName}</Text>
-                  <Text style={{ color: '#FDE68A', fontSize: 12, fontWeight: '600', marginBottom: 10 }}>
-                    {pa.secondaryDetail}
-                  </Text>
-
-                  <View style={styles.giftBox}>
-                    <Text style={styles.boxBodyText}>
-                      <Text style={{ fontWeight: '800', color: '#FFF' }}>✦ Temsil Ettiği Öz Güç: </Text>
-                      {pa.coreGift}
-                    </Text>
-                  </View>
-
-                  <View style={styles.messageBox}>
-                    <Text style={[styles.boxBodyText, { color: '#D1FAE5' }]}>
-                      <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
-                        🌿 Karşınıza Çıktığında Mesajı:{' '}
-                      </Text>
-                      {pa.whenYouEncounterIt}
-                    </Text>
-                  </View>
-
-                  <View style={styles.cautionBox}>
-                    <Text style={[styles.boxBodyText, { color: '#FECDD3' }]}>
-                      <Text style={{ fontWeight: '800', color: '#FDA4AF' }}>
-                        Dikkat Uyarısı:{' '}
-                      </Text>
-                      {pa.shadowTest}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-
-            {/* 2. BÖLÜM: KİŞİSEL SAYI VE SEMBOL MESAJ SÖZLÜĞÜNÜZ */}
-            <View style={[styles.sectionCard, { borderColor: 'rgba(212,175,55,0.4)' }]}>
-              <Text style={[styles.sectionPill, { color: '#FDE68A' }]}>
-                2. BÖLÜM • KİŞİSEL SAYI & SEMBOL MESAJ SÖZLÜĞÜNÜZ
-              </Text>
-              <Text style={styles.sectionHeading}>
-                Bu Sayı veya Sembolleri Gördüğünüzde Üst Benliğiniz Ne Mesaj Veriyor?
-              </Text>
-              <Text style={styles.sectionSub}>
-                Saatte, plakada, kapı numarasında, fişte veya rüyanızda size özel aşağıdaki 6 işaret dikkat çekecek şekilde karşınıza çıktığında, o anki anlamı ve uygulamanız gereken adım:
-              </Text>
-
-              {result.higherSelfSignMessages.map((msg) => (
-                <View
-                  key={msg.id}
-                  style={[styles.animalCard, { borderColor: msg.color + '55' }]}
-                >
-                  <View style={[styles.rowBetween, { flexWrap: 'wrap', gap: 6 }]}>
-                    <Text style={[styles.badgeTag, { color: msg.color }]}>
-                      {msg.roleBadge}
-                    </Text>
-                    <View style={[styles.signCodeBadge, { borderColor: msg.color + '66' }]}>
-                      <Text style={styles.signCodeText}>{msg.signCode}</Text>
-                    </View>
-                  </View>
-
-                  <Text style={styles.signTitle}>{msg.title}</Text>
-                  <Text style={{ color: '#FDE68A', fontSize: 12, fontWeight: '600', marginBottom: 10 }}>
-                    Eşlik Eden Sembol: <Text style={{ color: '#FFF' }}>{msg.associatedSymbol}</Text>
-                  </Text>
-
-                  <View style={styles.giftBox}>
-                    <Text style={styles.boxBodyText}>
-                      <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
-                        ✦ Karşınıza Çıktığında Üst Benliğinizin Mesajı:{'\n'}
-                      </Text>
-                      {msg.whenSeenMessage}
-                    </Text>
-                  </View>
-
-                  <View style={styles.messageBox}>
-                    <Text style={[styles.boxBodyText, { color: '#D1FAE5' }]}>
-                      <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
-                        ➜ O An Yapmanız Gereken Adım:{'\n'}
-                      </Text>
-                      {msg.immediateAction}
-                    </Text>
-                  </View>
-                </View>
-              ))}
-            </View>
-
-            {/* 3. BÖLÜM: DOĞUM SAATİ GÖKYÜZÜ ELÇİNİZ VE MESAJ KANALINIZ */}
-            {birthTimePortalItem ? (
-              <View style={[styles.sectionCard, { borderColor: 'rgba(45,212,191,0.4)' }]}>
-                <Text style={[styles.sectionPill, { color: '#5EEAD4' }]}>
-                  3. BÖLÜM • DOĞDUĞUNUZ DAKİKANIN MESAJ KANALI
+            {!isLoggedIn ? (
+              <View style={[styles.sectionCard, { borderColor: 'rgba(212,175,55,0.45)', alignItems: 'center' }]}>
+                <Ionicons name="lock-closed" size={28} color={COLORS.primary} style={{ marginBottom: 8 }} />
+                <Text style={[styles.sectionPill, { color: '#6EE7B7', textAlign: 'center' }]}>
+                  1. REHBER HAYVANINIZ ({result.ancientHigherSelf.powerAnimals[0]?.animalName}) HESAPLANDI
                 </Text>
-                <Text style={styles.sectionHeading}>
-                  Gökyüzü Nöbetçi Gezegeniniz: {result.summaryMetrics.chaldeanHourPlanet} (
-                  {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu' : 'Gece Doğumu'})
+                <Text style={[styles.sectionHeading, { textAlign: 'center', marginTop: 4 }]}>
+                  Ücretsiz Temel Özetinizi Açmak İçin Giriş Yapın
                 </Text>
-
-                <View style={[styles.giftBox, { marginTop: 8 }]}>
-                  <Text style={styles.boxBodyText}>
-                    <Text style={{ fontWeight: '800', color: '#5EEAD4' }}>
-                      ✦ İşaretlerin En Açık Geldiği Vakitler:{' '}
-                    </Text>
-                    Doğduğunuz dakika gökyüzünde nöbette olan{' '}
-                    {result.summaryMetrics.chaldeanHourPlanet} gezegeni sizin özel haberleşme kanalınızdır. Gün içinde bu gezegenin saatlerinde aklınıza düşen ani fikirler, gelen telefonlar ve karşılaştığınız semboller doğrudan yol gösterici mesaj taşır.
-                  </Text>
-                </View>
-
-                <View style={[styles.giftBox, { marginTop: 8 }]}>
-                  <Text style={styles.boxBodyText}>
-                    <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
-                      ✦ {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu Mesaj Biçimi:' : 'Gece Doğumu Mesaj Biçimi:'}{' '}
-                    </Text>
-                    {result.summaryMetrics.isDayBirth
-                      ? 'Güneş ufkun üzerindeyken doğduğunuz için üst benlik mesajlarınız size çoğunlukla dış dünyadan; insanların kurduğu bir cümle, karşınıza çıkan açık bir fırsat veya görsel bir sembol üzerinden gelir.'
-                      : 'Güneş battıktan sonra doğduğunuz için en güçlü üst benlik mesajlarınız rüyalar, uykuya geçiş anındaki içe doğuşlar ve yalnız kaldığınızda beliren sessiz sezgiler üzerinden gelir.'}
-                  </Text>
-                </View>
+                <Text style={[styles.sectionSub, { textAlign: 'center' }]}>
+                  İlk Rehber Erk Hayvanınızın ve birincil Üst Benlik sayı işaretinizin temel mesajını ücretsiz okumak için giriş yapın veya ücretsiz hesabınızı açın.
+                </Text>
+                <TouchableOpacity
+                  style={[styles.calcBtn, { width: '100%' }]}
+                  onPress={() => router.push('/(auth)/login')}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="log-in-outline" size={18} color="#000" style={{ marginRight: 8 }} />
+                  <Text style={styles.calcBtnText}>Ücretsiz Giriş Yap / Üye Ol</Text>
+                </TouchableOpacity>
               </View>
             ) : (
-              <TouchableOpacity
-                onPress={() => setShowForm(true)}
-                style={styles.addTimeBanner}
-                activeOpacity={0.8}
-              >
-                <Ionicons name="time-outline" size={18} color="#5EEAD4" />
-                <Text style={{ color: '#D1D5DB', fontSize: 12, flex: 1, lineHeight: 17 }}>
-                  Doğum saatinizi biliyorsanız ekleyerek{' '}
-                  <Text style={{ color: '#5EEAD4', fontWeight: '700' }}>
-                    Doğum Dakikası Gökyüzü Elçinizi ve Mesaj Alma Biçiminizi
-                  </Text>{' '}
-                  de görebilirsiniz.
-                </Text>
-              </TouchableOpacity>
-            )}
+              <>
+                {!isUnlocked && (
+                  <View style={{ marginBottom: 14 }}>
+                    <WebLockedAnalysisCard
+                      title="Üst Benlik Sembol & Mesaj Rehberi"
+                      analysisType="symbol-codes"
+                    />
+                  </View>
+                )}
 
-            {/* EN ALTTA TEK BÜTÜN HALİNDE KAYNAKÇA KUTUSU */}
-            <View style={styles.sourcesCard}>
-              <TouchableOpacity
-                onPress={() => setShowSources((p) => !p)}
-                style={styles.rowBetween}
-                activeOpacity={0.75}
-              >
-                <Text style={{ color: '#D1D5DB', fontSize: 12.5, fontWeight: '700' }}>
-                  Yararlanılan Kaynaklar ve Ekoller
-                </Text>
-                <Ionicons
-                  name={showSources ? 'chevron-up' : 'chevron-down'}
-                  size={18}
-                  color={COLORS.primary}
-                />
-              </TouchableOpacity>
-              {showSources && (
-                <View style={{ marginTop: 10 }}>
-                  <Text style={styles.sourceItemText}>
-                    Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri ve Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) bir arada sentezlenerek hazırlanmıştır.
+                {/* 1. BÖLÜM: DOĞADA VE RÜYADA KARŞINIZA ÇIKAN 4 REHBER HAYVANINIZ */}
+                <View style={[styles.sectionCard, { borderColor: 'rgba(16,185,129,0.4)' }]}>
+                  <Text style={[styles.sectionPill, { color: '#6EE7B7' }]}>
+                    1. BÖLÜM • REHBER ERK HAYVANI MESAJLARINIZ{!isUnlocked ? ' (1/4 ÜCRETSİZ ÖNİZLEME)' : ''}
                   </Text>
+                  <Text style={styles.sectionHeading}>
+                    Doğada ve Rüyada Size Mesaj Taşıyan 4 Rehber Hayvanınız
+                  </Text>
+                  <Text style={styles.sectionSub}>
+                    {result.ancientHigherSelf.higherSelfIdentity.philosophicalSummary}
+                  </Text>
+
+                  {(isUnlocked
+                    ? result.ancientHigherSelf.powerAnimals
+                    : result.ancientHigherSelf.powerAnimals.slice(0, 1)
+                  ).map((pa) => (
+                    <View
+                      key={pa.id}
+                      style={[styles.animalCard, { borderColor: pa.color + '55' }]}
+                    >
+                      <View style={styles.rowBetween}>
+                        <Text style={[styles.badgeTag, { color: pa.color }]}>
+                          {pa.traditionBadge}
+                        </Text>
+                        <Text style={{ color: '#9CA3AF', fontSize: 11 }}>{pa.cosmicCoordinate}</Text>
+                      </View>
+
+                      <Text style={{ color: '#9CA3AF', fontSize: 11.5, marginTop: 6 }}>
+                        {pa.systemTitle}
+                      </Text>
+                      <Text style={[styles.animalTitle, { color: pa.color }]}>{pa.animalName}</Text>
+                      <Text style={{ color: '#FDE68A', fontSize: 12, fontWeight: '600', marginBottom: 10 }}>
+                        {pa.secondaryDetail}
+                      </Text>
+
+                      <View style={styles.giftBox}>
+                        <Text style={styles.boxBodyText}>
+                          <Text style={{ fontWeight: '800', color: '#FFF' }}>✦ Temsil Ettiği Öz Güç: </Text>
+                          {pa.coreGift}
+                        </Text>
+                      </View>
+
+                      <View style={styles.messageBox}>
+                        <Text style={[styles.boxBodyText, { color: '#D1FAE5' }]}>
+                          <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
+                            🌿 Karşınıza Çıktığında Mesajı:{' '}
+                          </Text>
+                          {pa.whenYouEncounterIt}
+                        </Text>
+                      </View>
+
+                      <View style={styles.cautionBox}>
+                        <Text style={[styles.boxBodyText, { color: '#FECDD3' }]}>
+                          <Text style={{ fontWeight: '800', color: '#FDA4AF' }}>
+                            Dikkat Uyarısı:{' '}
+                          </Text>
+                          {pa.shadowTest}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+
+                  {!isUnlocked &&
+                    result.ancientHigherSelf.powerAnimals.slice(1).map((pa) => (
+                      <View
+                        key={pa.id}
+                        style={[
+                          styles.animalCard,
+                          { borderColor: 'rgba(255,255,255,0.16)', borderStyle: 'dashed' }
+                        ]}
+                      >
+                        <View style={styles.rowBetween}>
+                          <Text style={[styles.badgeTag, { color: pa.color }]}>
+                            {pa.traditionBadge}
+                          </Text>
+                          <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '700' }}>
+                            🔒 Kilitli
+                          </Text>
+                        </View>
+                        <Text style={{ color: '#9CA3AF', fontSize: 11.5, marginTop: 6 }}>
+                          {pa.systemTitle}
+                        </Text>
+                        <Text style={{ color: '#D1D5DB', fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+                          Bu kadim gelenekteki kişisel rehber hayvanınızı ve rüya/eşzamanlılık mesajını görmek için tam rehberi (333 TL • 24 Saat Sınırsız) açın.
+                        </Text>
+                      </View>
+                    ))}
                 </View>
-              )}
-            </View>
+
+                {/* 2. BÖLÜM: KİŞİSEL SAYI VE SEMBOL MESAJ SÖZLÜĞÜNÜZ */}
+                <View style={[styles.sectionCard, { borderColor: 'rgba(212,175,55,0.4)' }]}>
+                  <Text style={[styles.sectionPill, { color: '#FDE68A' }]}>
+                    2. BÖLÜM • KİŞİSEL SAYI & SEMBOL MESAJ SÖZLÜĞÜNÜZ{!isUnlocked ? ' (1/6 ÜCRETSİZ ÖNİZLEME)' : ''}
+                  </Text>
+                  <Text style={styles.sectionHeading}>
+                    Bu Sayı veya Sembolleri Gördüğünüzde Üst Benliğiniz Ne Mesaj Veriyor?
+                  </Text>
+                  <Text style={styles.sectionSub}>
+                    Saatte, plakada, kapı numarasında, fişte veya rüyanızda size özel aşağıdaki 6 işaret dikkat çekecek şekilde karşınıza çıktığında, o anki anlamı ve uygulamanız gereken adım:
+                  </Text>
+
+                  {(isUnlocked
+                    ? result.higherSelfSignMessages
+                    : result.higherSelfSignMessages.slice(0, 1)
+                  ).map((msg) => (
+                    <View
+                      key={msg.id}
+                      style={[styles.animalCard, { borderColor: msg.color + '55' }]}
+                    >
+                      <View style={[styles.rowBetween, { flexWrap: 'wrap', gap: 6 }]}>
+                        <Text style={[styles.badgeTag, { color: msg.color }]}>
+                          {msg.roleBadge}
+                        </Text>
+                        <View style={[styles.signCodeBadge, { borderColor: msg.color + '66' }]}>
+                          <Text style={styles.signCodeText}>{msg.signCode}</Text>
+                        </View>
+                      </View>
+
+                      <Text style={styles.signTitle}>{msg.title}</Text>
+                      <Text style={{ color: '#FDE68A', fontSize: 12, fontWeight: '600', marginBottom: 10 }}>
+                        Eşlik Eden Sembol: <Text style={{ color: '#FFF' }}>{msg.associatedSymbol}</Text>
+                      </Text>
+
+                      <View style={styles.giftBox}>
+                        <Text style={styles.boxBodyText}>
+                          <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
+                            ✦ Karşınıza Çıktığında Üst Benliğinizin Mesajı:{'\n'}
+                          </Text>
+                          {msg.whenSeenMessage}
+                        </Text>
+                      </View>
+
+                      <View style={styles.messageBox}>
+                        <Text style={[styles.boxBodyText, { color: '#D1FAE5' }]}>
+                          <Text style={{ fontWeight: '800', color: '#6EE7B7' }}>
+                            ➜ O An Yapmanız Gereken Adım:{'\n'}
+                          </Text>
+                          {msg.immediateAction}
+                        </Text>
+                      </View>
+                    </View>
+                  ))}
+
+                  {!isUnlocked &&
+                    result.higherSelfSignMessages.slice(1).map((msg) => (
+                      <View
+                        key={msg.id}
+                        style={[
+                          styles.animalCard,
+                          { borderColor: 'rgba(255,255,255,0.16)', borderStyle: 'dashed' }
+                        ]}
+                      >
+                        <View style={styles.rowBetween}>
+                          <Text style={[styles.badgeTag, { color: msg.color }]}>
+                            {msg.roleBadge}
+                          </Text>
+                          <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '700' }}>
+                            🔒 Kilitli İşaret
+                          </Text>
+                        </View>
+                        <Text style={{ color: '#D1D5DB', fontSize: 12, marginTop: 6, lineHeight: 18 }}>
+                          Size özel bu saat/sayı kodunu gördüğünüzde Üst Benliğinizin verdiği mesajı ve eylem adımını okumak için tam rehberi açın.
+                        </Text>
+                      </View>
+                    ))}
+                </View>
+
+                {!isUnlocked ? (
+                  <View style={{ marginBottom: 14 }}>
+                    <WebLockedAnalysisCard
+                      title="Tüm 4 Erk Hayvanı & 6 Kişisel İşareti Aç"
+                      analysisType="symbol-codes"
+                    />
+                  </View>
+                ) : birthTimePortalItem ? (
+                  <View style={[styles.sectionCard, { borderColor: 'rgba(45,212,191,0.4)' }]}>
+                    <Text style={[styles.sectionPill, { color: '#5EEAD4' }]}>
+                      3. BÖLÜM • DOĞDUĞUNUZ DAKİKANIN MESAJ KANALI
+                    </Text>
+                    <Text style={styles.sectionHeading}>
+                      Gökyüzü Nöbetçi Gezegeniniz: {result.summaryMetrics.chaldeanHourPlanet} (
+                      {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu' : 'Gece Doğumu'})
+                    </Text>
+
+                    <View style={[styles.giftBox, { marginTop: 8 }]}>
+                      <Text style={styles.boxBodyText}>
+                        <Text style={{ fontWeight: '800', color: '#5EEAD4' }}>
+                          ✦ İşaretlerin En Açık Geldiği Vakitler:{' '}
+                        </Text>
+                        Doğduğunuz dakika gökyüzünde nöbette olan{' '}
+                        {result.summaryMetrics.chaldeanHourPlanet} gezegeni sizin özel haberleşme kanalınızdır. Gün içinde bu gezegenin saatlerinde aklınıza düşen ani fikirler, gelen telefonlar ve karşılaştığınız semboller doğrudan yol gösterici mesaj taşır.
+                      </Text>
+                    </View>
+
+                    <View style={[styles.giftBox, { marginTop: 8 }]}>
+                      <Text style={styles.boxBodyText}>
+                        <Text style={{ fontWeight: '800', color: '#FDE68A' }}>
+                          ✦ {result.summaryMetrics.isDayBirth ? 'Gündüz Doğumu Mesaj Biçimi:' : 'Gece Doğumu Mesaj Biçimi:'}{' '}
+                        </Text>
+                        {result.summaryMetrics.isDayBirth
+                          ? 'Güneş ufkun üzerindeyken doğduğunuz için üst benlik mesajlarınız size çoğunlukla dış dünyadan; insanların kurduğu bir cümle, karşınıza çıkan açık bir fırsat veya görsel bir sembol üzerinden gelir.'
+                          : 'Güneş battıktan sonra doğduğunuz için en güçlü üst benlik mesajlarınız rüyalar, uykuya geçiş anındaki içe doğuşlar ve yalnız kaldığınızda beliren sessiz sezgiler üzerinden gelir.'}
+                      </Text>
+                    </View>
+                  </View>
+                ) : (
+                  <TouchableOpacity
+                    onPress={() => setShowForm(true)}
+                    style={styles.addTimeBanner}
+                    activeOpacity={0.8}
+                  >
+                    <Ionicons name="time-outline" size={18} color="#5EEAD4" />
+                    <Text style={{ color: '#D1D5DB', fontSize: 12, flex: 1, lineHeight: 17 }}>
+                      Doğum saatinizi biliyorsanız ekleyerek{' '}
+                      <Text style={{ color: '#5EEAD4', fontWeight: '700' }}>
+                        Doğum Dakikası Gökyüzü Elçinizi ve Mesaj Alma Biçiminizi
+                      </Text>{' '}
+                      de görebilirsiniz.
+                    </Text>
+                  </TouchableOpacity>
+                )}
+
+                {/* EN ALTTA TEK BÜTÜN HALİNDE KAYNAKÇA KUTUSU */}
+                <View style={styles.sourcesCard}>
+                  <TouchableOpacity
+                    onPress={() => setShowSources((p) => !p)}
+                    style={styles.rowBetween}
+                    activeOpacity={0.75}
+                  >
+                    <Text style={{ color: '#D1D5DB', fontSize: 12.5, fontWeight: '700' }}>
+                      Yararlanılan Kaynaklar ve Ekoller
+                    </Text>
+                    <Ionicons
+                      name={showSources ? 'chevron-up' : 'chevron-down'}
+                      size={18}
+                      color={COLORS.primary}
+                    />
+                  </TouchableOpacity>
+                  {showSources && (
+                    <View style={{ marginTop: 10 }}>
+                      <Text style={styles.sourceItemText}>
+                        Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri ve Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) bir arada sentezlenerek hazırlanmıştır.
+                      </Text>
+                    </View>
+                  )}
+                </View>
+              </>
+            )}
           </>
         )}
       </ScrollView>
