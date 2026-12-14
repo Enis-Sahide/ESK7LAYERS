@@ -23,18 +23,11 @@ interface AnalysisTool {
   isAvailable: boolean;
   isWebExclusive?: boolean;
   isAdminOnly?: boolean;
+  specialUnlockKey?: string;
 }
 
 const ANALYSIS_TOOLS: AnalysisTool[] = [
-  {
-    id: 'astroloji',
-    title: 'Doğum Haritası',
-    description: 'Gezegenlerin doğum anınızdaki konumlarıyla ruhunuzun kozmik planını analiz edin.',
-    icon: 'planet-outline',
-    route: '/(dashboard)/kisisel-analizler/astroloji',
-    color: '#D4AF37',
-    isAvailable: true,
-  },
+  // 1. TAMAMEN AÇIK & ÜCRETSİZ MODÜLLER
   {
     id: 'anlikgokyuzu',
     title: 'Anlık Gökyüzü (Transit)',
@@ -43,16 +36,6 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     route: '/(dashboard)/kisisel-analizler/anlik-gokyuzu',
     color: '#32ADE6',
     isAvailable: true,
-  },
-  {
-    id: 'gunlukrehber',
-    title: 'Günlük Meditasyon Rehberi',
-    description: 'Kişisel günlük çakra frekansı, en etkili meditasyon gezegen saati, nefes sayacı, mudra, yön ve doğal taş reçeteniz.',
-    icon: 'book-outline',
-    route: '/(dashboard)/kisisel-analizler/gunluk-rehber',
-    color: '#F59E0B',
-    isAvailable: true,
-    isAdminOnly: true,
   },
   {
     id: 'aydonguleri',
@@ -64,12 +47,12 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
   },
   {
-    id: 'gezegensaatleri',
-    title: 'Gezegen Saatleri (Keldani)',
-    description: 'Bulunduğunuz konuma göre gün doğumu ve gün batımıyla hesaplanan kadim gezegen saatlerini takip edin.',
-    icon: 'hourglass-outline',
-    route: '/(dashboard)/kisisel-analizler/gezegen-saatleri',
-    color: '#F59E0B',
+    id: 'frekansaynasi',
+    title: 'Frekans Aynası (Canlı)',
+    description: 'Günün gökyüzü transit sınavı karşısında hangi haritanızı çalıştırdığınızı anlık teşhis edin.',
+    icon: 'sparkles-outline',
+    route: '/(dashboard)/kisisel-analizler/frekans-aynasi',
+    color: '#0EA5E9',
     isAvailable: true,
   },
   {
@@ -82,12 +65,50 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
   },
   {
-    id: 'frekansaynasi',
-    title: 'Frekans Aynası (Canlı)',
-    description: 'Günün gökyüzü transit sınavı karşısında hangi haritanızı çalıştırdığınızı anlık teşhis edin.',
-    icon: 'sparkles-outline',
-    route: '/(dashboard)/kisisel-analizler/frekans-aynasi',
-    color: '#0EA5E9',
+    id: 'druidtree',
+    title: 'Kelt Druid Ağacı Analizi',
+    description: '13 kutsal Ogham ağacındaki ruhsal arketipinizi, Ogham harfinizi ve topraklanma ritüelinizi analiz edin.',
+    icon: 'leaf-outline',
+    route: '/(dashboard)/kisisel-analizler/kelt-druid-agaci',
+    color: '#10B981',
+    isAvailable: true,
+  },
+  {
+    id: 'gezegensaatleri',
+    title: 'Gezegen Saatleri',
+    description: 'Bulunduğunuz konuma göre gün doğumu ve gün batımıyla hesaplanan kadim gezegen saatlerini takip edin.',
+    icon: 'hourglass-outline',
+    route: '/(dashboard)/kisisel-analizler/gezegen-saatleri',
+    color: '#F59E0B',
+    isAvailable: true,
+  },
+  {
+    id: 'schumann',
+    title: 'Schumann Rezonansı',
+    description: 'Dünyanın elektromanyetik kalp atışını ve zihinsel frekansınızla olan rezonansını canlı takip edin.',
+    icon: 'pulse-outline',
+    route: '/(dashboard)/kisisel-analizler/schumann',
+    color: '#00E5FF',
+    isAvailable: true,
+  },
+  {
+    id: 'rectification',
+    title: 'Doğum Saati Keşfi (Beta)',
+    description: 'Kadersel yaşam olaylarınız ve mizaç analiziyle bilinmeyen doğum saatinizi tespit edin.',
+    icon: 'time-outline',
+    route: '/(dashboard)/kisisel-analizler/dogum-saati-belirleme',
+    color: '#E0AA3E',
+    isAvailable: true,
+  },
+
+  // 2. ÜCRETSİZ ÖN ÖZETLİ & KAPSAMLI ERİŞİMLİ MODÜLLER
+  {
+    id: 'astroloji',
+    title: 'Doğum Haritası',
+    description: 'Gezegenlerin doğum anınızdaki konumlarıyla ruhunuzun kozmik planını analiz edin.',
+    icon: 'planet-outline',
+    route: '/(dashboard)/kisisel-analizler/astroloji',
+    color: '#D4AF37',
     isAvailable: true,
   },
   {
@@ -109,15 +130,6 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
   },
   {
-    id: 'sembolkodlari',
-    title: 'Üst Benlik Sembol & Mesaj Rehberi',
-    description: 'Doğum anınıza ve isminize göre 4 rehber erk hayvanınızı ve kişisel Üst Benlik sayı-sembol mesajlarınızı keşfedin.',
-    icon: 'key-outline',
-    route: '/(dashboard)/kisisel-analizler/sembol-kodlari',
-    color: '#F43F5E',
-    isAvailable: true,
-  },
-  {
     id: 'kariyer',
     title: 'Mesleki Yatkınlık & Kariyer',
     description: 'Gezegenlerinizin ve Drakonik ruh haritanızın senteziyle ideal meslek alanlarınızı ve servet rotanızı keşfedin.',
@@ -126,24 +138,28 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     color: '#EAB308',
     isAvailable: true,
   },
+
+  // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
   {
-    id: 'kabalistik4alem',
-    title: 'Kabalistik 4 Alem',
-    description: 'Hayat Ağacı 3 Sütun dengenizi ve varlığınızın dört bilinç âlemindeki izdüşümlerini keşfedin.',
-    icon: 'git-network-outline',
-    route: '/(dashboard)/kisisel-analizler/kabalistik-4-alem',
-    color: '#D4AF37',
-    isAvailable: true,
-  },
-  {
-    id: 'cosmic-matrix',
-    title: '7Layers Kozmik Matris',
-    description: 'Astroloji, Kabalistik 4 Alem, Human Design ve Kadim Rune sentezini tek matriste inceleyin.',
-    icon: 'layers-outline',
-    route: '',
+    id: 'gunlukrehber',
+    title: 'Günlük Meditasyon Rehberi',
+    description: 'Kişisel günlük çakra frekansı, en etkili meditasyon saati, nefes sayacı, mudra, yön ve doğal taş reçeteniz.',
+    icon: 'book-outline',
+    route: '/(dashboard)/kisisel-analizler/gunluk-rehber',
     color: '#F59E0B',
     isAvailable: true,
-    isWebExclusive: true,
+    isAdminOnly: true,
+    specialUnlockKey: 'daily-guide',
+  },
+  {
+    id: 'sembolkodlari',
+    title: 'Üst Benlik Sembol & Mesaj Rehberi',
+    description: 'Doğum anınıza ve isminize göre 4 rehber erk hayvanınızı ve kişisel Üst Benlik sayı-sembol mesajlarınızı keşfedin.',
+    icon: 'key-outline',
+    route: '/(dashboard)/kisisel-analizler/sembol-kodlari',
+    color: '#F43F5E',
+    isAvailable: true,
+    specialUnlockKey: 'symbol-codes',
   },
   {
     id: 'incarnation',
@@ -154,33 +170,28 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     color: '#FFD700',
     isAvailable: true,
     isWebExclusive: true,
+    specialUnlockKey: 'incarnation',
   },
   {
-    id: 'druidtree',
-    title: 'Kelt Druid Ağacı Analizi',
-    description: '13 kutsal Ogham ağacındaki ruhsal arketipinizi, Ogham harfinizi ve topraklanma ritüelinizi analiz edin.',
-    icon: 'leaf-outline',
-    route: '/(dashboard)/kisisel-analizler/kelt-druid-agaci',
-    color: '#10B981',
+    id: 'kabalistik4alem',
+    title: 'Kabalistik 4 Alem',
+    description: 'Hayat Ağacı 3 Sütun dengenizi ve varlığınızın dört bilinç âlemindeki izdüşümlerini keşfedin.',
+    icon: 'git-network-outline',
+    route: '/(dashboard)/kisisel-analizler/kabalistik-4-alem',
+    color: '#D4AF37',
     isAvailable: true,
+    specialUnlockKey: 'kabbalah',
   },
   {
-    id: 'rectification',
-    title: 'Doğum Saati Keşfi (Beta)',
-    description: 'Kadersel yaşam olaylarınız ve mizaç analiziyle bilinmeyen doğum saatinizi tespit edin.',
-    icon: 'time-outline',
-    route: '/(dashboard)/kisisel-analizler/dogum-saati-belirleme',
-    color: '#E0AA3E',
+    id: 'cosmic-matrix',
+    title: '7Layers Kozmik Matris',
+    description: 'Astroloji, Kabalistik 4 Alem, Human Design ve Kadim Rune sentezini tek matriste inceleyin.',
+    icon: 'layers-outline',
+    route: '',
+    color: '#F59E0B',
     isAvailable: true,
-  },
-  {
-    id: 'schumann',
-    title: 'Schumann Rezonansı',
-    description: 'Dünyanın elektromanyetik kalp atışını ve zihinsel frekansınızla olan rezonansını canlı takip edin.',
-    icon: 'pulse-outline',
-    route: '/(dashboard)/kisisel-analizler/schumann',
-    color: '#00E5FF',
-    isAvailable: true,
+    isWebExclusive: true,
+    specialUnlockKey: 'cosmic-matrix',
   },
 ];
 
@@ -188,6 +199,8 @@ export default function AnalysisHubScreen() {
   const router = useRouter();
   const [selectedWebTool, setSelectedWebTool] = useState<AnalysisTool | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [isAllUnlocked, setIsAllUnlocked] = useState(false);
+  const [unlockedTypes, setUnlockedTypes] = useState<string[]>([]);
   const [hasDailyGuideAccess, setHasDailyGuideAccess] = useState(false);
   const [selectedDailyGuidePlan, setSelectedDailyGuidePlan] = useState<'daily-guide-1m' | 'daily-guide-3m' | 'daily-guide-12m'>('daily-guide-12m');
   const [showDailyGuideLockModal, setShowDailyGuideLockModal] = useState(false);
@@ -210,18 +223,26 @@ export default function AnalysisHubScreen() {
       if (me?.user?.fullName) setReqName(me.user.fullName);
       if (me?.user?.email) setReqEmail(me.user.email);
       if (isMasterOrAdmin) {
+        setIsAllUnlocked(true);
         setHasDailyGuideAccess(true);
       } else {
         try {
           const unlocked: any = await apiFetch('/api/user/unlocked-analyses');
           const types: string[] = unlocked?.unlockedTypes || [];
-          setHasDailyGuideAccess(!!unlocked?.isAllUnlocked || types.includes('daily-guide'));
+          const allOpen = Boolean(unlocked?.isAllUnlocked);
+          setIsAllUnlocked(allOpen);
+          setUnlockedTypes(types);
+          setHasDailyGuideAccess(allOpen || types.includes('daily-guide'));
         } catch {
+          setIsAllUnlocked(false);
+          setUnlockedTypes([]);
           setHasDailyGuideAccess(false);
         }
       }
     } catch {
       setIsAdmin(false);
+      setIsAllUnlocked(false);
+      setUnlockedTypes([]);
       setHasDailyGuideAccess(false);
     }
   }, []);
@@ -297,7 +318,9 @@ export default function AnalysisHubScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {ANALYSIS_TOOLS.map((tool) => {
-          const isLockedForUser = Boolean(tool.isAdminOnly && !hasDailyGuideAccess);
+          const isSpecialLocked = Boolean(
+            tool.specialUnlockKey && !isAllUnlocked && !unlockedTypes.includes(tool.specialUnlockKey)
+          );
           return (
           <TouchableOpacity
             key={tool.id}
@@ -312,16 +335,10 @@ export default function AnalysisHubScreen() {
             <View style={styles.cardContent}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <Text style={[styles.cardTitle, { color: '#FFFFFF', flexShrink: 1 }]}>{tool.title}</Text>
-                {isLockedForUser && (
+                {isSpecialLocked && (
                   <View style={styles.webBadge}>
                     <Ionicons name="lock-closed" size={10} color="#FDE68A" />
-                    <Text style={styles.webBadgeText}>Lansman • 369 TL+</Text>
-                  </View>
-                )}
-                {tool.isWebExclusive && (
-                  <View style={styles.webBadge}>
-                    <Ionicons name="desktop-outline" size={10} color="#FDE68A" />
-                    <Text style={styles.webBadgeText}>Web</Text>
+                    <Text style={styles.webBadgeText}>Özel Analiz</Text>
                   </View>
                 )}
               </View>
@@ -332,9 +349,9 @@ export default function AnalysisHubScreen() {
 
             {tool.isAvailable && (
               <Ionicons
-                name={isLockedForUser ? 'lock-closed' : 'chevron-forward'}
+                name={isSpecialLocked ? 'lock-closed' : 'chevron-forward'}
                 size={18}
-                color={isLockedForUser ? '#F59E0B' : COLORS.textMuted}
+                color={isSpecialLocked ? '#F59E0B' : COLORS.textMuted}
                 style={{ marginLeft: 8 }}
               />
             )}
