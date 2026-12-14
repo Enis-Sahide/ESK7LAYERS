@@ -9,7 +9,7 @@ import { COLORS, SIZES } from '@/src/theme';
 import { useContent } from '@/src/core/content/useContent';
 import { useProgress } from '@/src/context/ProgressContext';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, PLANET_DAY_GUIDELINES } from '@/src/features/astrology/engine/PlanetaryHours';
+import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, PLANET_DAY_GUIDELINES, PLANET_HOUR_GUIDELINES, getHourDayHarmony, PlanetHourGuideline, HourDayHarmony } from '@/src/features/astrology/engine/PlanetaryHours';
 import SacredBackground from '@/components/SacredBackground';
 import * as Notifications from 'expo-notifications';
 import { WebView } from 'react-native-webview';
@@ -1261,6 +1261,10 @@ const useLivePlanetaryHourSummary = (enabled = true) => {
   const [data, setData] = useState<{
     hour: PlanetaryHour;
     info: any;
+    hourGuide: PlanetHourGuideline | null;
+    harmony: HourDayHarmony | null;
+    dayRuler: string;
+    nextHours: { timeStr: string; name: string; symbol: string }[];
     minsLeft: number;
     cityName: string;
   } | null>(null);
@@ -1298,16 +1302,47 @@ const useLivePlanetaryHourSummary = (enabled = true) => {
               const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
               pData = getPlanetaryHours(yesterday, lat, lon);
             }
-            const current = pData.hours.find(
+            const curIdx = pData.hours.findIndex(
               (h: PlanetaryHour) => now >= h.startTime && now < h.endTime
             );
+            const current = curIdx >= 0 ? pData.hours[curIdx] : undefined;
             if (current) {
               const info = getPlanetInfo(current.planet);
+              const dayRuler = pData.dayRuler || pData.hours[0]?.planet || current.planet;
+              const hourGuide = PLANET_HOUR_GUIDELINES[current.planet] || null;
+              const harmony = getHourDayHarmony(dayRuler, current.planet, current.isDay);
+
+              // Collect next 3 upcoming hours (crossing into next day if near end of 24 slots)
+              let combinedHours = [...pData.hours];
+              if (curIdx + 3 >= combinedHours.length) {
+                try {
+                  const nextDayData = getPlanetaryHours(
+                    new Date(pData.nextSunrise.getTime() + 3600000),
+                    lat,
+                    lon
+                  );
+                  combinedHours = [...combinedHours, ...nextDayData.hours.slice(0, 4)];
+                } catch {
+                  // ignore
+                }
+              }
+              const nextHours = [1, 2, 3]
+                .map((offset) => combinedHours[curIdx + offset])
+                .filter(Boolean)
+                .map((nh) => {
+                  const nhInfo = getPlanetInfo(nh.planet);
+                  return {
+                    timeStr: nh.startTime.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }),
+                    name: nhInfo.name,
+                    symbol: nhInfo.symbol,
+                  };
+                });
+
               const minsLeft = Math.max(
                 0,
                 Math.floor((current.endTime.getTime() - now.getTime()) / 60000)
               );
-              setData({ hour: current, info, minsLeft, cityName });
+              setData({ hour: current, info, hourGuide, harmony, dayRuler, nextHours, minsLeft, cityName });
             } else {
               setData(null);
             }
@@ -1754,7 +1789,11 @@ export default function DashboardScreen() {
         pData = getPlanetaryHours(new Date(now.getTime() - 86400000), lat, lon);
       }
       const current = pData.hours.find((h: PlanetaryHour) => now >= h.startTime && now < h.endTime);
-      const pInfo = current ? getPlanetInfo(current.planet) : { symbol: '☉', name: 'Güneş' };
+      const pInfo = current ? getPlanetInfo(current.planet) : { symbol: '☉', name: 'Güneş', classicalName: 'Şems' };
+      const pGuide = current ? PLANET_HOUR_GUIDELINES[current.planet] : null;
+      const pHarmony = current
+        ? getHourDayHarmony(pData.dayRuler || pData.hours[0]?.planet || current.planet, current.planet, current.isDay)
+        : null;
       const minsLeft = current ? Math.max(0, Math.floor((current.endTime.getTime() - now.getTime()) / 60000)) : 0;
       const moon = getLiveMoonPhaseSummary(now);
       const dayInfo = DAY_CHAKRA_MAP[now.getDay()];
@@ -1776,18 +1815,23 @@ export default function DashboardScreen() {
           : `🌍 Beden: ${bProfile.zodiacSymbol} ${bProfile.zodiacSign}`
         : '';
 
+      const hourGuidanceShort =
+        pGuide && current
+          ? `${pHarmony ? `${pHarmony.badge} • ` : ''}${current.isDay ? pGuide.dayMeaning : pGuide.nightMeaning}`
+          : `${moon.icon} ${moon.name} (%${moon.illumination}) • ${dayInfo.name}: ${dayInfo.planet}`;
+
       const lockBody = bProfile
         ? syncedToday && !syncedToday.isNaturalRestDay
-          ? `⚡ ${syncedToday.shortSummary} (${syncedToday.hzList.join('/')} Hz) | ${moon.icon} ${moon.name} (%${moon.illumination})`
-          : `${bProfile.personalDo} | ${moon.icon} ${moon.name} (%${moon.illumination})`
-        : `${moon.icon} ${moon.name} (%${moon.illumination}) • ${dayInfo.name}: ${dayInfo.planet}`;
+          ? `⚡ ${syncedToday.shortSummary} (${syncedToday.hzList.join('/')} Hz) | ${hourGuidanceShort}`
+          : `${hourGuidanceShort}`
+        : hourGuidanceShort;
 
       await Notifications.scheduleNotificationAsync({
         identifier: 'cosmic-lockscreen-widget',
         content: {
           title: bProfile
             ? `${pInfo.symbol} ${pInfo.name} (${minsLeft} dk) • ${activeSignLabel} • ☽ Ay ${bProfile.transitMoonSign}`
-            : `${pInfo.symbol} Gezegen Saati: ${pInfo.name} (${minsLeft} dk kaldı)`,
+            : `${pInfo.symbol} ${pInfo.name}${pInfo.classicalName ? ` (${pInfo.classicalName})` : ''} Saati • ${minsLeft} dk kaldı`,
           body: lockBody,
           sticky: true,
           ...(Platform.OS === 'android' ? { channelId: 'cosmic-widget-channel' } : {}),
@@ -1820,11 +1864,15 @@ export default function DashboardScreen() {
       let active = true;
       (async () => {
         try {
-          const [bDate, bTime, cModeRaw] = await Promise.all([
+          const [bDate, bTime, cModeRaw, pHourPref] = await Promise.all([
             AsyncStorage.getItem('@widget_birth_date'),
             AsyncStorage.getItem('@widget_birth_time'),
             AsyncStorage.getItem('@widget_chart_mode'),
+            AsyncStorage.getItem('@show_planetary_widget'),
           ]);
+          if (active && pHourPref !== null) {
+            setWidgetPrefs((prev) => ({ ...prev, planetaryHour: pHourPref !== 'false' }));
+          }
           if (!active || !bDate) return;
           const mode: WidgetChartMode =
             cModeRaw === 'body' || cModeRaw === 'soul' || cModeRaw === 'synthesis' ? cModeRaw : 'soul';
@@ -2222,14 +2270,29 @@ export default function DashboardScreen() {
               <Text
                 style={{
                   color: liveHourData?.info?.color || '#FFFFFF',
-                  fontSize: 15,
+                  fontSize: 14.5,
                   fontWeight: '800',
                   marginTop: 2,
                 }}
                 numberOfLines={1}
               >
-                {liveHourData?.info?.name || 'Hesaplanıyor'}
+                {liveHourData?.info?.name
+                  ? `${liveHourData.info.name}${liveHourData.info.classicalName ? ` (${liveHourData.info.classicalName})` : ''}`
+                  : 'Hesaplanıyor'}
               </Text>
+              {liveHourData?.harmony && (
+                <Text
+                  style={{
+                    color: liveHourData.harmony.color,
+                    fontSize: 9.5,
+                    fontWeight: '700',
+                    marginTop: 2,
+                  }}
+                  numberOfLines={1}
+                >
+                  {liveHourData.harmony.badge}
+                </Text>
+              )}
             </TouchableOpacity>
 
             {/* Sağ Üst: Ay & Gökyüzü */}
@@ -2364,6 +2427,174 @@ export default function DashboardScreen() {
               </Text>
             </TouchableOpacity>
           </View>
+
+          {/* Canlı Kadim Gezegen Saati Rehber Widget Kartı (Uygulama Ana Sayfa Widget'ı) */}
+          {widgetPrefs.planetaryHour && liveHourData?.hourGuide && liveHourData?.harmony && (
+            <View
+              style={{
+                marginTop: 10,
+                backgroundColor: 'rgba(14, 17, 28, 0.92)',
+                borderRadius: 18,
+                padding: 13,
+                borderWidth: 1,
+                borderColor: (liveHourData.info?.color || '#D4AF37') + '55',
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'center', flex: 1, marginRight: 8 }}>
+                  <View
+                    style={{
+                      width: 32,
+                      height: 32,
+                      borderRadius: 10,
+                      backgroundColor: (liveHourData.info?.color || '#D4AF37') + '22',
+                      borderWidth: 1,
+                      borderColor: (liveHourData.info?.color || '#D4AF37') + '66',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      marginRight: 10,
+                    }}
+                  >
+                    <Text style={{ fontSize: 17, color: liveHourData.info?.color || '#FFD700', fontWeight: '800' }}>
+                      {liveHourData.info?.symbol}
+                    </Text>
+                  </View>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ color: '#D4AF37', fontSize: 9.5, fontWeight: '800', letterSpacing: 0.4 }} numberOfLines={1}>
+                      CANLI GEZEGEN SAATİ REHBERİ • {(liveHourData.cityName || 'KONUM').toUpperCase()}
+                    </Text>
+                    <Text style={{ color: '#FFFFFF', fontSize: 13.5, fontWeight: '800', marginTop: 1 }} numberOfLines={1}>
+                      {liveHourData.hourGuide.name} ({liveHourData.hourGuide.classicalName}) • {liveHourData.hour.isDay ? 'Gündüz' : 'Gece'} {liveHourData.hour.index}. Saat
+                    </Text>
+                  </View>
+                </View>
+
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                  <View style={{ backgroundColor: 'rgba(212,175,55,0.16)', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3, borderWidth: 1, borderColor: 'rgba(212,175,55,0.35)' }}>
+                    <Text style={{ color: '#FDE68A', fontSize: 10, fontWeight: '800' }}>
+                      {liveHourData.minsLeft} dk
+                    </Text>
+                  </View>
+                  {Platform.OS === 'android' && (
+                    <TouchableOpacity
+                      onPress={() => handlePinHomeWidget('planetary', '7Layers • Kadim Gezegen Saati Rehberi')}
+                      style={{
+                        backgroundColor: 'rgba(255,255,255,0.06)',
+                        borderRadius: 8,
+                        paddingHorizontal: 7,
+                        paddingVertical: 3,
+                        borderWidth: 1,
+                        borderColor: 'rgba(255,255,255,0.14)',
+                      }}
+                    >
+                      <Text style={{ color: '#E5E7EB', fontSize: 9.5, fontWeight: '700' }}>+ Ekran</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
+              </View>
+
+              {/* İmtizaç & Hayz Rozetleri */}
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 8 }}>
+                <View
+                  style={{
+                    backgroundColor: liveHourData.harmony.color + '1A',
+                    borderColor: liveHourData.harmony.color + '55',
+                    borderWidth: 1,
+                    borderRadius: 7,
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                  }}
+                >
+                  <Text style={{ color: liveHourData.harmony.color, fontSize: 10, fontWeight: '800' }}>
+                    {liveHourData.harmony.badge}
+                  </Text>
+                </View>
+                <View
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.05)',
+                    borderColor: 'rgba(255,255,255,0.12)',
+                    borderWidth: 1,
+                    borderRadius: 7,
+                    paddingHorizontal: 8,
+                    paddingVertical: 3,
+                  }}
+                >
+                  <Text style={{ color: '#FDE68A', fontSize: 10, fontWeight: '700' }}>
+                    {liveHourData.harmony.sectBadge}
+                  </Text>
+                </View>
+              </View>
+
+              {/* Bu Saatin Gündüz veya Gece Özel Hükmü */}
+              <View
+                style={{
+                  backgroundColor: liveHourData.hour.isDay ? 'rgba(245,158,11,0.08)' : 'rgba(99,102,241,0.09)',
+                  borderColor: liveHourData.hour.isDay ? 'rgba(245,158,11,0.24)' : 'rgba(129,140,248,0.26)',
+                  borderWidth: 1,
+                  borderRadius: 10,
+                  padding: 9,
+                  marginBottom: 7,
+                }}
+              >
+                <Text style={{ color: liveHourData.hour.isDay ? '#FBBF24' : '#A5B4FC', fontSize: 9.5, fontWeight: '800', marginBottom: 2 }}>
+                  {liveHourData.hour.isDay ? '☀ BU SAATİN GÜNDÜZ HÜKMÜ' : '☾ BU SAATİN GECE HÜKMÜ'}
+                </Text>
+                <Text style={{ color: '#E5E7EB', fontSize: 11.5, lineHeight: 16.5 }}>
+                  {liveHourData.hour.isDay ? liveHourData.hourGuide.dayMeaning : liveHourData.hourGuide.nightMeaning}
+                </Text>
+              </View>
+
+              {/* Desteklenenler & Kaçınılacaklar */}
+              <View style={{ backgroundColor: 'rgba(255,255,255,0.03)', borderRadius: 10, padding: 9, gap: 4, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' }}>
+                <Text style={{ color: '#34D399', fontSize: 10.5, lineHeight: 15, fontWeight: '700' }}>
+                  ✓ Desteklenen: <Text style={{ color: '#D1D5DB', fontWeight: '500' }}>{liveHourData.hourGuide.bestFor}</Text>
+                </Text>
+                <Text style={{ color: '#F87171', fontSize: 10.5, lineHeight: 15, fontWeight: '700' }}>
+                  ✗ Kaçının: <Text style={{ color: '#D1D5DB', fontWeight: '500' }}>{liveHourData.hourGuide.avoid}</Text>
+                </Text>
+              </View>
+
+              {/* Alt Şerit: Sıradaki 3 Gezegen Saati + Tüm Saatler Linki */}
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8, gap: 5 }}>
+                <View style={{ flex: 1, flexDirection: 'row', gap: 5 }}>
+                  {(liveHourData.nextHours || []).map((nh, idx) => (
+                    <View
+                      key={`${nh.timeStr}-${idx}`}
+                      style={{
+                        flex: 1,
+                        backgroundColor: 'rgba(255,255,255,0.04)',
+                        borderRadius: 7,
+                        paddingVertical: 4,
+                        paddingHorizontal: 4,
+                        alignItems: 'center',
+                        borderWidth: 1,
+                        borderColor: 'rgba(255,255,255,0.07)',
+                      }}
+                    >
+                      <Text style={{ color: '#9CA3AF', fontSize: 8.5 }}>{nh.timeStr}</Text>
+                      <Text style={{ color: '#FDE68A', fontSize: 9.5, fontWeight: '800' }} numberOfLines={1}>
+                        {nh.name} {nh.symbol}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+
+                <TouchableOpacity
+                  onPress={() => router.push('/(dashboard)/kisisel-analizler/gezegen-saatleri')}
+                  style={{
+                    paddingHorizontal: 9,
+                    paddingVertical: 7,
+                    borderRadius: 8,
+                    backgroundColor: 'rgba(212,175,55,0.14)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(212,175,55,0.35)',
+                  }}
+                >
+                  <Text style={{ color: '#FDE68A', fontSize: 10, fontWeight: '800' }}>Tümü →</Text>
+                </TouchableOpacity>
+              </View>
+            </View>
+          )}
 
           {/* Günün Enerjisi Açılır Detay Paneli */}
           {isTimelineExpanded && (
@@ -3155,9 +3386,9 @@ export default function DashboardScreen() {
                   },
                   {
                     type: 'planetary' as const,
-                    badge: '5. SEÇENEK • 4x2 ORTA BOY',
-                    title: '⏳ Canlı Gezegen Saatleri Akışı',
-                    desc: 'Aktif gezegen saati anlamı ve sıradaki 3 gezegen saatinin gerçek geçiş vakitleri.',
+                    badge: '5. SEÇENEK • 4x3 KADİM SAAT REHBERİ',
+                    title: '⏳ Kadim Gezegen Saati Rehber Widget\'ı',
+                    desc: 'Aktif gezegen saatinin gündüz/gece özel hükmü, eşref/imtizaç durumu, desteklenen/kaçınılacak işler ve sıradaki 3 saat.',
                   },
                   {
                     type: 'chakra' as const,
@@ -3318,16 +3549,52 @@ export default function DashboardScreen() {
                       {w.type === 'planetary' && (
                         <View style={{ gap: 4 }}>
                           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-                            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }}>♀ Venüs Saati Aktif</Text>
-                            <Text style={{ color: '#FDE68A', fontSize: 9, fontWeight: '800' }}>24 dk kaldı</Text>
+                            <Text style={{ color: '#FFFFFF', fontSize: 10, fontWeight: '800' }} numberOfLines={1}>
+                              {liveHourData?.hourGuide
+                                ? `${liveHourData.info.symbol} ${liveHourData.hourGuide.name} (${liveHourData.hourGuide.classicalName}) • ${liveHourData.hour.isDay ? 'Gündüz' : 'Gece'} ${liveHourData.hour.index}. Saat`
+                                : '♃ Jüpiter (Müşteri) • Gündüz 1. Saat'}
+                            </Text>
+                            <Text style={{ color: '#FDE68A', fontSize: 9, fontWeight: '800' }}>
+                              {liveHourData ? `${liveHourData.minsLeft} dk` : '32 dk'}
+                            </Text>
                           </View>
                           <View style={{ flexDirection: 'row', gap: 4 }}>
-                            {[
-                              { t: '10:09', p: 'Merkür ☿' },
-                              { t: '11:00', p: 'Ay ☽' },
-                              { t: '11:51', p: 'Satürn ♄' },
-                            ].map((s) => (
-                              <View key={s.t} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 6, paddingVertical: 3, alignItems: 'center' }}>
+                            <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 2 }}>
+                              <Text style={{ color: liveHourData?.harmony?.color || '#34D399', fontSize: 8, fontWeight: '800' }} numberOfLines={1}>
+                                {liveHourData?.harmony?.badge || '✦ Tam Eşref Vakti (Öz Saat)'}
+                              </Text>
+                            </View>
+                            <View style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 5, paddingHorizontal: 5, paddingVertical: 2 }}>
+                              <Text style={{ color: '#FDE68A', fontSize: 8, fontWeight: '700' }} numberOfLines={1}>
+                                {liveHourData?.harmony?.sectBadge || '☀ Gündüz Hayzında (Tam Güç)'}
+                              </Text>
+                            </View>
+                          </View>
+                          <View style={{ backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 6, padding: 5, gap: 2 }}>
+                            <Text style={{ color: '#E5E7EB', fontSize: 8.5 }} numberOfLines={2}>
+                              {liveHourData?.hourGuide
+                                ? liveHourData.hour.isDay
+                                  ? `☀ ${liveHourData.hourGuide.dayMeaning}`
+                                  : `☾ ${liveHourData.hourGuide.nightMeaning}`
+                                : '☀ Müşteri kendi doğal gündüz ikliminde en cömert halindedir; iş, yatırım ve hukuki adımları bereketlendirir.'}
+                            </Text>
+                            <Text style={{ color: '#34D399', fontSize: 8, fontWeight: '700' }} numberOfLines={1}>
+                              ✓ {liveHourData?.hourGuide?.bestFor || 'Finansal yatırım, hukuk, önemli randevular ve hayırlı açılışlar'}
+                            </Text>
+                            <Text style={{ color: '#F87171', fontSize: 8, fontWeight: '700' }} numberOfLines={1}>
+                              ✗ {liveHourData?.hourGuide?.avoid || 'Savurganlık, detayı ihmal etmek, diyete başlamak'}
+                            </Text>
+                          </View>
+                          <View style={{ flexDirection: 'row', gap: 4 }}>
+                            {(liveHourData?.nextHours?.length
+                              ? liveHourData.nextHours.map((nh) => ({ t: nh.timeStr, p: `${nh.name} ${nh.symbol}` }))
+                              : [
+                                  { t: '10:09', p: 'Mars ♂' },
+                                  { t: '11:00', p: 'Güneş ☉' },
+                                  { t: '11:51', p: 'Venüs ♀' },
+                                ]
+                            ).map((s, i) => (
+                              <View key={`${s.t}-${i}`} style={{ flex: 1, backgroundColor: 'rgba(255,255,255,0.04)', borderRadius: 6, paddingVertical: 3, alignItems: 'center' }}>
                                 <Text style={{ color: '#9CA3AF', fontSize: 7.5 }}>{s.t}</Text>
                                 <Text style={{ color: '#FDE68A', fontSize: 8.5, fontWeight: '800' }}>{s.p}</Text>
                               </View>

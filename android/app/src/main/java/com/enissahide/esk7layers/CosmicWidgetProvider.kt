@@ -271,15 +271,138 @@ object CosmicWidgetHelper {
 
     val PLANET_SYMBOLS = arrayOf("♄", "♃", "♂", "☉", "♀", "☿", "☽")
 
-    val PLANET_HOUR_MEANINGS = arrayOf(
-        "Derin tefekkür, sabır, disiplin, karmik arınma ve uzun vadeli yapılandırma saati.",
-        "Bolluk, bereket, finansal adımlar, eğitim, bilgelik ve manevi genişleme saati.",
-        "Cesaret, fiziksel güç, irade, kararlılık ve ertelenen işleri hızla başlatma saati.",
-        "Liderlik, yaşam enerjisi, görünürlük, başarı, otorite ve öz-değer aktivasyonu saati.",
-        "Sevgi, uyum, sanat, estetik, barışma ve sosyal ilişkileri güçlendirme saati.",
-        "İletişim, anlaşmalar, yazı, araştırma, sembolizm ve zihinsel odaklanma saati.",
-        "Sezgi, rüya çalışmaları, duygusal şifa, içe dönüş ve ruhsal farkındalık saati."
+    val PLANET_CLASSICAL_TITLES = arrayOf(
+        "Satürn (Zühal)",
+        "Jüpiter (Müşteri)",
+        "Mars (Merih)",
+        "Güneş (Şems)",
+        "Venüs (Zühre)",
+        "Merkür (Utarid)",
+        "Ay (Kamer)"
     )
+
+    val PLANET_DAY_MEANINGS = arrayOf(
+        "☀ Gündüz Hükmü: Aşırı soğuk olan Zühal gündüz ısısıyla dengelenir; gayrimenkul, inşaat, kurumsal düzen ve uzun vadeli plan için yapıcıdır.",
+        "☀ Gündüz Hükmü: Müşteri kendi doğal gündüz ikliminde en cömert halindedir; iş, yatırım, hukuk ve önemli randevular için birinci sınıf eşref vaktidir.",
+        "☀ Gündüz Hükmü: Merih gündüz sıcağında çok daha keskin ve sabırsız çalışır; spor ve teknik işler için güçlüdür ancak öfke ve çatışmaya dikkat edilmelidir.",
+        "☀ Gündüz Hükmü: Şems kendi doğal gündüz tahtında tam güçle parlar; resmi makamlar, üst yönetim görüşmeleri, sunum ve liderlik adımları için en açık vakittir.",
+        "☀ Gündüz Hükmü: Gündüz Zühre saati sosyal sempati, diplomatik uzlaşma, estetik/bakım, tasarım ve gergin ortamları yumuşatmak için zarif uyum üretir.",
+        "☀ Gündüz Hükmü: Gündüz Utarid saati sözleşme imzası, resmi evrak, alım-satım, pazarlık, toplantı ve hızlı iletişim trafiği için en işlek vakittir.",
+        "☀ Gündüz Hükmü: Gündüz Kamer saati halkla ilişkiler, müşteri trafiği, alışveriş, kısa yolculuklar ve ev içi pratik işleri akışkan biçimde çözer."
+    )
+
+    val PLANET_NIGHT_MEANINGS = arrayOf(
+        "☾ Gece Hükmü: Gece soğuğu Zühal’i ağırlaştırır; yeni dışsal başlangıçlar yerine inziva, sadeleşme, derin araştırma ve tefekkür için kullanılmalıdır.",
+        "☾ Gece Hükmü: Gece Müşteri saati manevi ferahlık, yüksek ilim/felsefe okumaları, aile istişaresi ve uzun vadeli vizyon kurmak için derin bereket taşır.",
+        "☾ Gece Hükmü: Gece serinliği Merih’in ateşini dengeler; fevri öfke yerine stratejik odak, disiplinli çalışma ve kontrollü irade gücü verir.",
+        "☾ Gece Hükmü: Gece Şems saati dışsal gösterişten ziyade içsel liderlik, yarının stratejik kararlarını netleştirme ve kalbî merkezlenme yönüyle çalışır.",
+        "☾ Gece Hükmü: Zühre kendi doğal gece ikliminde en manyetik gücündedir; muhabbet, romantik buluşma, barışma, sanat ilhamı ve huzur için eşref vaktidir.",
+        "☾ Gece Hükmü: Gece sessizliğinde Utarid analitik dehaya bürünür; okuma, yazarlık, kodlama, hesap/veri analizi ve derin zihinsel çözüm için idealdir.",
+        "☾ Gece Hükmü: Kamer kendi doğal gece tahtındadır; sezgisel derinlik, rüya/meditasyon, duygusal şifa ve samimi aile bağları en berrak halini alır."
+    )
+
+    val PLANET_BEST_FOR = arrayOf(
+        "✓ Desteklenen: Gayrimenkul/toprak planı, arşiv ve temizlik, disiplin, borç yapılandırma, tefekkür",
+        "✓ Desteklenen: Finansal yatırım, hukuk, önemli kariyer randevuları, eğitim ve hayırlı açılışlar",
+        "✓ Desteklenen: Spor ve fiziksel güç, teknik/tamirat işleri, tıbbi müdahale, zorlu işi bitirme",
+        "✓ Desteklenen: Yönetici/resmi makam randevuları, lansman ve sunum, liderlik kararları, özgüven",
+        "✓ Desteklenen: Romantik randevu, söz/nikâh, küslerle barışma, estetik/bakım, sanat ve davet",
+        "✓ Desteklenen: Sözleşme ve imza, ticari alım-satım, eğitim/sınav, yazılım, yazışma ve araştırma",
+        "✓ Desteklenen: Yolculuk, aile ve ev düzeni, halkla/müşteriyle temas, bakım ve içsel meditasyon"
+    )
+
+    val PLANET_AVOID = arrayOf(
+        "✗ Kaçının: Yeni ortaklık/açılış, nikâh ve kutlama, borç/kredi talebi, acele sonuç beklentisi",
+        "✗ Kaçının: Savurganlık, aşırı özgüvenle detayı atlamak, sıkı diyete veya kısıtlamaya başlamak",
+        "✗ Kaçının: Barışma konuşması, evlilik/ortaklık teklifi, hassas müzakere, öfkeyle karar vermek",
+        "✗ Kaçının: Gizli kalması gereken işler, üstlerle ego çatışması, kibirli tutumlar",
+        "✗ Kaçının: Sert tahsilat ve hesaplaşma konuşmaları, yıpratıcı fiziksel angarya, rehavet",
+        "✗ Kaçının: Evrak detayını okumadan imza atmak, aynı anda çok işe dağılmak, sivri eleştiri",
+        "✗ Kaçının: Hiç değişmemesi gereken katı taahhütler, duygusal dalgalanmayla ani kararlar"
+    )
+
+    data class ClassicalHourReading(
+        val titleText: String,
+        val harmonyBadge: String,
+        val harmonyColorHex: String,
+        val sectBadge: String,
+        val meaningText: String,
+        val bestForText: String,
+        val avoidText: String
+    )
+
+    fun getClassicalPlanetaryHourReading(
+        dayRulerIdx: Int,
+        hourIdx: Int,
+        isDay: Boolean,
+        hourNumber: Int
+    ): ClassicalHourReading {
+        val safeHour = hourIdx.coerceIn(0, 6)
+        val safeDay = dayRulerIdx.coerceIn(0, 6)
+        val periodLabel = if (isDay) "Gündüz" else "Gece"
+        val titleText = "${PLANET_CLASSICAL_TITLES[safeHour]} • $periodLabel ${hourNumber}. Saat"
+
+        val sectBadge = when (safeHour) {
+            5 -> if (isDay) "☀ Müşterek • Dışsal & Ticari" else "☾ Müşterek • Derin Analiz"
+            3, 1 -> if (isDay) "☀ Gündüz Hayzında (Tam Güç)" else "☾ Gece Vakti (İçsel & Plan)"
+            0 -> if (isDay) "☀ Gündüz Sıcağıyla Dengeli" else "☾ Gece Soğuğunda Ağır Mizaç"
+            6, 4 -> if (!isDay) "☾ Gece Hayzında (Doğal Güç)" else "☀ Gündüz Vakti (Sosyal Akış)"
+            2 -> if (!isDay) "☾ Gece Serinliğiyle Dengeli" else "☀ Gündüz Sıcağında Keskin"
+            else -> ""
+        }
+
+        val friendsMap = mapOf(
+            0 to setOf(5, 1),
+            1 to setOf(3, 6, 4, 0),
+            2 to setOf(4, 3, 1),
+            3 to setOf(1, 5),
+            4 to setOf(1, 6, 5, 2),
+            5 to setOf(3, 4, 0, 6),
+            6 to setOf(1, 4, 5)
+        )
+        val cautionMap = mapOf(
+            0 to setOf(2, 4, 3, 6),
+            1 to emptySet(),
+            2 to setOf(0, 6, 5),
+            3 to setOf(0),
+            4 to setOf(0),
+            5 to setOf(2),
+            6 to setOf(2, 0)
+        )
+
+        val (harmonyBadge, harmonyColorHex) = when {
+            safeDay == safeHour && (safeHour == 1 || safeHour == 4 || safeHour == 3) ->
+                Pair("✦ Tam Eşref Vakti (Öz Saat)", "#34D399")
+            safeDay == safeHour && (safeHour == 5 || safeHour == 6) ->
+                Pair("✦ Öz Vakit & Akıcı Eşref", "#38BDF8")
+            safeDay == safeHour ->
+                Pair("◈ Saf Odak Vakti (Öz Saat)", "#F59E0B")
+            (safeDay == 1 && safeHour == 4) || (safeDay == 4 && safeHour == 1) ->
+                Pair("✦ Sa’deyn Eşrefi (İki İyicil)", "#34D399")
+            (safeDay == 0 && safeHour == 2) || (safeDay == 2 && safeHour == 0) ->
+                Pair("⚠ Nahseyn • Yüksek İhtiyat", "#F43F5E")
+            cautionMap[safeDay]?.contains(safeHour) == true ->
+                Pair("⚠ Zıt Mizaç • İhtiyat Vakti", "#FB7185")
+            friendsMap[safeDay]?.contains(safeHour) == true -> {
+                if ((safeHour == 1 || safeHour == 4) && (safeDay == 3 || safeDay == 6)) {
+                    Pair("✦ Dost Eşref Vakti", "#34D399")
+                } else {
+                    Pair("✓ Dost & Destekleyici Saat", "#34D399")
+                }
+            }
+            else -> Pair("○ Dengeli / Nötr İmtizaç", "#E5C158")
+        }
+
+        return ClassicalHourReading(
+            titleText = titleText,
+            harmonyBadge = harmonyBadge,
+            harmonyColorHex = harmonyColorHex,
+            sectBadge = sectBadge,
+            meaningText = if (isDay) PLANET_DAY_MEANINGS[safeHour] else PLANET_NIGHT_MEANINGS[safeHour],
+            bestForText = PLANET_BEST_FOR[safeHour],
+            avoidText = PLANET_AVOID[safeHour]
+        )
+    }
 
     val DAY_RULER_START_INDEX = mapOf(
         Calendar.SUNDAY to 3,    // Güneş
@@ -878,7 +1001,10 @@ object CosmicWidgetHelper {
         val next1TimeStr: String,
         val next2TimeStr: String,
         val next3TimeStr: String,
-        val cityName: String
+        val cityName: String,
+        val dayRulerIdx: Int = 3,
+        val isDayHour: Boolean = true,
+        val hourNumber: Int = 1
     )
 
     private fun resolveUserCoordinates(context: Context): Triple<Double, Double, String> {
@@ -1102,6 +1228,18 @@ object CosmicWidgetHelper {
         // Use floor((endMillis - nowMillis) / 60000) to match JS Math.floor((endTime - now) / 60000) in index.tsx
         val minsLeft = ((curSlot.endMillis - nowMillis) / 60_000L).toInt().coerceAtLeast(1)
 
+        val resolvedDayRulerIdx = if (activeSlotIdx >= 24) {
+            nextDaySlots.firstOrNull()?.planetIdx ?: slots.first().planetIdx
+        } else {
+            slots.first().planetIdx
+        }
+        val resolvedIsDayHour = activeSlotIdx < 12 || activeSlotIdx >= 24
+        val resolvedHourNumber = when {
+            activeSlotIdx < 12 -> activeSlotIdx + 1
+            activeSlotIdx < 24 -> (activeSlotIdx - 12) + 1
+            else -> (activeSlotIdx - 24) + 1
+        }
+
         val fmt = SimpleDateFormat("HH:mm", Locale.getDefault())
         return AstronomicalPlanetaryState(
             currentIdx = curIdx,
@@ -1113,7 +1251,23 @@ object CosmicWidgetHelper {
             next1TimeStr = fmt.format(Date(next1Slot.startMillis)),
             next2TimeStr = fmt.format(Date(next2Slot.startMillis)),
             next3TimeStr = fmt.format(Date(next3Slot.startMillis)),
-            cityName = cityName
+            cityName = cityName,
+            dayRulerIdx = resolvedDayRulerIdx,
+            isDayHour = resolvedIsDayHour,
+            hourNumber = resolvedHourNumber
+        )
+    }
+
+    fun getPlanetaryHoursLaunchPendingIntent(context: Context): PendingIntent {
+        val deepIntent = Intent(Intent.ACTION_VIEW, Uri.parse("proje1://(dashboard)/kisisel-analizler/gezegen-saatleri")).apply {
+            setPackage(context.packageName)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        return PendingIntent.getActivity(
+            context,
+            7782,
+            deepIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
     }
 
@@ -1334,16 +1488,37 @@ class PlanetaryHoursWidgetProvider : AppWidgetProvider() {
         val pState = CosmicWidgetHelper.getAstronomicalPlanetaryState(context, cal.timeInMillis)
         val currentIdx = pState.currentIdx
         val minsLeft = pState.minsLeft
+        val reading = CosmicWidgetHelper.getClassicalPlanetaryHourReading(
+            dayRulerIdx = pState.dayRulerIdx,
+            hourIdx = currentIdx,
+            isDay = pState.isDayHour,
+            hourNumber = pState.hourNumber
+        )
+        val cityUpper = pState.cityName.uppercase(Locale("tr", "TR"))
 
         for (appWidgetId in appWidgetIds) {
             val views = RemoteViews(context.packageName, R.layout.planetary_hours_widget)
             views.setTextViewText(R.id.ph_symbol, CosmicWidgetHelper.PLANET_SYMBOLS[currentIdx])
             views.setTextViewText(
-                R.id.ph_current_name,
-                "${CosmicWidgetHelper.CHALDEAN_ORDER[currentIdx]} Saati Aktif"
+                R.id.ph_header_badge,
+                "7LAYERS • KADİM GEZEGEN SAATİ • $cityUpper"
             )
-            views.setTextViewText(R.id.ph_mins_left, "$minsLeft dk kaldı")
-            views.setTextViewText(R.id.ph_meaning, CosmicWidgetHelper.PLANET_HOUR_MEANINGS[currentIdx])
+            views.setTextViewText(R.id.ph_current_name, reading.titleText)
+            views.setTextViewText(R.id.ph_mins_left, "$minsLeft dk")
+
+            views.setTextViewText(R.id.ph_harmony_badge, reading.harmonyBadge)
+            try {
+                views.setTextColor(
+                    R.id.ph_harmony_badge,
+                    android.graphics.Color.parseColor(reading.harmonyColorHex)
+                )
+            } catch (_: Exception) {
+            }
+            views.setTextViewText(R.id.ph_sect_badge, reading.sectBadge)
+
+            views.setTextViewText(R.id.ph_meaning, reading.meaningText)
+            views.setTextViewText(R.id.ph_best_for, reading.bestForText)
+            views.setTextViewText(R.id.ph_avoid, reading.avoidText)
 
             views.setTextViewText(R.id.ph_next1_time, pState.next1TimeStr)
             views.setTextViewText(R.id.ph_next1_name, CosmicWidgetHelper.CHALDEAN_ORDER[pState.next1Idx])
@@ -1354,7 +1529,11 @@ class PlanetaryHoursWidgetProvider : AppWidgetProvider() {
 
             views.setOnClickPendingIntent(
                 R.id.ph_widget_root,
-                CosmicWidgetHelper.getLaunchPendingIntent(context)
+                CosmicWidgetHelper.getPlanetaryHoursLaunchPendingIntent(context)
+            )
+            views.setOnClickPendingIntent(
+                R.id.ph_refresh_btn,
+                CosmicWidgetHelper.getRefreshPendingIntent(context, PlanetaryHoursWidgetProvider::class.java)
             )
             appWidgetManager.updateAppWidget(appWidgetId, views)
         }

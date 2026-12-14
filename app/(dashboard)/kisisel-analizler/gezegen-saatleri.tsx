@@ -1,6 +1,6 @@
 import SacredBackground from '@/components/SacredBackground';
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Keyboard, LayoutAnimation, UIManager, Platform, Switch, Modal, NativeModules } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator, TouchableOpacity, TextInput, Keyboard, LayoutAnimation, UIManager, Platform, Switch, Modal, NativeModules, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 // @ts-ignore
@@ -298,7 +298,7 @@ export default function GezegenSaatleriScreen() {
     const initLocation = async () => {
       try {
         const savedWidget = await AsyncStorage.getItem('@show_planetary_widget');
-        if (savedWidget === 'true') setShowWidget(true);
+        setShowWidget(savedWidget !== 'false');
         const sQuiet = await AsyncStorage.getItem('@quiet_hours');
         if (sQuiet) setQuietHours(sQuiet === 'true');
         const sAlarms = await AsyncStorage.getItem('@active_alarms');
@@ -1009,9 +1009,9 @@ export default function GezegenSaatleriScreen() {
           </View>
 
           <View style={styles.widgetToggleContainer}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.widgetToggleTitle}>Ana Sayfada Göster</Text>
-              <Text style={styles.widgetToggleDesc}>O anki gezegen saatini ana ekranda widget olarak gösterir.</Text>
+            <View style={{ flex: 1, paddingRight: 10 }}>
+              <Text style={styles.widgetToggleTitle}>Uygulama Ana Sayfasında Göster</Text>
+              <Text style={styles.widgetToggleDesc}>O anki gezegen saatinin kadim gündüz/gece hükmünü uygulama ana sayfasında canlı widget kartı olarak gösterir.</Text>
             </View>
             <Switch
               value={showWidget}
@@ -1023,6 +1023,41 @@ export default function GezegenSaatleriScreen() {
               thumbColor={showWidget ? '#fff' : '#ccc'}
             />
           </View>
+
+          {Platform.OS === 'android' && (
+            <TouchableOpacity
+              style={styles.widgetToggleContainer}
+              onPress={async () => {
+                try {
+                  if (NativeModules.CosmicWidgetModule?.pinWidgetToHomeScreen) {
+                    const ok = await NativeModules.CosmicWidgetModule.pinWidgetToHomeScreen('planetary');
+                    if (!ok) {
+                      Alert.alert(
+                        'Manuel Ekleme',
+                        'Telefonunuzun ana ekranında boş bir yere basılı tutup "Widget\'lar -> 7LAYERS -> Kadim Gezegen Saati Rehberi" aracını sürükleyip bırakabilirsiniz.'
+                      );
+                    }
+                  } else {
+                    Alert.alert(
+                      'Bilgi',
+                      'Telefonunuzun ana ekranında boş bir yere basılı tutup "Widget\'lar -> 7LAYERS -> Kadim Gezegen Saati Rehberi" aracını ekleyebilirsiniz.'
+                    );
+                  }
+                } catch {
+                  Alert.alert(
+                    'Manuel Ekleme',
+                    'Ana ekranda boş bir yere basılı tutup "Widget\'lar -> 7LAYERS" menüsünden Gezegen Saati widget\'ını ekleyebilirsiniz.'
+                  );
+                }
+              }}
+            >
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <Text style={styles.widgetToggleTitle}>Telefon Ana Ekranına Widget Ekle</Text>
+                <Text style={styles.widgetToggleDesc}>Her saat değişiminde gündüz/gece hükmünü, eşref durumunu ve yapılacakları telefon ekranınızda gösterir.</Text>
+              </View>
+              <Ionicons name="add-circle-outline" size={26} color={COLORS.primary} />
+            </TouchableOpacity>
+          )}
 
           <TouchableOpacity style={styles.widgetToggleContainer} onPress={() => setShowSettingsModal(true)}>
             <View style={{ flex: 1 }}>

@@ -5,10 +5,10 @@
     android:layout_height="match_parent"
     android:background="@drawable/cosmic_widget_bg"
     android:orientation="vertical"
-    android:paddingHorizontal="10dp"
-    android:paddingVertical="8dp">
+    android:paddingHorizontal="9dp"
+    android:paddingVertical="7dp">
 
-    <!-- Header: Current Planetary Hour -->
+    <!-- 1. Top Header: Planet Symbol + Classical Name & Hour Slot + Remaining Time + Refresh -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -17,52 +17,54 @@
 
         <TextView
             android:id="@+id/ph_symbol"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
+            android:layout_width="28dp"
+            android:layout_height="28dp"
             android:background="@drawable/cosmic_pill_bg"
             android:gravity="center"
             android:includeFontPadding="false"
-            android:text="♀"
+            android:text="♃"
             android:textColor="#FFD700"
-            android:textSize="18sp"
+            android:textSize="16sp"
             android:textStyle="bold" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:layout_marginEnd="6dp"
+            android:layout_marginStart="7dp"
+            android:layout_marginEnd="5dp"
             android:layout_weight="1"
             android:orientation="vertical">
 
             <TextView
+                android:id="@+id/ph_header_badge"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="9sp"
-                android:autoSizeMinTextSize="7sp"
+                android:autoSizeMaxTextSize="8.5sp"
+                android:autoSizeMinTextSize="6.5sp"
                 android:autoSizeStepGranularity="0.5sp"
                 android:autoSizeTextType="uniform"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="7LAYERS • ANLIK GEZEGEN SAATİ"
+                android:text="7LAYERS • KADİM GEZEGEN SAATİ • İSTANBUL"
                 android:textColor="#D4AF37"
-                android:textSize="9sp"
+                android:textSize="8.5sp"
                 android:textStyle="bold" />
 
             <TextView
                 android:id="@+id/ph_current_name"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="13.5sp"
-                android:autoSizeMinTextSize="9.5sp"
+                android:autoSizeMaxTextSize="12.5sp"
+                android:autoSizeMinTextSize="9sp"
                 android:autoSizeStepGranularity="0.5sp"
                 android:autoSizeTextType="uniform"
                 android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="Venüs ♀ Saati Aktif"
+                android:text="Jüpiter (Müşteri) • Gündüz 1. Saat"
                 android:textColor="#FFFFFF"
-                android:textSize="13sp"
+                android:textSize="12sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
@@ -72,145 +74,253 @@
             android:layout_height="wrap_content"
             android:background="@drawable/cosmic_pill_bg"
             android:includeFontPadding="false"
-            android:paddingHorizontal="7dp"
+            android:paddingHorizontal="6dp"
             android:paddingVertical="3dp"
-            android:text="32 dk kaldı"
+            android:text="32 dk"
             android:textColor="#FDE68A"
-            android:textSize="10sp"
+            android:textSize="9.5sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ph_refresh_btn"
+            android:layout_width="23dp"
+            android:layout_height="23dp"
+            android:layout_marginStart="4dp"
+            android:background="@drawable/cosmic_inner_card_bg"
+            android:gravity="center"
+            android:includeFontPadding="false"
+            android:text="↻"
+            android:textColor="#FDE68A"
+            android:textSize="12sp"
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Current Hour Esoteric Meaning -->
-    <TextView
-        android:id="@+id/ph_meaning"
+    <!-- 2. Harmony (Gün x Saat İmtizacı) & Sect (Hayz / Gündüz-Gece) Strip -->
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:autoSizeMaxTextSize="11sp"
-        android:autoSizeMinTextSize="8.5sp"
-        android:autoSizeStepGranularity="0.5sp"
-        android:autoSizeTextType="uniform"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:maxLines="2"
-        android:text="Uyum, sevgi, estetik, sanat, barışma ve sosyal ilişkileri güçlendirmek için en elverişli kozmik saat."
-        android:textColor="#E5E7EB"
-        android:textSize="10.5sp" />
+        android:layout_marginTop="4dp"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
 
-    <!-- Bottom 3 Upcoming Hours Strip -->
+        <TextView
+            android:id="@+id/ph_harmony_badge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="3dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="9.5sp"
+            android:autoSizeMinTextSize="7.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/cosmic_inner_card_bg"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2.5dp"
+            android:text="✦ Tam Eşref Vakti (Öz Saat)"
+            android:textColor="#34D399"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ph_sect_badge"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="9.5sp"
+            android:autoSizeMinTextSize="7.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:background="@drawable/cosmic_inner_card_bg"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:paddingHorizontal="6dp"
+            android:paddingVertical="2.5dp"
+            android:text="☀ Gündüz Hayzında (Tam Güçte)"
+            android:textColor="#FDE68A"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 3. Active Diurnal / Nocturnal Classical Hour Meaning + Do / Avoid -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_marginTop="6dp"
+        android:layout_marginTop="4dp"
         android:layout_weight="1"
+        android:background="@drawable/cosmic_inner_card_bg"
+        android:gravity="center_vertical"
+        android:orientation="vertical"
+        android:paddingHorizontal="7dp"
+        android:paddingVertical="4dp">
+
+        <TextView
+            android:id="@+id/ph_meaning"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1.25"
+            android:autoSizeMaxTextSize="10.5sp"
+            android:autoSizeMinTextSize="7.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="2"
+            android:text="☀ Gündüz Hükmü: Müşteri kendi doğal gündüz ikliminde en cömert halindedir; iş, yatırım ve hukuki adımları bereketlendirir."
+            android:textColor="#E5E7EB"
+            android:textSize="9.5sp" />
+
+        <TextView
+            android:id="@+id/ph_best_for"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="1.5dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="10sp"
+            android:autoSizeMinTextSize="7.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="✓ Desteklenen: Finansal yatırım, hukuk, önemli randevular ve hayırlı açılışlar"
+            android:textColor="#34D399"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/ph_avoid"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="1dp"
+            android:layout_weight="1"
+            android:autoSizeMaxTextSize="10sp"
+            android:autoSizeMinTextSize="7.5sp"
+            android:autoSizeStepGranularity="0.5sp"
+            android:autoSizeTextType="uniform"
+            android:ellipsize="end"
+            android:gravity="center_vertical"
+            android:includeFontPadding="false"
+            android:maxLines="1"
+            android:text="✗ Kaçının: Savurganlık, detayı ihmal etmek, diyete veya kısıtlamaya başlamak"
+            android:textColor="#F87171"
+            android:textSize="9sp"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <!-- 4. Bottom 3 Upcoming Hours Strip -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
         android:baselineAligned="false"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginEnd="4dp"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="3dp"
             android:layout_weight="1"
             android:background="@drawable/cosmic_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp">
 
             <TextView
                 android:id="@+id/ph_next1_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="3dp"
                 android:includeFontPadding="false"
-                android:text="Sıradaki 1."
+                android:text="10:09"
                 android:textColor="#9CA3AF"
-                android:textSize="8.5sp" />
+                android:textSize="8sp" />
 
             <TextView
                 android:id="@+id/ph_next1_name"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="0.5sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="Merkür ☿"
+                android:text="Mars ♂"
                 android:textColor="#FDE68A"
-                android:textSize="10.5sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginHorizontal="2dp"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="1.5dp"
             android:layout_weight="1"
             android:background="@drawable/cosmic_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp">
 
             <TextView
                 android:id="@+id/ph_next2_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="3dp"
                 android:includeFontPadding="false"
-                android:text="Sıradaki 2."
+                android:text="11:00"
                 android:textColor="#9CA3AF"
-                android:textSize="8.5sp" />
+                android:textSize="8sp" />
 
             <TextView
                 android:id="@+id/ph_next2_name"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="0.5sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="Ay ☽"
+                android:text="Güneş ☉"
                 android:textColor="#FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="4dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="3dp"
             android:layout_weight="1"
             android:background="@drawable/cosmic_inner_card_bg"
             android:gravity="center"
-            android:orientation="vertical"
-            android:padding="4dp">
+            android:orientation="horizontal"
+            android:paddingHorizontal="4dp"
+            android:paddingVertical="3dp">
 
             <TextView
                 android:id="@+id/ph_next3_time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="3dp"
                 android:includeFontPadding="false"
-                android:text="Sıradaki 3."
+                android:text="11:51"
                 android:textColor="#9CA3AF"
-                android:textSize="8.5sp" />
+                android:textSize="8sp" />
 
             <TextView
                 android:id="@+id/ph_next3_name"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:autoSizeMaxTextSize="11sp"
-                android:autoSizeMinTextSize="8sp"
-                android:autoSizeStepGranularity="0.5sp"
-                android:autoSizeTextType="uniform"
-                android:gravity="center"
+                android:ellipsize="end"
                 android:includeFontPadding="false"
                 android:maxLines="1"
-                android:text="Satürn ♄"
+                android:text="Venüs ♀"
                 android:textColor="#FFFFFF"
-                android:textSize="10.5sp"
+                android:textSize="9sp"
                 android:textStyle="bold" />
         </LinearLayout>
     </LinearLayout>
