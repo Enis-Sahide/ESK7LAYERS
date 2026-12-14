@@ -30,6 +30,7 @@ const LESSON_CATEGORIES: LessonCategory[] = [
   { id: 'hermetizm', title: 'Hermetizm & İçsel Simya', icon: 'flame-outline', route: '/(dashboard)/kadim-dersler/hermetizm' },
   { id: 'tasavvuf', title: 'Tasavvuf İrfanı & 7 Mertebe', icon: 'moon-outline', route: '/(dashboard)/kadim-dersler/tasavvuf' },
   { id: 'tabletler', title: 'Kadim Tabletler & Yazıtlar', icon: 'document-text-outline', route: '/(dashboard)/kadim-dersler/tabletler' },
+  { id: 'ilm-i-kiyafet', title: 'İlm-i Kıyâfet, El & Beden Mizacı', icon: 'hand-left-outline', route: '/(dashboard)/kadim-dersler/ilm-i-kiyafet' },
 ];
 
 export default function LessonsHubScreen() {

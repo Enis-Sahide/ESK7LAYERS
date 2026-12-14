@@ -1,0 +1,403 @@
+import SacredBackground from '@/components/SacredBackground';
+import WebLockedAnalysisCard from '@/components/WebLockedAnalysisCard';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+  TextInput,
+  TouchableOpacity,
+  ActivityIndicator,
+} from 'react-native';
+import Svg, { Circle, Line } from 'react-native-svg';
+import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
+import { apiFetch } from '@/src/core/config';
+import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
+import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useBirthProfile } from '@/src/hooks/useBirthProfile';
+
+const INTENTIONS = [
+  { id: 'abundance', label: 'Bolluk & Rızık' },
+  { id: 'protection', label: 'Aura Kalkanı' },
+  { id: 'love_harmony', label: 'Kalp Uyumu' },
+  { id: 'wisdom_clarity', label: 'Sezgi & İlim' },
+  { id: 'healing_vitality', label: 'Şifa & Güç' },
+  { id: 'victory_career', label: 'Zafer & Kariyer' },
+] as const;
+
+export default function RuneTilsimScreen() {
+  const router = useRouter();
+  const { isLoggedIn, loading: accessLoading } = useAnalysisAccess('rune-talisman');
+  const birthProfile = useBirthProfile();
+  const profileAppliedRef = useRef(false);
+
+  const [fullName, setFullName] = useState('');
+  const [birthDate, setBirthDate] = useState('');
+  const [birthTime, setBirthTime] = useState('12:00');
+  const [birthCity, setBirthCity] = useState<any>(ASTRO_CITIES[0]);
+  const [cityQuery, setCityQuery] = useState(ASTRO_CITIES[0].name);
+  const [showCities, setShowCities] = useState(false);
+  const [intention, setIntention] = useState<string>('abundance');
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [result, setResult] = useState<any>(null);
+
+  useEffect(() => {
+    if (!birthProfile || profileAppliedRef.current) return;
+    if (birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
+    if (birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
+    if (birthProfile.birthCity) {
+      setBirthCity(birthProfile.birthCity);
+      setCityQuery(birthProfile.birthCity.name);
+    }
+    profileAppliedRef.current = true;
+  }, [birthProfile]);
+
+  const formatDate = (text: string) => {
+    const c = text.replace(/[^0-9]/g, '');
+    if (c.length > 6) return `${c.slice(0, 4)}-${c.slice(4, 6)}-${c.slice(6, 8)}`;
+    if (c.length > 4) return `${c.slice(0, 4)}-${c.slice(4)}`;
+    return c;
+  };
+
+  const formatTime = (text: string) => {
+    const c = text.replace(/[^0-9]/g, '');
+    if (c.length > 2) return `${c.slice(0, 2)}:${c.slice(2, 4)}`;
+    return c;
+  };
+
+  const handleAnalyze = async () => {
+    if (!fullName.trim() || birthDate.length < 10) {
+      setError('Lütfen Ad Soyad ve Doğum Tarihi (YYYY-AA-GG) bilgilerinizi girin.');
+      return;
+    }
+    setError(null);
+    setIsLoading(true);
+    try {
+      const res: any = await apiFetch('/api/astrology/rune-talisman', {
+        method: 'POST',
+        body: JSON.stringify({ fullName, birthDate, birthTime, birthCity, intention }),
+      });
+      if (res?.birthSolarRune) {
+        setResult(res);
+      } else {
+        setError(res?.error || 'Analiz hesaplanamadı.');
+      }
+    } catch (err: any) {
+      setError(err?.message || 'Bağlantı hatası oluştu.');
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const renderRune = (badge: string, r: any, showFull: boolean) => {
+    if (!r) return null;
+    return (
+      <View style={styles.card}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, marginBottom: 10 }}>
+          <View style={styles.symbolBox}>
+            <Text style={{ color: '#34D399', fontSize: 28, fontWeight: '800' }}>{r.symbol}</Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: '#34D399', fontSize: 10, fontWeight: '800' }}>{badge}</Text>
+            <Text style={{ color: '#fff', fontSize: 18, fontWeight: '900' }}>{r.name}</Text>
+            <Text style={{ color: '#9CA3AF', fontSize: 11 }}>{r.aettName}</Text>
+          </View>
+        </View>
+        <Text style={{ color: '#FDE68A', fontSize: 11.5, marginBottom: 8 }}>
+          Element: {r.element} • Taş: {r.stone}
+        </Text>
+        <Text style={styles.bodyText}>{r.meaning}</Text>
+        {showFull && !!r.usage && (
+          <View style={styles.subBox}>
+            <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
+              ✦ ŞİFA &amp; KULLANIM ALANI
+            </Text>
+            <Text style={styles.bodyText}>{r.usage}</Text>
+          </View>
+        )}
+      </View>
+    );
+  };
+
+  return (
+    <SacredBackground>
+      <View style={styles.header}>
+        <TouchableOpacity onPress={() => (result ? setResult(null) : router.back())} style={{ padding: 6 }}>
+          <Ionicons name="arrow-back" size={26} color="#D4AF37" />
+        </TouchableOpacity>
+        <Text style={styles.headerTitle}>Kişisel Rune &amp; Bindrune</Text>
+        <View style={{ width: 28 }} />
+      </View>
+
+      {accessLoading ? (
+        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+          <ActivityIndicator size="large" color="#D4AF37" />
+        </View>
+      ) : !isLoggedIn ? (
+        <ScrollView contentContainerStyle={styles.scroll}>
+          <View style={styles.card}>
+            <Text style={{ color: '#FDE68A', fontSize: 16, fontWeight: '900', marginBottom: 6 }}>
+              Öz Doğum Runenizi Görmek İçin Giriş Yapın
+            </Text>
+            <Text style={styles.bodyText}>
+              Doğum Runenizi ücretsiz önizlemek için hesabınıza giriş yapın.
+            </Text>
+            <TouchableOpacity style={[styles.submitBtn, { marginTop: 14 }]} onPress={() => router.push('/(auth)/login')}>
+              <Text style={styles.submitBtnText}>Ücretsiz Giriş Yap</Text>
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      ) : !result ? (
+        <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
+          <View style={styles.card}>
+            <Text style={{ color: '#FDE68A', fontSize: 14, fontWeight: '800', marginBottom: 10 }}>
+              Doğum Bilgileri &amp; Tılsım Niyeti
+            </Text>
+            <TextInput
+              style={styles.input}
+              placeholder="Ad Soyad"
+              placeholderTextColor="#6B7280"
+              value={fullName}
+              onChangeText={setFullName}
+            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TextInput
+                style={[styles.input, { flex: 1.4 }]}
+                placeholder="YYYY-AA-GG"
+                placeholderTextColor="#6B7280"
+                keyboardType="number-pad"
+                maxLength={10}
+                value={birthDate}
+                onChangeText={(t) => setBirthDate(formatDate(t))}
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="12:00"
+                placeholderTextColor="#6B7280"
+                keyboardType="number-pad"
+                maxLength={5}
+                value={birthTime}
+                onChangeText={(t) => setBirthTime(formatTime(t))}
+              />
+            </View>
+            <TextInput
+              style={styles.input}
+              placeholder="Doğum Şehri"
+              placeholderTextColor="#6B7280"
+              value={cityQuery}
+              onFocus={() => setShowCities(true)}
+              onChangeText={(t) => {
+                setCityQuery(t);
+                setShowCities(true);
+              }}
+            />
+            {showCities &&
+              ASTRO_CITIES.filter((c: any) => c.name.toLowerCase().includes(cityQuery.toLowerCase()))
+                .slice(0, 6)
+                .map((c: any) => (
+                  <TouchableOpacity
+                    key={`${c.name}-${c.lat}`}
+                    style={{ paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)' }}
+                    onPress={() => {
+                      setBirthCity(c);
+                      setCityQuery(c.name);
+                      setShowCities(false);
+                    }}
+                  >
+                    <Text style={{ color: '#fff', fontSize: 13 }}>{c.name}</Text>
+                  </TouchableOpacity>
+                ))}
+
+            <Text style={{ color: '#D4AF37', fontSize: 11, fontWeight: '800', marginTop: 6, marginBottom: 8 }}>
+              BİNDRUNE NİYET ODAĞI
+            </Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
+              {INTENTIONS.map((opt) => (
+                <TouchableOpacity
+                  key={opt.id}
+                  onPress={() => setIntention(opt.id)}
+                  style={[styles.intentBtn, intention === opt.id && styles.intentBtnActive]}
+                >
+                  <Text style={[styles.intentText, intention === opt.id && { color: '#34D399' }]}>
+                    {opt.label}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </View>
+
+            {error && <Text style={{ color: '#FB7185', fontSize: 12, marginBottom: 10 }}>{error}</Text>}
+            <TouchableOpacity style={styles.submitBtn} onPress={handleAnalyze} disabled={isLoading}>
+              {isLoading ? (
+                <ActivityIndicator color="#000" />
+              ) : (
+                <Text style={styles.submitBtnText}>Kişisel Rune &amp; Tılsımımı Hesapla</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+        </ScrollView>
+      ) : (
+        <ScrollView contentContainerStyle={styles.scroll}>
+          {result.isUnlocked && result.bindrune && (
+            <View style={[styles.card, { alignItems: 'center' }]}>
+              <Text style={{ color: '#34D399', fontSize: 10.5, fontWeight: '800' }}>
+                KİŞİSEL VEKTÖREL BİNDRUNE MÜHRÜNÜZ
+              </Text>
+              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '900', textAlign: 'center', marginTop: 3 }}>
+                {result.bindrune.title}
+              </Text>
+              <View style={styles.svgSealWrap}>
+                <Svg width={170} height={170} viewBox="0 0 200 200">
+                  <Circle
+                    cx="100"
+                    cy="100"
+                    r="88"
+                    stroke="rgba(212,175,55,0.35)"
+                    strokeWidth="1.5"
+                    fill="none"
+                  />
+                  {(result.bindrune.segments || []).map((seg: any, idx: number) => (
+                    <Line
+                      key={idx}
+                      x1={seg.x1}
+                      y1={seg.y1}
+                      x2={seg.x2}
+                      y2={seg.y2}
+                      stroke="#FDE68A"
+                      strokeWidth={idx === 0 ? '4.5' : '3.5'}
+                      strokeLinecap="round"
+                    />
+                  ))}
+                </Svg>
+              </View>
+              <Text style={{ color: '#FDE68A', fontSize: 13, fontWeight: '800', marginBottom: 8 }}>
+                {result.bindrune.formulaNames.join(' + ')}
+              </Text>
+              <Text style={styles.bodyText}>
+                {String(result.bindrune.consecrationGuide || '').replace(/\*\*/g, '')}
+              </Text>
+              <View style={[styles.subBox, { width: '100%' }]}>
+                <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
+                  UYGULAMA &amp; TAŞIMA REHBERİ
+                </Text>
+                <Text style={styles.bodyText}>{result.bindrune.carryingAdvice}</Text>
+              </View>
+            </View>
+          )}
+
+          {renderRune('1. ÖZ GÜNEŞ (DOĞUM) RUNENİZ', result.birthSolarRune, Boolean(result.isUnlocked))}
+
+          {result.isUnlocked ? (
+            <>
+              {renderRune('2. YÜKSELEN (SAAT & AURA) RUNENİZ', result.ascendantHourRune, true)}
+              {renderRune('3. RUHSAL AY (İÇ SEZGİ) RUNENİZ', result.soulLunarRune, true)}
+              {result.aettBalance && (
+                <View style={styles.card}>
+                  <Text style={{ color: '#FDE68A', fontSize: 15, fontWeight: '900', marginBottom: 6 }}>
+                    {result.aettBalance.dominantAettTitle}
+                  </Text>
+                  <Text style={{ color: '#9CA3AF', fontSize: 12, marginBottom: 6 }}>
+                    Freya: %{result.aettBalance.freyaPercent} • Heimdall: %{result.aettBalance.heimdallPercent} • Tyr: %{result.aettBalance.tyrPercent}
+                  </Text>
+                  <Text style={styles.bodyText}>{result.aettBalance.dominantAettSummary}</Text>
+                </View>
+              )}
+            </>
+          ) : (
+            <WebLockedAnalysisCard
+              analysisType="rune-talisman"
+              title="Kişisel Rune & Bindrune (Tam Rapor)"
+              description="Hedef niyetinize özel birleşik vektörel Bindrune çiziminizi, Yükselen ve Ay Runelerinizi, 3 Aett dağılımınızı ve PDF raporunu 24 saat sınırsız erişimle açın."
+            />
+          )}
+        </ScrollView>
+      )}
+    </SacredBackground>
+  );
+}
+
+const styles = StyleSheet.create({
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 58,
+    paddingHorizontal: 18,
+    paddingBottom: 12,
+  },
+  headerTitle: { color: '#D4AF37', fontSize: 17, fontWeight: '800' },
+  scroll: { padding: 18, paddingBottom: 48 },
+  card: {
+    backgroundColor: 'rgba(14,17,28,0.9)',
+    borderRadius: 16,
+    padding: 15,
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.28)',
+    marginBottom: 14,
+  },
+  symbolBox: {
+    width: 52,
+    height: 52,
+    borderRadius: 14,
+    backgroundColor: 'rgba(16,185,129,0.14)',
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.5)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  svgSealWrap: {
+    width: 184,
+    height: 184,
+    borderRadius: 92,
+    backgroundColor: '#0A0D16',
+    borderWidth: 1.5,
+    borderColor: 'rgba(212,175,55,0.55)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginVertical: 14,
+  },
+  input: {
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    color: '#fff',
+    fontSize: 13,
+    marginBottom: 10,
+  },
+  intentBtn: {
+    paddingVertical: 8,
+    paddingHorizontal: 11,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  intentBtnActive: {
+    backgroundColor: 'rgba(16,185,129,0.18)',
+    borderColor: '#34D399',
+  },
+  intentText: { color: '#9CA3AF', fontSize: 11.5, fontWeight: '700' },
+  submitBtn: {
+    backgroundColor: '#D4AF37',
+    borderRadius: 14,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
+  submitBtnText: { color: '#000', fontSize: 14, fontWeight: '900' },
+  bodyText: { color: '#E5E7EB', fontSize: 12.5, lineHeight: 18.5 },
+  subBox: {
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 10,
+    backgroundColor: 'rgba(16,185,129,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(16,185,129,0.25)',
+  },
+});

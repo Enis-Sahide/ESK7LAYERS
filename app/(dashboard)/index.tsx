@@ -2756,7 +2756,7 @@ export default function DashboardScreen() {
               {
                 key: 'dersler',
                 title: 'Kadim Dersler',
-                sub: '11 İlim & Sesli',
+                sub: '14 İlim & Sesli',
                 icon: 'book-outline' as const,
                 color: '#38BDF8',
                 onPress: () => router.push('/(dashboard)/kadim-dersler'),

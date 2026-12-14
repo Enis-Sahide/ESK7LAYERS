@@ -23,6 +23,7 @@ interface AnalysisTool {
   isAvailable: boolean;
   isWebExclusive?: boolean;
   isAdminOnly?: boolean;
+  strictAdminLab?: boolean;
   specialUnlockKey?: string;
 }
 
@@ -138,6 +139,33 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     color: '#EAB308',
     isAvailable: true,
   },
+  {
+    id: 'tarotarkana',
+    title: 'Tarot Doğum & Yaşam Arkanası',
+    description: '22 Büyük Arkana üzerinden Kişilik, Ruh, Gölge Sınavı ve Yıllık Döngü arketiplerinizi keşfedin.',
+    icon: 'albums-outline',
+    route: '/(dashboard)/kisisel-analizler/tarot-arkana',
+    color: '#EC4899',
+    isAvailable: true,
+  },
+  {
+    id: 'runetilsim',
+    title: 'Kişisel Rune & Bindrune',
+    description: 'Doğum anınızın Elder Futhark runelerini ve niyetinize özel vektörel Bindrune mührünüzü oluşturun.',
+    icon: 'diamond-outline',
+    route: '/(dashboard)/kisisel-analizler/rune-tilsim',
+    color: '#10B981',
+    isAvailable: true,
+  },
+  {
+    id: 'bedenmizacel',
+    title: 'Beden Mizacı & Kadim El Analizi',
+    description: 'İbn Sînâ 4 Mizaç dağılımınızı, interaktif İlm-i Kef 7 gezegen tepesi atlasını ve harita uyumunuzu inceleyin.',
+    icon: 'hand-left-outline',
+    route: '/(dashboard)/kisisel-analizler/beden-mizac-el',
+    color: '#F59E0B',
+    isAvailable: true,
+  },
 
   // 3. ÖZEL ANALİZ MODÜLLERİ (EN ALT SIRA)
   {
@@ -150,6 +178,16 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
     isAdminOnly: true,
     specialUnlockKey: 'daily-guide',
+  },
+  {
+    id: 'iliskisinastri',
+    title: 'İlişki & Ruhsal Kontrat (Sinastri)',
+    description: 'Astrolojik karmik bağlar, Human Design birleşik 9 merkez kimyası ve Numeroloji çakra tamamlamasıyla çift uyumu.',
+    icon: 'heart-circle-outline',
+    route: '/(dashboard)/kisisel-analizler/iliski-sinastri',
+    color: '#FB7185',
+    isAvailable: true,
+    specialUnlockKey: 'synastry',
   },
   {
     id: 'sembolkodlari',
@@ -192,6 +230,16 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
     isWebExclusive: true,
     specialUnlockKey: 'cosmic-matrix',
+  },
+  {
+    id: 'tekharita4katman',
+    title: 'Tek Harita 4 Katman & 7 Işın (Admin Lab)',
+    description: 'Halevi & Alice Bailey ekolü tek doğum çarkında 4 Âlem okuması, ezoterik yöneticilikler ve 7 Işın sentezi.',
+    icon: 'flask-outline',
+    route: '/(dashboard)/kisisel-analizler/tek-harita-4-katman',
+    color: '#818CF8',
+    isAvailable: true,
+    strictAdminLab: true,
   },
 ];
 
@@ -317,7 +365,7 @@ export default function AnalysisHubScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        {ANALYSIS_TOOLS.map((tool) => {
+        {ANALYSIS_TOOLS.filter((tool) => !tool.strictAdminLab || isAdmin).map((tool) => {
           const isSpecialLocked = Boolean(
             tool.specialUnlockKey && !isAllUnlocked && !unlockedTypes.includes(tool.specialUnlockKey)
           );

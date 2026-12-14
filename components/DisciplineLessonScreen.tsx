@@ -35,6 +35,7 @@ interface DisciplineLessonScreenProps {
   iconName: keyof typeof Ionicons.glyphMap;
   accentColor?: string;
   loadingLabel: string;
+  visualAtlas?: React.ReactNode;
   intros: {
     cirak: TierIntro;
     kalfa: TierIntro;
@@ -79,6 +80,7 @@ export default function DisciplineLessonScreen({
   iconName,
   accentColor = COLORS.primary,
   loadingLabel,
+  visualAtlas,
   intros,
 }: DisciplineLessonScreenProps) {
   const router = useRouter();
@@ -187,6 +189,8 @@ export default function DisciplineLessonScreen({
                 </View>
               )}
             </View>
+
+            {visualAtlas ? <View style={{ marginBottom: 14 }}>{visualAtlas}</View> : null}
 
             {activeKeys.length === 0 ? (
               <View style={styles.emptyCard}>

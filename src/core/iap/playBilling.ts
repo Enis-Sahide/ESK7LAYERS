@@ -174,6 +174,36 @@ export const PLAY_CATALOG: PlayCatalogItem[] = [
     durationLabel: '24 Saat Sınırsız',
   },
   {
+    sku: 'gp_analysis_tarot_arcana',
+    kind: 'inapp',
+    internalTarget: 'tarot-arcana',
+    analysisType: 'tarot-arcana',
+    title: 'Tarot Doğum & Yaşam Arkanası Analizi',
+    subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
+    defaultPriceTry: 333,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
+    sku: 'gp_analysis_rune_talisman',
+    kind: 'inapp',
+    internalTarget: 'rune-talisman',
+    analysisType: 'rune-talisman',
+    title: 'Kişisel Rune & Tılsım (Bindrune) Analizi',
+    subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
+    defaultPriceTry: 333,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
+    sku: 'gp_analysis_temperament_palmistry',
+    kind: 'inapp',
+    internalTarget: 'temperament-palmistry',
+    analysisType: 'temperament-palmistry',
+    title: 'Beden Mizacı & Kadim El Analizi',
+    subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
+    defaultPriceTry: 444,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
     sku: 'gp_analysis_astrology',
     kind: 'inapp',
     internalTarget: 'astrology',
@@ -211,6 +241,16 @@ export const PLAY_CATALOG: PlayCatalogItem[] = [
     title: 'Human Design Kapsamlı Yaşam Rehberi',
     subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
     defaultPriceTry: 555,
+    durationLabel: '24 Saat Sınırsız',
+  },
+  {
+    sku: 'gp_analysis_synastry',
+    kind: 'inapp',
+    internalTarget: 'synastry',
+    analysisType: 'synastry',
+    title: 'İlişki & Ruhsal Kontrat (Sinastri) Analizi',
+    subtitle: '24 saat boyunca sınırsız çift uyumu sorgulaması • Otomatik yenilenmez',
+    defaultPriceTry: 777,
     durationLabel: '24 Saat Sınırsız',
   },
   {
@@ -294,7 +334,15 @@ export function findPlayItemByTarget(targetRaw: string): PlayCatalogItem | null 
                 ? 'incarnation'
                 : clean === 'daily-guide'
                   ? 'daily-guide-1m'
-                  : clean;
+                  : clean === 'tarot_arcana' || clean === 'tarot-arkana'
+                    ? 'tarot-arcana'
+                    : clean === 'rune_talisman' || clean === 'rune-tilsim'
+                      ? 'rune-talisman'
+                      : clean === 'temperament_palmistry' || clean === 'beden-mizac-el'
+                        ? 'temperament-palmistry'
+                        : clean === 'sinastri' || clean === 'iliski-sinastri'
+                          ? 'synastry'
+                          : clean;
 
   return (
     PLAY_CATALOG.find(
