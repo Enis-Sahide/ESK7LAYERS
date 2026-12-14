@@ -367,14 +367,14 @@ export default function KabbalahAnalysisScreen() {
 
                 {[
                   {
-                    title: '1. Dört Âlem Haritası (Assiah • Yetzirah • Beriyah • Atzilut)',
-                    desc: 'Fiziksel yaşam alışkanlıklarınızdan duygusal hafızanıza, yüksek zihinsel tasarımınızdan saf birlik bilincinize uzanan 4 katman için ayrı görsel çark ve detaylı gezegen-ev yorumları.',
+                    title: '1. Dört Âlem İzdüşümü (Assiah • Yetzirah • Beriyah • Atzilut)',
+                    desc: 'Fiziksel yaşam alışkanlıklarınızdan duygusal hafızanıza (Ruach), yüksek zihinsel idrakinizden (Neshamah) saf birlik özünüze (Haya) uzanan 4 varoluş düzlemindeki detaylı gezegen-ev yorumları.',
                     color: '#FCD34D',
                     border: 'rgba(251,191,36,0.35)',
                   },
                   {
-                    title: '2. Kozmik Sıçrama Noktanız (Rezonans Katmanı)',
-                    desc: 'Kendi yapınızda hangi üst bilinç katmanları arasında doğuştan açık bir köprü bulunduğunun ve bunu yaşamda nasıl çalıştıracağınızın tespiti.',
+                    title: '2. Hayat Ağacı 3 Sütun Dengesi & Bilinç Köprünüz',
+                    desc: 'Haritanızdaki Merhamet, Biçim ve Orta Sütun ağırlıklarınız ile Malkuth’tan üst sefirota uzanan hangi bilinç köprüsünün doğuştan güçlü çalıştığının tespiti.',
                     color: '#D8B4FE',
                     border: 'rgba(192,132,252,0.35)',
                   },
@@ -510,14 +510,43 @@ export default function KabbalahAnalysisScreen() {
                 <Text style={styles.ascResult}>Yükselen Burç: <Text style={{fontWeight: 'bold', color: COLORS.primary}}>{chartData.assiah.ascendant.sign}</Text></Text>
               </View>
 
-              {/* Shortcut Level Banner */}
-              {kabbalahAnalysis && kabbalahAnalysis.shortcutLevel > 0 && (
+              {/* Tree of Life 3-Pillar & Consciousness Bridge Banner */}
+              {kabbalahAnalysis && (
                 <View style={styles.shortcutBanner}>
                   <View style={{flexDirection: 'row', alignItems: 'center', marginBottom: 8}}>
-                    <Ionicons name="flash" size={18} color="#FFCC00" style={{marginRight: 6}} />
-                    <Text style={styles.shortcutTitle}>Kozmik Kestirme Yolunuz (Shortcut)</Text>
+                    <Ionicons name="sparkles" size={18} color="#FFCC00" style={{marginRight: 6}} />
+                    <Text style={styles.shortcutTitle}>Hayat Ağacı Sütun Dengeniz & Bilinç Köprünüz</Text>
                   </View>
-                  <Text style={styles.shortcutText}>{kabbalahAnalysis.shortcutMessage}</Text>
+                  {kabbalahAnalysis.pillarBalance && (
+                    <View style={{flexDirection: 'row', justifyContent: 'space-between', gap: 6, marginBottom: 10}}>
+                      <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: 'rgba(251,191,36,0.28)'}}>
+                        <Text style={{color: '#FCD34D', fontSize: 10, fontWeight: '700'}}>Sağ • Merhamet</Text>
+                        <Text style={{color: '#FFF', fontSize: 14, fontWeight: '900', marginTop: 2}}>%{kabbalahAnalysis.pillarBalance.mercyPct}</Text>
+                      </View>
+                      <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: 'rgba(212,175,55,0.45)'}}>
+                        <Text style={{color: '#FDE68A', fontSize: 10, fontWeight: '700'}}>Orta • Bilinç</Text>
+                        <Text style={{color: '#FFF', fontSize: 14, fontWeight: '900', marginTop: 2}}>%{kabbalahAnalysis.pillarBalance.middlePct}</Text>
+                      </View>
+                      <View style={{flex: 1, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 8, borderWidth: 1, borderColor: 'rgba(192,132,252,0.28)'}}>
+                        <Text style={{color: '#D8B4FE', fontSize: 10, fontWeight: '700'}}>Sol • Biçim</Text>
+                        <Text style={{color: '#FFF', fontSize: 14, fontWeight: '900', marginTop: 2}}>%{kabbalahAnalysis.pillarBalance.severityPct}</Text>
+                      </View>
+                    </View>
+                  )}
+                  <Text style={styles.shortcutText}>
+                    {String(kabbalahAnalysis.shortcutMessage || '')
+                      .replace(/\*(?!\*)(.*?)\*(?!\*)/g, '$1')
+                      .split(/(\*\*.*?\*\*)/g)
+                      .map((part: string, idx: number) =>
+                        part.startsWith('**') && part.endsWith('**') ? (
+                          <Text key={idx} style={{ fontWeight: 'bold', color: '#FDE68A' }}>
+                            {part.slice(2, -2)}
+                          </Text>
+                        ) : (
+                          part
+                        )
+                      )}
+                  </Text>
                 </View>
               )}
 
@@ -548,16 +577,24 @@ export default function KabbalahAnalysisScreen() {
                     const wInfo = kabbalahAnalysis.worlds[idx];
                     return (
                       <View>
-                        <View style={styles.worldHeader}>
-                          <View>
+                        <View style={[styles.worldHeader, { alignItems: 'flex-start', flexWrap: 'wrap', gap: 8 }]}>
+                          <View style={{ flexShrink: 1 }}>
                             <Text style={styles.worldHebrew}>{wInfo.hebrewName}</Text>
                             <Text style={styles.worldTitle}>{wInfo.name} - {wInfo.title}</Text>
+                            {wInfo.soulLevel ? (
+                              <Text style={{ color: '#FDE68A', fontSize: 11, marginTop: 3 }}>
+                                Ruh Katmanı: {wInfo.soulLevel}
+                              </Text>
+                            ) : null}
                           </View>
                           <View style={styles.worldRulerBadge}>
                             <Text style={styles.worldRulerText}>{wInfo.naturalRuler}</Text>
                           </View>
                         </View>
                         <Text style={styles.worldDesc}>{wInfo.description}</Text>
+                        <Text style={[styles.worldDesc, { color: '#D1D5DB', fontSize: 11.5 }]}>
+                          Sefirot: {wInfo.sephirot} • Element: {wInfo.element}
+                        </Text>
                         <Text style={styles.worldThoth}>{wInfo.thothInfo}</Text>
                       </View>
                     );
