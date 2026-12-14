@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, getDayRulerSymbol } from '@/src/features/astrology/engine/PlanetaryHours';
+import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, getDayRulerSymbol, PLANET_DAY_GUIDELINES } from '@/src/features/astrology/engine/PlanetaryHours';
 import { COLORS, SIZES } from '@/src/theme';
 import { refreshAllAlarms, getAlarmRules, addAlarmRule, removeAlarmRule, updateAlarmRule, AlarmRule } from '@/src/utils/AlarmManager';
 
@@ -122,7 +122,7 @@ export default function GezegenSaatleriScreen() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [hoursData, setHoursData] = useState<{ dayHours: PlanetaryHour[], nightHours: PlanetaryHour[], sunrise: Date, sunset: Date } | null>(null);
+  const [hoursData, setHoursData] = useState<{ dayHours: PlanetaryHour[], nightHours: PlanetaryHour[], allHours?: PlanetaryHour[], sunrise: Date, sunset: Date } | null>(null);
   const [currentTime, setCurrentTime] = useState(new Date());
   const [expandedHour, setExpandedHour] = useState<string | null>(null);
   
@@ -159,31 +159,132 @@ export default function GezegenSaatleriScreen() {
   const [currentLocationName, setCurrentLocationName] = useState<string | null>(null);
   const [timezone, setTimezone] = useState<string | null>(null);
   const [selectedDate, setSelectedDate] = useState(new Date());
+  const [appointmentTime, setAppointmentTime] = useState<string>('');
+  const [futureModalVisible, setFutureModalVisible] = useState(false);
+  const [calendarMonth, setCalendarMonth] = useState(() => {
+    const now = new Date();
+    return new Date(now.getFullYear(), now.getMonth(), 1);
+  });
+  const [draftDate, setDraftDate] = useState<Date>(new Date());
+  const [draftHasTime, setDraftHasTime] = useState<boolean>(false);
+  const [draftHour, setDraftHour] = useState<number>(14);
+  const [draftMinute, setDraftMinute] = useState<number>(0);
   const [showWidget, setShowWidget] = useState(false);
   const [suggestions, setSuggestions] = useState<any[]>([]);
   const [showSuggestions, setShowSuggestions] = useState(false);
+
+  const isSameCalendarDay = (a: Date, b: Date) =>
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate();
+
+  const buildZonedDate = (year: number, monthIndex: number, day: number, hour: number, minute: number, tz?: string | null): Date => {
+    if (!tz) return new Date(year, monthIndex, day, hour, minute, 0, 0);
+    try {
+      const utcGuess = new Date(Date.UTC(year, monthIndex, day, hour, minute, 0, 0));
+      const parts = new Intl.DateTimeFormat('en-US', {
+        timeZone: tz,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).formatToParts(utcGuess);
+      const getPart = (type: string) => parseInt(parts.find((p) => p.type === type)?.value || '0', 10);
+      const h = getPart('hour') === 24 ? 0 : getPart('hour');
+      const asUtc = Date.UTC(getPart('year'), getPart('month') - 1, getPart('day'), h, getPart('minute'), 0, 0);
+      const diffMs = asUtc - utcGuess.getTime();
+      return new Date(utcGuess.getTime() - diffMs);
+    } catch {
+      return new Date(year, monthIndex, day, hour, minute, 0, 0);
+    }
+  };
+
+  const getQueryMoment = (baseDate: Date, timeStr: string, tz?: string | null): Date => {
+    if (timeStr && /^\d{2}:\d{2}$/.test(timeStr)) {
+      const [hh, mm] = timeStr.split(':').map(Number);
+      return buildZonedDate(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), hh, mm, tz);
+    }
+    const now = new Date();
+    if (isSameCalendarDay(baseDate, now)) {
+      return now;
+    }
+    return buildZonedDate(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate(), 12, 0, tz);
+  };
 
   const getNext7Days = () => {
     const days = [];
     const today = new Date();
     
-    let baseDate = new Date(today);
+    let baseDate = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 12, 0, 0, 0);
     if (currentCoords) {
       try {
         const todayHours = getPlanetaryHours(today, currentCoords.lat, currentCoords.lon);
-        baseDate = new Date(todayHours.sunrise);
+        const sr = new Date(todayHours.sunrise);
+        baseDate = new Date(sr.getFullYear(), sr.getMonth(), sr.getDate(), 12, 0, 0, 0);
       } catch (e) {}
     }
     
     for (let i = 0; i < 7; i++) {
-      const d = new Date(baseDate);
-      d.setDate(baseDate.getDate() + i);
+      const d = new Date(baseDate.getFullYear(), baseDate.getMonth(), baseDate.getDate() + i, 12, 0, 0, 0);
       days.push(d);
     }
     return days;
   };
 
   const datesList = getNext7Days();
+  const isIn7DayStrip = datesList.some((d) => isSameCalendarDay(d, selectedDate));
+  const isTodaySelected = datesList.length > 0 ? isSameCalendarDay(datesList[0], selectedDate) : isSameCalendarDay(selectedDate, new Date());
+
+  const shiftSelectedDay = (deltaDays: number) => {
+    setSelectedDate((prev) => new Date(prev.getFullYear(), prev.getMonth(), prev.getDate() + deltaDays, 12, 0, 0, 0));
+  };
+
+  const handleResetToToday = () => {
+    const base = datesList.length > 0 ? datesList[0] : new Date();
+    setSelectedDate(new Date(base));
+    setAppointmentTime('');
+  };
+
+  const openFutureModal = () => {
+    setDraftDate(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), selectedDate.getDate(), 12, 0, 0, 0));
+    setCalendarMonth(new Date(selectedDate.getFullYear(), selectedDate.getMonth(), 1));
+    if (appointmentTime && /^\d{2}:\d{2}$/.test(appointmentTime)) {
+      const [hh, mm] = appointmentTime.split(':').map(Number);
+      setDraftHasTime(true);
+      setDraftHour(hh);
+      setDraftMinute(mm);
+    } else {
+      setDraftHasTime(false);
+    }
+    setFutureModalVisible(true);
+  };
+
+  const applyFutureQuery = () => {
+    setSelectedDate(new Date(draftDate.getFullYear(), draftDate.getMonth(), draftDate.getDate(), 12, 0, 0, 0));
+    if (draftHasTime) {
+      setAppointmentTime(`${String(draftHour).padStart(2, '0')}:${String(draftMinute).padStart(2, '0')}`);
+    } else {
+      setAppointmentTime('');
+    }
+    setFutureModalVisible(false);
+  };
+
+  const getCalendarDaysGrid = (monthRef: Date): (Date | null)[] => {
+    const year = monthRef.getFullYear();
+    const month = monthRef.getMonth();
+    const firstDayOfMonth = new Date(year, month, 1);
+    // Monday = 0 ... Sunday = 6
+    const startOffset = (firstDayOfMonth.getDay() + 6) % 7;
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    const cells: (Date | null)[] = [];
+    for (let i = 0; i < startOffset; i++) cells.push(null);
+    for (let day = 1; day <= daysInMonth; day++) {
+      cells.push(new Date(year, month, day, 12, 0, 0, 0));
+    }
+    return cells;
+  };
 
   const loadRules = async () => {
     try {
@@ -229,16 +330,17 @@ export default function GezegenSaatleriScreen() {
     return () => clearInterval(timer);
   }, []);
 
-  // 2. Load Hours When Selected Date or Coordinates Change
+  // 2. Load Hours When Selected Date, Appointment Time, or Coordinates Change
   useEffect(() => {
     if (!currentCoords || !timezone) return;
-    loadHoursFromCoords(currentCoords.lat, currentCoords.lon, currentLocationName || cityInput, timezone, selectedDate);
+    const queryMoment = getQueryMoment(selectedDate, appointmentTime, timezone);
+    loadHoursFromCoords(currentCoords.lat, currentCoords.lon, currentLocationName || cityInput, timezone, queryMoment);
     
     // Top up alarms
     refreshAllAlarms(currentCoords.lat, currentCoords.lon, timezone).then(actives => {
       setActiveAlarms(actives);
     });
-  }, [selectedDate, currentCoords]);
+  }, [selectedDate, appointmentTime, currentCoords]);
 
   useEffect(() => {
     if (!cityInput.trim() || cityInput.trim().length < 3) {
@@ -283,6 +385,7 @@ export default function GezegenSaatleriScreen() {
       setHoursData({
         dayHours: data.hours.filter(h => h.isDay),
         nightHours: data.hours.filter(h => !h.isDay),
+        allHours: data.hours,
         sunrise: data.sunrise,
         sunset: data.sunset
       });
@@ -526,12 +629,33 @@ export default function GezegenSaatleriScreen() {
     }
   };
 
+  const appointmentMoment =
+    appointmentTime && /^\d{2}:\d{2}$/.test(appointmentTime)
+      ? getQueryMoment(selectedDate, appointmentTime, timezone)
+      : null;
+
+  const isAppointmentHour = (start: Date, end: Date) => {
+    if (!appointmentMoment) return false;
+    return appointmentMoment >= start && appointmentMoment < end;
+  };
+
+  const matchedAppointmentHour =
+    appointmentMoment && hoursData?.allHours
+      ? hoursData.allHours.find((h) => appointmentMoment >= h.startTime && appointmentMoment < h.endTime) || null
+      : null;
+
+  const matchedAppointmentInfo = matchedAppointmentHour ? getPlanetInfo(matchedAppointmentHour.planet) : null;
+  const matchedAppointmentGuideline = matchedAppointmentHour
+    ? PLANET_DAY_GUIDELINES[matchedAppointmentHour.planet]
+    : null;
+
   const renderHourList = (hours: PlanetaryHour[], title: string, isDayMode: boolean) => (
     <View style={styles.sectionContainer}>
       <Text style={styles.sectionTitle}>{title}</Text>
       {hours.map((hour, idx) => {
         const info = getPlanetInfo(hour.planet);
         const isActive = isCurrentHour(hour.startTime, hour.endTime);
+        const isMatched = isAppointmentHour(hour.startTime, hour.endTime);
         const id = `${isDayMode ? 'day' : 'night'}-${idx}`;
         const isExpanded = expandedHour === id;
 
@@ -545,7 +669,8 @@ export default function GezegenSaatleriScreen() {
             style={[
               styles.hourCard, 
               { borderLeftColor: info.color },
-              isActive && styles.activeHourCard
+              isActive && styles.activeHourCard,
+              isMatched && styles.matchedHourCard,
             ]}
           >
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
@@ -561,7 +686,12 @@ export default function GezegenSaatleriScreen() {
                 </Text>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-                {isActive && (
+                {isMatched && (
+                  <View style={styles.matchedBadge}>
+                    <Text style={styles.matchedBadgeText}>RANDEVU ({appointmentTime})</Text>
+                  </View>
+                )}
+                {isActive && !isMatched && (
                   <View style={styles.activeBadge}>
                     <Text style={styles.activeBadgeText}>ŞU AN</Text>
                   </View>
@@ -649,7 +779,7 @@ export default function GezegenSaatleriScreen() {
           
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateSelector}>
             {datesList.map((d, index) => {
-              const isSelected = d.getDate() === selectedDate.getDate() && d.getMonth() === selectedDate.getMonth();
+              const isSelected = isSameCalendarDay(d, selectedDate);
               const isToday = index === 0;
               const dateStr = d.toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' });
               const dayStr = d.toLocaleDateString('tr-TR', { weekday: 'short' });
@@ -668,6 +798,73 @@ export default function GezegenSaatleriScreen() {
               );
             })}
           </ScrollView>
+
+          <View style={styles.futureQueryBar}>
+            <TouchableOpacity style={styles.futureQueryBtn} onPress={openFutureModal}>
+              <Ionicons name="calendar-outline" size={16} color={COLORS.primary} />
+              <Text style={styles.futureQueryBtnText}>
+                {!isIn7DayStrip || appointmentTime ? 'Tarih / Randevu Saatini Değiştir' : 'İleri Tarih & Randevu Sorgula'}
+              </Text>
+            </TouchableOpacity>
+            {(!isTodaySelected || Boolean(appointmentTime)) && (
+              <TouchableOpacity style={styles.resetTodayBtn} onPress={handleResetToToday}>
+                <Ionicons name="refresh" size={14} color="#fff" />
+                <Text style={styles.resetTodayBtnText}>Bugün</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {!isIn7DayStrip && (
+            <View style={styles.customDateNavCard}>
+              <TouchableOpacity onPress={() => shiftSelectedDay(-1)} style={styles.customDateNavArrow}>
+                <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
+              <View style={{ alignItems: 'center', flex: 1 }}>
+                <Text style={styles.customDateNavLabel}>SEÇİLİ İLERİ / ÖZEL TARİH</Text>
+                <Text style={styles.customDateNavValue}>
+                  {selectedDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', weekday: 'long' })}
+                </Text>
+              </View>
+              <TouchableOpacity onPress={() => shiftSelectedDay(1)} style={styles.customDateNavArrow}>
+                <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
+              </TouchableOpacity>
+            </View>
+          )}
+
+          {matchedAppointmentHour && matchedAppointmentInfo && (
+            <View style={[styles.appointmentResultCard, { borderColor: matchedAppointmentInfo.color }]}>
+              <View style={styles.appointmentResultHeader}>
+                <View style={[styles.symbolContainer, { backgroundColor: matchedAppointmentInfo.color + '20', borderColor: matchedAppointmentInfo.color, marginRight: 12 }]}>
+                  <Text style={[styles.planetSymbol, { color: matchedAppointmentInfo.color }]}>{matchedAppointmentInfo.symbol}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.appointmentResultLabel}>SEÇİLEN RANDEVU GEZEGEN SAATİ</Text>
+                  <Text style={styles.appointmentResultTitle}>
+                    {selectedDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} • {appointmentTime} →{' '}
+                    <Text style={{ color: matchedAppointmentInfo.color }}>{matchedAppointmentInfo.name} Saati</Text>
+                  </Text>
+                  <Text style={styles.appointmentResultRange}>
+                    {matchedAppointmentHour.isDay ? 'Gündüz' : 'Gece'} {matchedAppointmentHour.index}. Saat ({formatTime(matchedAppointmentHour.startTime, timezone)} - {formatTime(matchedAppointmentHour.endTime, timezone)})
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => setAppointmentTime('')} style={{ padding: 4 }}>
+                  <Ionicons name="close-circle-outline" size={22} color={COLORS.textMuted} />
+                </TouchableOpacity>
+              </View>
+              {matchedAppointmentGuideline && (
+                <View style={{ marginTop: 10, gap: 8 }}>
+                  <View style={styles.appointmentGuideDo}>
+                    <Text style={styles.appointmentGuideDoTitle}>✓ BU SAATTE DESTEKLENENLER</Text>
+                    <Text style={styles.appointmentGuideText}>{matchedAppointmentGuideline.do}</Text>
+                  </View>
+                  <View style={styles.appointmentGuideAvoid}>
+                    <Text style={styles.appointmentGuideAvoidTitle}>✗ BU SAATTE KAÇINILMASI GEREKENLER</Text>
+                    <Text style={styles.appointmentGuideText}>{matchedAppointmentGuideline.avoid}</Text>
+                  </View>
+                </View>
+              )}
+            </View>
+          )}
 
           <View style={styles.infoBox}>
             <Ionicons name="information-circle-outline" size={20} color={COLORS.primary} style={{ marginRight: 8 }} />
@@ -1013,6 +1210,147 @@ export default function GezegenSaatleriScreen() {
             <TouchableOpacity style={styles.pickerCloseBtn} onPress={() => setCustomPickerVisible(false)}>
               <Text style={styles.pickerCloseBtnText}>İptal</Text>
             </TouchableOpacity>
+          </View>
+        </TouchableOpacity>
+      </Modal>
+
+      {/* İleri Tarih & Randevu Saati Sorgula Modal */}
+      <Modal visible={futureModalVisible} transparent animationType="slide" onRequestClose={() => setFutureModalVisible(false)}>
+        <TouchableOpacity style={styles.modalOverlay} activeOpacity={1} onPress={() => setFutureModalVisible(false)}>
+          <View style={[styles.modalContent, { maxHeight: '88%' }]} onStartShouldSetResponder={() => true}>
+            <View style={styles.modalHeaderRow}>
+              <Text style={styles.modalTitle}>İleri Tarih & Randevu Sorgula</Text>
+              <TouchableOpacity onPress={() => setFutureModalVisible(false)}>
+                <Ionicons name="close" size={24} color="#fff" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView showsVerticalScrollIndicator={false}>
+              {/* Month Navigation */}
+              <View style={styles.calHeaderRow}>
+                <TouchableOpacity
+                  style={styles.calNavBtn}
+                  onPress={() => setCalendarMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() - 1, 1))}
+                >
+                  <Ionicons name="chevron-back" size={20} color={COLORS.primary} />
+                </TouchableOpacity>
+                <Text style={styles.calMonthTitle}>
+                  {calendarMonth.toLocaleDateString('tr-TR', { month: 'long', year: 'numeric' })}
+                </Text>
+                <TouchableOpacity
+                  style={styles.calNavBtn}
+                  onPress={() => setCalendarMonth((prev) => new Date(prev.getFullYear(), prev.getMonth() + 1, 1))}
+                >
+                  <Ionicons name="chevron-forward" size={20} color={COLORS.primary} />
+                </TouchableOpacity>
+              </View>
+
+              {/* Weekday Headers */}
+              <View style={styles.calWeekRow}>
+                {['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'].map((wd) => (
+                  <Text key={wd} style={styles.calWeekdayText}>{wd}</Text>
+                ))}
+              </View>
+
+              {/* Calendar Days Grid */}
+              <View style={styles.calGrid}>
+                {getCalendarDaysGrid(calendarMonth).map((cell, idx) => {
+                  if (!cell) {
+                    return <View key={`empty-${idx}`} style={styles.calCell} />;
+                  }
+                  const isPicked = isSameCalendarDay(cell, draftDate);
+                  const isNowToday = isSameCalendarDay(cell, new Date());
+                  return (
+                    <TouchableOpacity
+                      key={cell.toISOString()}
+                      style={[
+                        styles.calCell,
+                        isNowToday && styles.calCellToday,
+                        isPicked && styles.calCellSelected,
+                      ]}
+                      onPress={() => setDraftDate(cell)}
+                    >
+                      <Text
+                        style={[
+                          styles.calCellText,
+                          isNowToday && { color: COLORS.primary, fontWeight: 'bold' },
+                          isPicked && styles.calCellTextSelected,
+                        ]}
+                      >
+                        {cell.getDate()}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              {/* Optional Appointment Time Section */}
+              <View style={styles.appointmentToggleBox}>
+                <View style={{ flex: 1, paddingRight: 10 }}>
+                  <Text style={styles.sectionSubTitle}>Randevu Saati Eşleştir (Opsiyonel)</Text>
+                  <Text style={styles.sectionDesc}>
+                    Belirli bir saat seçerseniz tam o dakikaya denk gelen gezegen saati vurgulanır.
+                  </Text>
+                </View>
+                <Switch
+                  value={draftHasTime}
+                  onValueChange={setDraftHasTime}
+                  trackColor={{ false: 'rgba(255,255,255,0.1)', true: COLORS.primary }}
+                  thumbColor={draftHasTime ? '#fff' : '#ccc'}
+                />
+              </View>
+
+              {draftHasTime && (
+                <View style={styles.timeStepperContainer}>
+                  <View style={styles.timeStepperCol}>
+                    <Text style={styles.timeStepperLabel}>SAAT</Text>
+                    <View style={styles.timeStepperControls}>
+                      <TouchableOpacity
+                        style={styles.timeStepBtn}
+                        onPress={() => setDraftHour((h) => (h + 23) % 24)}
+                      >
+                        <Ionicons name="remove" size={18} color={COLORS.primary} />
+                      </TouchableOpacity>
+                      <Text style={styles.timeStepValue}>{String(draftHour).padStart(2, '0')}</Text>
+                      <TouchableOpacity
+                        style={styles.timeStepBtn}
+                        onPress={() => setDraftHour((h) => (h + 1) % 24)}
+                      >
+                        <Ionicons name="add" size={18} color={COLORS.primary} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+
+                  <Text style={styles.timeColon}>:</Text>
+
+                  <View style={styles.timeStepperCol}>
+                    <Text style={styles.timeStepperLabel}>DAKİKA</Text>
+                    <View style={styles.timeStepperControls}>
+                      <TouchableOpacity
+                        style={styles.timeStepBtn}
+                        onPress={() => setDraftMinute((m) => (m + 55) % 60)}
+                      >
+                        <Ionicons name="remove" size={18} color={COLORS.primary} />
+                      </TouchableOpacity>
+                      <Text style={styles.timeStepValue}>{String(draftMinute).padStart(2, '0')}</Text>
+                      <TouchableOpacity
+                        style={styles.timeStepBtn}
+                        onPress={() => setDraftMinute((m) => (m + 5) % 60)}
+                      >
+                        <Ionicons name="add" size={18} color={COLORS.primary} />
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                </View>
+              )}
+
+              <TouchableOpacity style={styles.modalSaveBtn} onPress={applyFutureQuery}>
+                <Text style={styles.modalSaveBtnText}>
+                  {draftDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })}
+                  {draftHasTime ? ` • ${String(draftHour).padStart(2, '0')}:${String(draftMinute).padStart(2, '0')}` : ''} Saatlerini Göster
+                </Text>
+              </TouchableOpacity>
+            </ScrollView>
           </View>
         </TouchableOpacity>
       </Modal>
@@ -1547,5 +1885,261 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  matchedHourCard: {
+    backgroundColor: 'rgba(245, 158, 11, 0.18)',
+    borderColor: '#F59E0B',
+    borderLeftWidth: 6,
+  },
+  matchedBadge: {
+    backgroundColor: '#F59E0B',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+  matchedBadgeText: {
+    color: '#000',
+    fontSize: 10,
+    fontWeight: 'bold',
+  },
+  futureQueryBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    marginBottom: 16,
+  },
+  futureQueryBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 11,
+    paddingHorizontal: 14,
+    borderRadius: SIZES.radius,
+    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.4)',
+  },
+  futureQueryBtnText: {
+    color: COLORS.primary,
+    fontSize: 13,
+    fontWeight: 'bold',
+  },
+  resetTodayBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingVertical: 11,
+    paddingHorizontal: 12,
+    borderRadius: SIZES.radius,
+    backgroundColor: 'rgba(255,255,255,0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.18)',
+  },
+  resetTodayBtnText: {
+    color: '#fff',
+    fontSize: 12,
+    fontWeight: '600',
+  },
+  customDateNavCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    backgroundColor: 'rgba(212, 175, 55, 0.12)',
+    borderRadius: SIZES.radius,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.35)',
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    marginBottom: 16,
+  },
+  customDateNavArrow: {
+    padding: 6,
+  },
+  customDateNavLabel: {
+    color: COLORS.primary,
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 0.8,
+  },
+  customDateNavValue: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  appointmentResultCard: {
+    backgroundColor: 'rgba(15, 18, 30, 0.9)',
+    borderRadius: 14,
+    borderWidth: 1.5,
+    padding: 15,
+    marginBottom: 20,
+  },
+  appointmentResultHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  appointmentResultLabel: {
+    color: '#F59E0B',
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 0.8,
+  },
+  appointmentResultTitle: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: 'bold',
+    marginTop: 2,
+  },
+  appointmentResultRange: {
+    color: COLORS.textMuted,
+    fontSize: 12,
+    marginTop: 2,
+  },
+  appointmentGuideDo: {
+    backgroundColor: 'rgba(16, 185, 129, 0.08)',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(16, 185, 129, 0.25)',
+    padding: 10,
+  },
+  appointmentGuideDoTitle: {
+    color: '#34D399',
+    fontSize: 10,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  appointmentGuideAvoid: {
+    backgroundColor: 'rgba(244, 63, 94, 0.08)',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: 'rgba(244, 63, 94, 0.25)',
+    padding: 10,
+  },
+  appointmentGuideAvoidTitle: {
+    color: '#FB7185',
+    fontSize: 10,
+    fontWeight: 'bold',
+    marginBottom: 4,
+  },
+  appointmentGuideText: {
+    color: COLORS.text,
+    fontSize: 12,
+    lineHeight: 17,
+  },
+  calHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 12,
+  },
+  calNavBtn: {
+    padding: 8,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+  },
+  calMonthTitle: {
+    color: '#fff',
+    fontSize: 16,
+    fontWeight: 'bold',
+    textTransform: 'capitalize',
+  },
+  calWeekRow: {
+    flexDirection: 'row',
+    marginBottom: 6,
+  },
+  calWeekdayText: {
+    width: '14.28%',
+    textAlign: 'center',
+    color: COLORS.textMuted,
+    fontSize: 11,
+    fontWeight: 'bold',
+  },
+  calGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 16,
+  },
+  calCell: {
+    width: '14.28%',
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderRadius: 8,
+  },
+  calCellToday: {
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.5)',
+  },
+  calCellSelected: {
+    backgroundColor: COLORS.primary,
+  },
+  calCellText: {
+    color: '#fff',
+    fontSize: 14,
+  },
+  calCellTextSelected: {
+    color: '#000',
+    fontWeight: 'bold',
+  },
+  appointmentToggleBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    padding: 12,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.08)',
+    marginBottom: 12,
+  },
+  timeStepperContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 12,
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.25)',
+    marginBottom: 8,
+  },
+  timeStepperCol: {
+    alignItems: 'center',
+  },
+  timeStepperLabel: {
+    color: COLORS.textMuted,
+    fontSize: 10,
+    fontWeight: 'bold',
+    marginBottom: 6,
+  },
+  timeStepperControls: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+  },
+  timeStepBtn: {
+    width: 34,
+    height: 34,
+    borderRadius: 8,
+    backgroundColor: 'rgba(212, 175, 55, 0.15)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.35)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  timeStepValue: {
+    color: '#fff',
+    fontSize: 20,
+    fontWeight: 'bold',
+    minWidth: 34,
+    textAlign: 'center',
+  },
+  timeColon: {
+    color: COLORS.primary,
+    fontSize: 22,
+    fontWeight: 'bold',
+    marginTop: 14,
   },
 });
