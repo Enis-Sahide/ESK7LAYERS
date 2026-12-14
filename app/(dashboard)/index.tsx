@@ -2050,45 +2050,55 @@ export default function DashboardScreen() {
         
         {/* Üst Bilgi Başlığı */}
         <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.headerProfile}
-          onPress={() => router.push('/(dashboard)/profile')}
-          activeOpacity={0.7}
-        >
-          <Image source={require('@/assets/images/gold-logo.png')} style={styles.headerAvatar} />
-          <View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2 }}>
-              <Text style={styles.welcomeText}>Hoş Geldin, </Text>
-              <View style={styles.titleBadge}>
-                <Ionicons name="sparkles" size={10} color="#FFD700" style={{ marginRight: 3 }} />
-                <Text style={styles.titleBadgeText}>{userTitle}</Text>
-              </View>
-            </View>
-            <Text style={styles.nameText}>{userName}</Text>
-          </View>
-        </TouchableOpacity>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
           <TouchableOpacity
-            style={{
-              width: 38,
-              height: 38,
-              borderRadius: 19,
-              backgroundColor: 'rgba(212,175,55,0.10)',
-              borderWidth: 1,
-              borderColor: 'rgba(212,175,55,0.32)',
-              justifyContent: 'center',
-              alignItems: 'center',
-            }}
-            onPress={() => setShowWidgetModal(true)}
-            activeOpacity={0.75}
+            style={styles.headerProfile}
+            onPress={() => router.push('/(dashboard)/profile')}
+            activeOpacity={0.7}
           >
-            <Ionicons name="options-outline" size={18} color="#FDE68A" />
+            <Image source={require('@/assets/images/gold-logo.png')} style={styles.headerAvatar} />
+            <View style={{ flex: 1, minWidth: 0 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2, flexWrap: 'nowrap' }}>
+                <Text style={styles.welcomeText} numberOfLines={1}>
+                  Hoş Geldin,{' '}
+                </Text>
+                <View style={[styles.titleBadge, { flexShrink: 1 }]}>
+                  <Ionicons name="sparkles" size={10} color="#FFD700" style={{ marginRight: 3 }} />
+                  <Text style={styles.titleBadgeText} numberOfLines={1}>
+                    {userTitle}
+                  </Text>
+                </View>
+              </View>
+              <Text
+                style={styles.nameText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+                minimumFontScale={0.75}
+                ellipsizeMode="tail"
+              >
+                {userName}
+              </Text>
+            </View>
           </TouchableOpacity>
-          {isLoggedIn && (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 0 }}>
             <TouchableOpacity
-              style={[
-                styles.headerMenuBtn,
-                {
+              style={{
+                width: 38,
+                height: 38,
+                borderRadius: 19,
+                backgroundColor: 'rgba(212,175,55,0.10)',
+                borderWidth: 1,
+                borderColor: 'rgba(212,175,55,0.32)',
+                justifyContent: 'center',
+                alignItems: 'center',
+              }}
+              onPress={() => setShowWidgetModal(true)}
+              activeOpacity={0.75}
+            >
+              <Ionicons name="options-outline" size={18} color="#FDE68A" />
+            </TouchableOpacity>
+            {isLoggedIn && (
+              <TouchableOpacity
+                style={{
                   position: 'relative',
                   width: 38,
                   height: 38,
@@ -2098,52 +2108,52 @@ export default function DashboardScreen() {
                   borderColor: unreadTotalCount > 0 ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.12)',
                   justifyContent: 'center',
                   alignItems: 'center',
-                },
-              ]}
-              onPress={() => {
-                setActiveAnnouncement(null);
-                setShowNotifModal(true);
-              }}
+                }}
+                onPress={() => {
+                  setActiveAnnouncement(null);
+                  setShowNotifModal(true);
+                }}
+                activeOpacity={0.75}
+              >
+                <Ionicons
+                  name={unreadTotalCount > 0 ? 'notifications' : 'notifications-outline'}
+                  size={19}
+                  color={unreadTotalCount > 0 ? '#FCD34D' : COLORS.primary}
+                />
+                {unreadTotalCount > 0 && (
+                  <View
+                    style={{
+                      position: 'absolute',
+                      top: -3,
+                      right: -3,
+                      minWidth: 17,
+                      height: 17,
+                      borderRadius: 9,
+                      backgroundColor: '#F59E0B',
+                      justifyContent: 'center',
+                      alignItems: 'center',
+                      paddingHorizontal: 4,
+                    }}
+                  >
+                    <Text style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}>
+                      {unreadTotalCount > 9 ? '9+' : unreadTotalCount}
+                    </Text>
+                  </View>
+                )}
+              </TouchableOpacity>
+            )}
+            <TouchableOpacity
+              style={styles.headerMenuBtn}
               activeOpacity={0.75}
+              onPress={() => {
+                setIsToolsExpanded(true);
+                setIsLessonsExpanded(false);
+              }}
             >
-              <Ionicons
-                name={unreadTotalCount > 0 ? 'notifications' : 'notifications-outline'}
-                size={19}
-                color={unreadTotalCount > 0 ? '#FCD34D' : COLORS.primary}
-              />
-              {unreadTotalCount > 0 && (
-                <View
-                  style={{
-                    position: 'absolute',
-                    top: -3,
-                    right: -3,
-                    minWidth: 17,
-                    height: 17,
-                    borderRadius: 9,
-                    backgroundColor: '#F59E0B',
-                    justifyContent: 'center',
-                    alignItems: 'center',
-                    paddingHorizontal: 4,
-                  }}
-                >
-                  <Text style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}>
-                    {unreadTotalCount > 9 ? '9+' : unreadTotalCount}
-                  </Text>
-                </View>
-              )}
+              <Ionicons name="ellipsis-vertical" size={21} color="#FDE68A" />
             </TouchableOpacity>
-          )}
-          <TouchableOpacity 
-            style={styles.headerMenuBtn} 
-            onPress={() => {
-              setIsToolsExpanded(true);
-              setIsLessonsExpanded(false);
-            }}
-          >
-            <Ionicons name="ellipsis-vertical" size={26} color={COLORS.text} />
-          </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
         {/* 1. BÖLÜM: 2x2 KOMPAKT GÜNÜN KOZMİK ÖZETİ */}
         <View style={{ marginBottom: 14 }}>
@@ -3659,30 +3669,36 @@ const styles = StyleSheet.create({
     paddingTop: 60,
   },
   header: {
+    width: '100%',
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 30,
+    gap: 8,
+    marginBottom: 26,
   },
   headerProfile: {
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 0,
     flexDirection: 'row',
     alignItems: 'center',
   },
   headerAvatar: {
-    width: 45,
-    height: 45,
-    borderRadius: 25,
-    marginRight: 15,
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    marginRight: 11,
+    flexShrink: 0,
     borderWidth: 1,
     borderColor: COLORS.primary,
   },
   welcomeText: {
     color: COLORS.primary,
     fontWeight: 'bold',
-    fontSize: 14,
+    fontSize: 13,
   },
   nameText: {
-    fontSize: 24,
+    fontSize: 19,
     fontWeight: 'bold',
     color: COLORS.text,
   },
@@ -3925,8 +3941,14 @@ const styles = StyleSheet.create({
     letterSpacing: 0.5,
   },
   headerMenuBtn: {
-    padding: 5,
-    marginLeft: 15,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(212,175,55,0.12)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.38)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   topMenuOverlay: {
     position: 'absolute',
@@ -3936,7 +3958,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     backgroundColor: 'rgba(0,0,0,0.5)',
     paddingTop: 90, 
-    paddingRight: 20,
+    paddingRight: 16,
     alignItems: 'flex-end',
     zIndex: 100,
   },
@@ -3945,7 +3967,7 @@ const styles = StyleSheet.create({
     borderRadius: SIZES.radius,
     borderWidth: 1,
     borderColor: 'rgba(212, 175, 55, 0.3)',
-    width: 280,
+    width: Math.min(280, width - 32),
     maxHeight: '85%',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 4 },
