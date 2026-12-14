@@ -63,7 +63,7 @@ const ASPECT_COLORS: Record<string, string> = {
 
 export default function KabbalahAnalysisScreen() {
   const router = useRouter();
-  const { isUnlocked } = useAnalysisAccess('kabbalah');
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('kabbalah');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -333,7 +333,86 @@ export default function KabbalahAnalysisScreen() {
             <View style={{ width: 28 }} />
           </View>
 
-          {!chartData ? (
+          {accessLoading ? (
+            <View style={{ paddingVertical: 80, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator size="large" color={COLORS.primary} />
+            </View>
+          ) : !isUnlocked ? (
+            <View style={{ marginTop: 12 }}>
+              <View style={{ marginBottom: 14 }}>
+                <WebLockedAnalysisCard
+                  title="Kabalistik 4 Âlem Analizi"
+                  analysisType="kabbalah"
+                />
+              </View>
+
+              <View
+                style={{
+                  backgroundColor: 'rgba(10, 12, 20, 0.88)',
+                  borderRadius: 18,
+                  borderWidth: 1,
+                  borderColor: 'rgba(212,175,55,0.4)',
+                  padding: 18,
+                }}
+              >
+                <Text style={{ color: '#FDE68A', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.8, marginBottom: 4 }}>
+                  RAPOR İÇERİĞİ & KEŞİF REHBERİ
+                </Text>
+                <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', marginBottom: 6 }}>
+                  Kabalistik 4 Âlem Analizinde Neler Var?
+                </Text>
+                <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18, marginBottom: 14 }}>
+                  Tek bir doğum haritasının ötesine geçerek varlığınızın Fiziksel, Ruhsal, Yüksek Zihinsel ve Saf Öz olmak üzere dört ayrı bilinç katmanında nasıl çalıştığını çözümler:
+                </Text>
+
+                {[
+                  {
+                    title: '1. Dört Âlem Haritası (Assiah • Yetzirah • Beriyah • Atzilut)',
+                    desc: 'Fiziksel yaşam alışkanlıklarınızdan duygusal hafızanıza, yüksek zihinsel tasarımınızdan saf birlik bilincinize uzanan 4 katman için ayrı görsel çark ve detaylı gezegen-ev yorumları.',
+                    color: '#FCD34D',
+                    border: 'rgba(251,191,36,0.35)',
+                  },
+                  {
+                    title: '2. Kozmik Sıçrama Noktanız (Rezonans Katmanı)',
+                    desc: 'Kendi yapınızda hangi üst bilinç katmanları arasında doğuştan açık bir köprü bulunduğunun ve bunu yaşamda nasıl çalıştıracağınızın tespiti.',
+                    color: '#D8B4FE',
+                    border: 'rgba(192,132,252,0.35)',
+                  },
+                  {
+                    title: '3. Saklı Potansiyel Kilitleri & İçsel Evrim',
+                    desc: 'Dışarıdan hemen görünmeyen saklı yetenekleriniz ile yaşam yolculuğunuzda evrildiğiniz içsel kimliğin sade ve anlaşılır analizi.',
+                    color: '#7DD3FC',
+                    border: 'rgba(56,189,248,0.35)',
+                  },
+                  {
+                    title: '4. 24 Saat Sınırsız Sorgulama & Web PDF İndirme',
+                    desc: 'Erişiminizi açtığınızda 24 saat boyunca hem kendiniz hem de yakınlarınız için sınırsız sorgulama yapabilir; aynı hesabınızla 7layers.tr üzerinden kapsamlı PDF dosyanızı indirebilirsiniz.',
+                    color: '#6EE7B7',
+                    border: 'rgba(16,185,129,0.35)',
+                  },
+                ].map((box, idx) => (
+                  <View
+                    key={idx}
+                    style={{
+                      backgroundColor: 'rgba(0,0,0,0.5)',
+                      borderRadius: 14,
+                      borderWidth: 1,
+                      borderColor: box.border,
+                      padding: 13,
+                      marginBottom: idx === 3 ? 0 : 10,
+                    }}
+                  >
+                    <Text style={{ color: box.color, fontSize: 12.5, fontWeight: '800', marginBottom: 4 }}>
+                      {box.title}
+                    </Text>
+                    <Text style={{ color: '#D1D5DB', fontSize: 12, lineHeight: 17.5 }}>
+                      {box.desc}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ) : !chartData ? (
             <View style={styles.formCard}>
               <Text style={styles.label}>Doğum Tarihi (YYYY-AA-GG)</Text>
               <TextInput 
