@@ -59,25 +59,42 @@ const DAY_CHAKRA_MAP: Record<number, { name: string, planet: string, chakraId: n
 const MarqueeText = ({ text }: { text: string }) => {
   const animatedValue = useRef(new Animated.Value(width)).current;
 
-  useEffect(() => {
-    const startAnimation = () => {
-      animatedValue.setValue(width);
-      Animated.timing(animatedValue, {
-        toValue: -1200, 
-        duration: 20000, 
-        easing: Easing.linear,
-        useNativeDriver: true,
-      }).start(() => {
-        setTimeout(startAnimation, 3000); 
-      });
-    };
+  useFocusEffect(
+    useCallback(() => {
+      let isActive = true;
+      let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
-    startAnimation();
-  }, [text]);
+      const startAnimation = () => {
+        if (!isActive) return;
+        animatedValue.setValue(width - 40);
+        Animated.timing(animatedValue, {
+          toValue: -1550,
+          duration: 22000,
+          easing: Easing.linear,
+          useNativeDriver: true,
+        }).start(({ finished }) => {
+          if (finished && isActive) {
+            retryTimer = setTimeout(startAnimation, 1500);
+          }
+        });
+      };
+
+      startAnimation();
+
+      return () => {
+        isActive = false;
+        if (retryTimer) clearTimeout(retryTimer);
+        animatedValue.stopAnimation();
+      };
+    }, [animatedValue, text])
+  );
 
   return (
     <View style={styles.marqueeContainer}>
-      <Animated.Text style={[styles.marqueeText, { transform: [{ translateX: animatedValue }] }]}>
+      <Animated.Text
+        numberOfLines={1}
+        style={[styles.marqueeText, { transform: [{ translateX: animatedValue }] }]}
+      >
         {text}
       </Animated.Text>
     </View>
@@ -2690,7 +2707,10 @@ export default function DashboardScreen() {
           })}
         </View>
 
-        <View style={{ height: 48 }} />
+        {/* Sadece Ana Sayfanın En Altına İnildiğinde Görünen Kayan Yazı */}
+        <MarqueeText text="Gerçek katman katmandır ve yapman gereken unuttuklarını hatırlayarak katmanları açmaktır. Hatırladıkça aydınlık artacak ve ışığın kaynağını bulacaksın..." />
+
+        <View style={{ height: 36 }} />
       </ScrollView>
 
       {/* Kozmik Widget Yöneticisi Modalı */}
@@ -3904,21 +3924,21 @@ const styles = StyleSheet.create({
     color: COLORS.textMuted,
   },
   marqueeContainer: {
-    position: 'absolute',
-    bottom: 40,
     width: '100%',
-    backgroundColor: 'rgba(15, 15, 25, 0.95)',
+    marginTop: 18,
+    backgroundColor: 'rgba(15, 15, 25, 0.92)',
     paddingVertical: 12,
-    borderTopWidth: 1,
-    borderTopColor: 'rgba(212, 175, 55, 0.4)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.38)',
     overflow: 'hidden',
   },
   marqueeText: {
     color: COLORS.primary,
     fontSize: 14,
     fontStyle: 'italic',
-    width: 2000,
-    letterSpacing: 1,
+    width: 2400,
+    letterSpacing: 0.8,
   },
   topButtonsContainer: {
     position: 'absolute',
