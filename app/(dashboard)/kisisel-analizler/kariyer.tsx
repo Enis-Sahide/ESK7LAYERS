@@ -36,7 +36,7 @@ const COLORS = {
 
 export default function KariyerAnaliziScreen() {
   const router = useRouter();
-  const { isUnlocked: isPurchasedOrAdmin } = useAnalysisAccess('career');
+  const { isUnlocked: isPurchasedOrAdmin, isLoggedIn, loading: accessLoading } = useAnalysisAccess('career');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = React.useRef(false);
 
@@ -226,7 +226,39 @@ export default function KariyerAnaliziScreen() {
             </View>
           )}
 
-          {!result ? (
+          {accessLoading ? (
+            <View style={{ paddingVertical: 80, alignItems: 'center', justifyContent: 'center' }}>
+              <ActivityIndicator size="large" color={COLORS.primary} />
+            </View>
+          ) : !isLoggedIn ? (
+            <BlurView intensity={28} tint="dark" style={styles.formCard}>
+              <View style={{ alignItems: 'center', marginBottom: 14 }}>
+                <View style={styles.headerBadge}>
+                  <Ionicons name="lock-closed-outline" size={22} color={COLORS.primary} />
+                </View>
+                <Text style={{ color: '#FDE68A', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.8, marginBottom: 4 }}>
+                  ÜCRETSİZ ÜYELERE ÖN ÖZET AÇIK
+                </Text>
+                <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800', textAlign: 'center', marginBottom: 6 }}>
+                  Kariyer, Bereket ve Ruhsal Çağrı Analizi
+                </Text>
+                <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18, textAlign: 'center' }}>
+                  Bu analiz ziyaretçilere kapalıdır. Ücretsiz giriş yaparak kişisel çalışma mizacınızı ve 1. baskın kariyer alanınızı ücretsiz görüntüleyebilir; tam erişimle tüm sektörleri ve ruhsal kariyer katmanını açabilirsiniz.
+                </Text>
+              </View>
+
+              <TouchableOpacity
+                style={styles.submitBtn}
+                onPress={() => router.push('/(auth)/login' as any)}
+                activeOpacity={0.85}
+              >
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <Ionicons name="log-in-outline" size={18} color="#000" />
+                  <Text style={styles.submitBtnText}>Ücretsiz Giriş Yap / Hesap Oluştur</Text>
+                </View>
+              </TouchableOpacity>
+            </BlurView>
+          ) : !result ? (
             <BlurView intensity={28} tint="dark" style={styles.formCard}>
               <Text style={styles.label}>Adınız ve Soyadınız</Text>
               <TextInput
@@ -414,21 +446,23 @@ export default function KariyerAnaliziScreen() {
                   {/* 2. En Güçlü Meslek Alanları (Top Sectors) */}
                   {(result.topSectors || result.topProfessions) && (result.topSectors || result.topProfessions).length > 0 ? (
                     <View style={styles.card}>
-                      <Text style={styles.cardTag}>ÖNE ÇIKAN MESLEKİ POTANSİYELLER</Text>
+                      <Text style={styles.cardTag}>
+                        {isEffectiveUnlocked ? 'ÖNE ÇIKAN MESLEKİ POTANSİYELLER' : '1. BASKIN ALAN (ÜCRETSİZ ÜYE ÖN ÖZETİ)'}
+                      </Text>
                       <Text style={styles.cardHeadline}>En Yüksek Uyumlu Kariyer Alanlarınız</Text>
-                      {(result.topSectors || result.topProfessions).slice(0, isEffectiveUnlocked ? 10 : 2).map((prof: any, idx: number) => (
+                      {(result.topSectors || result.topProfessions).slice(0, isEffectiveUnlocked ? 10 : 1).map((prof: any, idx: number) => (
                         <View key={`prof-${idx}`} style={styles.subCard}>
                           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                             <Text style={{ fontSize: 14.5, fontWeight: 'bold', color: '#FFF', flex: 1 }}>
                               {prof.title || prof.category}
                             </Text>
-                            {(prof.percentage || prof.fitScore || prof.matchScore) ? (
+                            {isEffectiveUnlocked && (prof.percentage || prof.fitScore || prof.matchScore) ? (
                               <View style={styles.scorePill}>
                                 <Text style={styles.scorePillText}>%{prof.percentage || prof.fitScore || prof.matchScore} Uyum</Text>
                               </View>
                             ) : null}
                           </View>
-                          {(prof.recommendedRoles || prof.specificRoles) ? (
+                          {isEffectiveUnlocked && (prof.recommendedRoles || prof.specificRoles) && (prof.recommendedRoles || prof.specificRoles).length > 0 ? (
                             <Text style={{ fontSize: 12.5, color: COLORS.primary, fontWeight: '600', marginBottom: 4 }}>
                               Önerilen Roller: {Array.isArray(prof.recommendedRoles || prof.specificRoles) ? (prof.recommendedRoles || prof.specificRoles).join(' • ') : (prof.recommendedRoles || prof.specificRoles)}
                             </Text>
@@ -493,7 +527,7 @@ export default function KariyerAnaliziScreen() {
                 </>
               ) : (
                 /* Ruhsal & Drakonik Kariyer Katmanı */
-                result.soulCareer ? (
+                isEffectiveUnlocked && result.soulCareer ? (
                   <View style={styles.card}>
                     <Text style={[styles.cardTag, { color: '#C084FC' }]}>DRAKONİK RUH HARİTASI & İLAHİ ÇAĞRI</Text>
                     <Text style={styles.cardHeadline}>
@@ -548,7 +582,21 @@ export default function KariyerAnaliziScreen() {
                       </TouchableOpacity>
                     ) : null}
                   </View>
-                ) : null
+                ) : (
+                  <TouchableOpacity
+                    style={styles.lockedBanner}
+                    activeOpacity={0.85}
+                    onPress={() => showAnalysisLockedAlert('Ruhsal Kariyer Katmanı Kilitli', 'career')}
+                  >
+                    <Ionicons name="lock-closed" size={26} color={COLORS.gold} style={{ marginBottom: 8 }} />
+                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginBottom: 6 }}>
+                      Ruhsal Çağrı & Drakonik Kariyer Katmanı Tam Erişime Özeldir
+                    </Text>
+                    <Text style={{ fontSize: 12.5, color: '#D1D5DB', textAlign: 'center', lineHeight: 18 }}>
+                      24 saatlik tam erişimi açarak hem Maddi Dünya hem de Ruhsal Çağrı kariyer katmanlarınızın tamamını sınırsız inceleyebilirsiniz.
+                    </Text>
+                  </TouchableOpacity>
+                )
               )}
             </View>
           )}
