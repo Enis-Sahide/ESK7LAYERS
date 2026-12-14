@@ -71,7 +71,7 @@ export default function KabbalahAnalysisScreen() {
     if (isUnlocked) {
       setSelectedInterp(interp || null);
     } else {
-      showAnalysisLockedAlert("Kabalistik Analiz Kilitli");
+      showAnalysisLockedAlert("Kabalistik Analiz Kilitli", "kabbalah");
     }
   };
 

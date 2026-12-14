@@ -129,7 +129,7 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
   {
     id: 'kabalistik4alem',
     title: 'Kabalistik 4 Alem',
-    description: 'Sefirot Hayat Ağacındaki kadersel sıçrama noktalarınızı ve 4 alem dengenizi bulun.',
+    description: 'Hayat Ağacı 3 Sütun dengenizi ve varlığınızın dört bilinç âlemindeki izdüşümlerini keşfedin.',
     icon: 'git-network-outline',
     route: '/(dashboard)/kisisel-analizler/kabalistik-4-alem',
     color: '#D4AF37',

@@ -286,9 +286,15 @@ export function findPlayItemByTarget(targetRaw: string): PlayCatalogItem | null 
         ? 'human-design'
         : clean === 'cosmic_matrix'
           ? 'cosmic-matrix'
-          : clean === 'daily-guide'
-            ? 'daily-guide-1m'
-            : clean;
+          : clean === 'symbol_codes' || clean === 'sembol-kodlari' || clean === 'sembolkodlari'
+            ? 'symbol-codes'
+            : clean === 'numeroloji'
+              ? 'numerology'
+              : clean === 'karmic'
+                ? 'incarnation'
+                : clean === 'daily-guide'
+                  ? 'daily-guide-1m'
+                  : clean;
 
   return (
     PLAY_CATALOG.find(
