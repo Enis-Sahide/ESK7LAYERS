@@ -29,6 +29,7 @@ const LESSON_CATEGORIES: LessonCategory[] = [
   { id: 'yoga', title: 'Yoga Asanaları', icon: 'fitness-outline', route: '/(dashboard)/kadim-dersler/yoga' },
   { id: 'hermetizm', title: 'Hermetizm & İçsel Simya', icon: 'flame-outline', route: '/(dashboard)/kadim-dersler/hermetizm' },
   { id: 'tasavvuf', title: 'Tasavvuf İrfanı & 7 Mertebe', icon: 'moon-outline', route: '/(dashboard)/kadim-dersler/tasavvuf' },
+  { id: 'tabletler', title: 'Kadim Tabletler', icon: 'document-text-outline', route: '/(dashboard)/kadim-dersler/tabletler', isUnderConstruction: true },
 ];
 
 export default function LessonsHubScreen() {
@@ -55,7 +56,10 @@ export default function LessonsHubScreen() {
       return;
     }
     if (cat.isUnderConstruction && !isAdmin) {
-      showAlert("Yapım Aşamasında", "Bu ders yapım aşamasındadır.");
+      showAlert(
+        "Hazırlık Aşamasında",
+        "Sümer, Babil ve Hermetik tablet çevirileri ile ders içerikleri hazırlanmaktadır; çok yakında eklenecektir."
+      );
       return;
     }
     router.push(cat.route as any);

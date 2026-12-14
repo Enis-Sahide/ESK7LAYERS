@@ -180,7 +180,14 @@ export default function DisciplineLessonScreen({
               <Text style={styles.introDesc}>{activeIntro.description}</Text>
             </View>
 
-            {activeKeys.map((key) => {
+            {activeKeys.length === 0 ? (
+              <View style={styles.emptyCard}>
+                <Text style={styles.emptyText}>
+                  Bu derecenin ders içerikleri hazırlanmaktadır; yakında eklenecektir.
+                </Text>
+              </View>
+            ) : (
+              activeKeys.map((key) => {
               const lesson = lessonsData?.[key];
               if (!lesson) return null;
               const isOpen = expandedKey === key;
@@ -245,7 +252,8 @@ export default function DisciplineLessonScreen({
                   )}
                 </View>
               );
-            })}
+              })
+            )}
           </>
         )}
         <View style={{ height: 50 }} />
@@ -346,6 +354,21 @@ const styles = StyleSheet.create({
     color: '#A1A1AA',
     textAlign: 'center',
     lineHeight: 19,
+  },
+  emptyCard: {
+    backgroundColor: 'rgba(12, 14, 22, 0.65)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 16,
+    padding: 22,
+    alignItems: 'center',
+  },
+  emptyText: {
+    fontSize: 13,
+    color: '#A1A1AA',
+    fontStyle: 'italic',
+    textAlign: 'center',
+    lineHeight: 20,
   },
   lessonCard: {
     backgroundColor: 'rgba(12, 14, 22, 0.82)',
