@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 // @ts-ignore
 import tzlookup from 'tz-lookup';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, getDayRulerSymbol, PLANET_DAY_GUIDELINES } from '@/src/features/astrology/engine/PlanetaryHours';
+import { getPlanetaryHours, getPlanetInfo, PlanetaryHour, getDayRulerSymbol, PLANET_DAY_GUIDELINES, PLANET_HOUR_GUIDELINES, getHourDayHarmony } from '@/src/features/astrology/engine/PlanetaryHours';
 import { COLORS, SIZES } from '@/src/theme';
 import { refreshAllAlarms, getAlarmRules, addAlarmRule, removeAlarmRule, updateAlarmRule, AlarmRule } from '@/src/utils/AlarmManager';
 
@@ -644,16 +644,30 @@ export default function GezegenSaatleriScreen() {
       ? hoursData.allHours.find((h) => appointmentMoment >= h.startTime && appointmentMoment < h.endTime) || null
       : null;
 
+  const astrologicalDayRef = hoursData?.sunrise ? new Date(hoursData.sunrise) : selectedDate;
+  const planetKeys = ['Sun', 'Moon', 'Mars', 'Mercury', 'Jupiter', 'Venus', 'Saturn'];
+  const currentPlanetKey = hoursData?.dayHours?.[0]?.planet || planetKeys[astrologicalDayRef.getDay()];
+  const dayGuideline = PLANET_DAY_GUIDELINES[currentPlanetKey];
+  const [dayGuideExpanded, setDayGuideExpanded] = useState(false);
+
   const matchedAppointmentInfo = matchedAppointmentHour ? getPlanetInfo(matchedAppointmentHour.planet) : null;
-  const matchedAppointmentGuideline = matchedAppointmentHour
-    ? PLANET_DAY_GUIDELINES[matchedAppointmentHour.planet]
+  const matchedAppointmentHourGuide = matchedAppointmentHour
+    ? PLANET_HOUR_GUIDELINES[matchedAppointmentHour.planet]
+    : null;
+  const matchedAppointmentHarmony = matchedAppointmentHour
+    ? getHourDayHarmony(currentPlanetKey, matchedAppointmentHour.planet, matchedAppointmentHour.isDay)
     : null;
 
   const renderHourList = (hours: PlanetaryHour[], title: string, isDayMode: boolean) => (
     <View style={styles.sectionContainer}>
-      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 15, paddingRight: 4 }}>
+        <Text style={[styles.sectionTitle, { marginBottom: 0 }]}>{title}</Text>
+        <Text style={{ color: COLORS.textMuted, fontSize: 11 }}>Detay için saate dokunun</Text>
+      </View>
       {hours.map((hour, idx) => {
         const info = getPlanetInfo(hour.planet);
+        const hourGuide = PLANET_HOUR_GUIDELINES[hour.planet];
+        const harmony = getHourDayHarmony(currentPlanetKey, hour.planet, isDayMode);
         const isActive = isCurrentHour(hour.startTime, hour.endTime);
         const isMatched = isAppointmentHour(hour.startTime, hour.endTime);
         const id = `${isDayMode ? 'day' : 'night'}-${idx}`;
@@ -674,18 +688,28 @@ export default function GezegenSaatleriScreen() {
             ]}
           >
             <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <View style={[styles.symbolContainer, { backgroundColor: info.color + '20', borderColor: info.color }]}>
-                <Text style={[styles.planetSymbol, { color: info.color }]}>{info.symbol}</Text>
-              </View>
-              <View style={styles.hourDetails}>
-                <Text style={styles.hourTime}>
-                  {formatTime(hour.startTime, timezone)} - {formatTime(hour.endTime, timezone)}
-                </Text>
-                <Text style={[styles.planetName, { color: info.color }]}>
-                  {hour.index}. Saat: {info.name}
-                </Text>
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <TouchableOpacity
+                activeOpacity={0.75}
+                onPress={() => toggleExpand(id)}
+                style={{ flex: 1, flexDirection: 'row', alignItems: 'center' }}
+              >
+                <View style={[styles.symbolContainer, { backgroundColor: info.color + '20', borderColor: info.color }]}>
+                  <Text style={[styles.planetSymbol, { color: info.color }]}>{info.symbol}</Text>
+                </View>
+                <View style={styles.hourDetails}>
+                  <Text style={styles.hourTime}>
+                    {formatTime(hour.startTime, timezone)} - {formatTime(hour.endTime, timezone)}
+                  </Text>
+                  <Text style={[styles.planetName, { color: info.color }]}>
+                    {hour.index}. Saat: {info.name} {hourGuide ? `(${hourGuide.classicalName})` : ''}
+                  </Text>
+                  <Text style={[styles.harmonyInlineBadge, { color: harmony.color }]} numberOfLines={1}>
+                    {harmony.badge}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
                 {isMatched && (
                   <View style={styles.matchedBadge}>
                     <Text style={styles.matchedBadgeText}>RANDEVU ({appointmentTime})</Text>
@@ -705,12 +729,54 @@ export default function GezegenSaatleriScreen() {
                 >
                   <Ionicons 
                     name={hasRule ? "notifications" : "notifications-outline"} 
-                    size={24} 
+                    size={22} 
                     color={hasRule ? COLORS.primary : COLORS.textMuted} 
+                  />
+                </TouchableOpacity>
+                <TouchableOpacity onPress={() => toggleExpand(id)} style={{ padding: 4 }}>
+                  <Ionicons
+                    name={isExpanded ? 'chevron-up' : 'chevron-down'}
+                    size={18}
+                    color={isExpanded ? COLORS.primary : COLORS.textMuted}
                   />
                 </TouchableOpacity>
               </View>
             </View>
+
+            {isExpanded && hourGuide && (
+              <View style={styles.expandedContent}>
+                <Text style={styles.expandedTitle}>{hourGuide.title}</Text>
+                <View style={styles.sectBadgeBox}>
+                  <Text style={styles.sectBadgeText}>{harmony.sectBadge}</Text>
+                </View>
+
+                <View style={[styles.hourDetailBlock, isDayMode ? styles.hourDetailDayBlock : styles.hourDetailNightBlock]}>
+                  <Text style={[styles.hourDetailHeading, { color: isDayMode ? '#FBBF24' : '#A5B4FC' }]}>
+                    {isDayMode ? `☀ GÜNDÜZ HÜKMÜ (${hourGuide.name.toUpperCase()})` : `☾ GECE HÜKMÜ (${hourGuide.name.toUpperCase()})`}
+                  </Text>
+                  <Text style={styles.hourDetailBody}>
+                    {isDayMode ? hourGuide.dayMeaning : hourGuide.nightMeaning}
+                  </Text>
+                </View>
+
+                <View style={styles.hourDetailHarmonyBlock}>
+                  <Text style={[styles.hourDetailHeading, { color: harmony.color }]}>
+                    GÜN × SAAT İMTİZACI
+                  </Text>
+                  <Text style={styles.hourDetailBody}>{harmony.summary}</Text>
+                </View>
+
+                <View style={styles.appointmentGuideDo}>
+                  <Text style={styles.appointmentGuideDoTitle}>✓ BU SAATTE DESTEKLENEN İŞLER</Text>
+                  <Text style={styles.appointmentGuideText}>{hourGuide.bestFor}</Text>
+                </View>
+
+                <View style={[styles.appointmentGuideAvoid, { marginTop: 8 }]}>
+                  <Text style={styles.appointmentGuideAvoidTitle}>✗ BU SAATTE KAÇINILMASI GEREKENLER</Text>
+                  <Text style={styles.appointmentGuideText}>{hourGuide.avoid}</Text>
+                </View>
+              </View>
+            )}
           </View>
         );
       })}
@@ -831,7 +897,7 @@ export default function GezegenSaatleriScreen() {
             </View>
           )}
 
-          {matchedAppointmentHour && matchedAppointmentInfo && (
+          {matchedAppointmentHour && matchedAppointmentInfo && matchedAppointmentHourGuide && matchedAppointmentHarmony && (
             <View style={[styles.appointmentResultCard, { borderColor: matchedAppointmentInfo.color }]}>
               <View style={styles.appointmentResultHeader}>
                 <View style={[styles.symbolContainer, { backgroundColor: matchedAppointmentInfo.color + '20', borderColor: matchedAppointmentInfo.color, marginRight: 12 }]}>
@@ -841,7 +907,9 @@ export default function GezegenSaatleriScreen() {
                   <Text style={styles.appointmentResultLabel}>SEÇİLEN RANDEVU GEZEGEN SAATİ</Text>
                   <Text style={styles.appointmentResultTitle}>
                     {selectedDate.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' })} • {appointmentTime} →{' '}
-                    <Text style={{ color: matchedAppointmentInfo.color }}>{matchedAppointmentInfo.name} Saati</Text>
+                    <Text style={{ color: matchedAppointmentInfo.color }}>
+                      {matchedAppointmentHourGuide.name} ({matchedAppointmentHourGuide.classicalName}) Saati
+                    </Text>
                   </Text>
                   <Text style={styles.appointmentResultRange}>
                     {matchedAppointmentHour.isDay ? 'Gündüz' : 'Gece'} {matchedAppointmentHour.index}. Saat ({formatTime(matchedAppointmentHour.startTime, timezone)} - {formatTime(matchedAppointmentHour.endTime, timezone)})
@@ -851,19 +919,86 @@ export default function GezegenSaatleriScreen() {
                   <Ionicons name="close-circle-outline" size={22} color={COLORS.textMuted} />
                 </TouchableOpacity>
               </View>
-              {matchedAppointmentGuideline && (
-                <View style={{ marginTop: 10, gap: 8 }}>
+
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 10 }}>
+                <View style={[styles.sectBadgeBox, { borderColor: matchedAppointmentHarmony.color + '60', backgroundColor: matchedAppointmentHarmony.color + '18', marginBottom: 0 }]}>
+                  <Text style={[styles.sectBadgeText, { color: matchedAppointmentHarmony.color }]}>
+                    {matchedAppointmentHarmony.badge}
+                  </Text>
+                </View>
+                <View style={[styles.sectBadgeBox, { marginBottom: 0 }]}>
+                  <Text style={styles.sectBadgeText}>{matchedAppointmentHarmony.sectBadge}</Text>
+                </View>
+              </View>
+
+              <View style={{ marginTop: 10, gap: 8 }}>
+                <View style={[styles.hourDetailBlock, matchedAppointmentHour.isDay ? styles.hourDetailDayBlock : styles.hourDetailNightBlock]}>
+                  <Text style={[styles.hourDetailHeading, { color: matchedAppointmentHour.isDay ? '#FBBF24' : '#A5B4FC' }]}>
+                    {matchedAppointmentHour.isDay ? '☀ BU SAATİN GÜNDÜZ HÜKMÜ' : '☾ BU SAATİN GECE HÜKMÜ'}
+                  </Text>
+                  <Text style={styles.hourDetailBody}>
+                    {matchedAppointmentHour.isDay ? matchedAppointmentHourGuide.dayMeaning : matchedAppointmentHourGuide.nightMeaning}
+                  </Text>
+                </View>
+
+                <View style={styles.hourDetailHarmonyBlock}>
+                  <Text style={[styles.hourDetailHeading, { color: matchedAppointmentHarmony.color }]}>GÜN × SAAT İMTİZACI</Text>
+                  <Text style={styles.hourDetailBody}>{matchedAppointmentHarmony.summary}</Text>
+                </View>
+
+                <View style={styles.appointmentGuideDo}>
+                  <Text style={styles.appointmentGuideDoTitle}>✓ BU SAATTE DESTEKLENENLER</Text>
+                  <Text style={styles.appointmentGuideText}>{matchedAppointmentHourGuide.bestFor}</Text>
+                </View>
+                <View style={styles.appointmentGuideAvoid}>
+                  <Text style={styles.appointmentGuideAvoidTitle}>✗ BU SAATTE KAÇINILMASI GEREKENLER</Text>
+                  <Text style={styles.appointmentGuideText}>{matchedAppointmentHourGuide.avoid}</Text>
+                </View>
+              </View>
+            </View>
+          )}
+
+          {dayGuideline && (
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => {
+                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                setDayGuideExpanded((prev) => !prev);
+              }}
+              style={[styles.dayRulerCard, { borderColor: dayGuideline.color + '55' }]}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                <View style={[styles.symbolContainer, { backgroundColor: dayGuideline.color + '20', borderColor: dayGuideline.color, marginRight: 12 }]}>
+                  <Text style={[styles.planetSymbol, { color: dayGuideline.color }]}>{dayGuideline.symbol}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.dayRulerTitle}>
+                    {dayGuideline.name} ({dayGuideline.classicalName}) Günü Enerjisi
+                  </Text>
+                  <Text style={[styles.dayRulerSubtitle, { color: dayGuideline.color }]}>{dayGuideline.title}</Text>
+                  <Text style={styles.dayRulerMeta}>{dayGuideline.dayName} • {dayGuideline.temperament}</Text>
+                </View>
+                <Ionicons
+                  name={dayGuideExpanded ? 'chevron-up' : 'chevron-down'}
+                  size={20}
+                  color={COLORS.primary}
+                />
+              </View>
+
+              {dayGuideExpanded && (
+                <View style={{ marginTop: 12, gap: 8 }}>
+                  <Text style={styles.hourDetailBody}>{dayGuideline.overview}</Text>
                   <View style={styles.appointmentGuideDo}>
-                    <Text style={styles.appointmentGuideDoTitle}>✓ BU SAATTE DESTEKLENENLER</Text>
-                    <Text style={styles.appointmentGuideText}>{matchedAppointmentGuideline.do}</Text>
+                    <Text style={styles.appointmentGuideDoTitle}>✓ GÜNÜN GENELİNDE DESTEKLENENLER</Text>
+                    <Text style={styles.appointmentGuideText}>{dayGuideline.do}</Text>
                   </View>
                   <View style={styles.appointmentGuideAvoid}>
-                    <Text style={styles.appointmentGuideAvoidTitle}>✗ BU SAATTE KAÇINILMASI GEREKENLER</Text>
-                    <Text style={styles.appointmentGuideText}>{matchedAppointmentGuideline.avoid}</Text>
+                    <Text style={styles.appointmentGuideAvoidTitle}>✗ GÜNÜN GENELİNDE KAÇINILACAKLAR</Text>
+                    <Text style={styles.appointmentGuideText}>{dayGuideline.avoid}</Text>
                   </View>
                 </View>
               )}
-            </View>
+            </TouchableOpacity>
           )}
 
           <View style={styles.infoBox}>
@@ -2141,5 +2276,86 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: 'bold',
     marginTop: 14,
+  },
+  harmonyInlineBadge: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: 3,
+  },
+  expandedTitle: {
+    color: '#fff',
+    fontSize: 13,
+    fontWeight: 'bold',
+    marginBottom: 8,
+  },
+  sectBadgeBox: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 9,
+    paddingVertical: 4,
+    borderRadius: 6,
+    backgroundColor: 'rgba(255,255,255,0.06)',
+    borderWidth: 1,
+    borderColor: 'rgba(212, 175, 55, 0.3)',
+    marginBottom: 10,
+  },
+  sectBadgeText: {
+    color: COLORS.primary,
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  hourDetailBlock: {
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    marginBottom: 8,
+  },
+  hourDetailDayBlock: {
+    backgroundColor: 'rgba(245, 158, 11, 0.08)',
+    borderColor: 'rgba(245, 158, 11, 0.25)',
+  },
+  hourDetailNightBlock: {
+    backgroundColor: 'rgba(99, 102, 241, 0.09)',
+    borderColor: 'rgba(129, 140, 248, 0.28)',
+  },
+  hourDetailHarmonyBlock: {
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    backgroundColor: 'rgba(255, 255, 255, 0.04)',
+    borderColor: 'rgba(255, 255, 255, 0.12)',
+    marginBottom: 8,
+  },
+  hourDetailHeading: {
+    fontSize: 10,
+    fontWeight: 'bold',
+    letterSpacing: 0.5,
+    marginBottom: 4,
+  },
+  hourDetailBody: {
+    color: COLORS.text,
+    fontSize: 12,
+    lineHeight: 18,
+  },
+  dayRulerCard: {
+    backgroundColor: 'rgba(15, 18, 30, 0.85)',
+    borderRadius: 14,
+    borderWidth: 1,
+    padding: 14,
+    marginBottom: 16,
+  },
+  dayRulerTitle: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: 'bold',
+  },
+  dayRulerSubtitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  dayRulerMeta: {
+    color: COLORS.textMuted,
+    fontSize: 10,
+    marginTop: 2,
   },
 });
