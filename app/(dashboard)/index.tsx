@@ -2740,49 +2740,8 @@ export default function DashboardScreen() {
           );
         })()}
 
-        {/* 3. BÖLÜM: ÖNE ÇIKAN GÜNLÜK REHBER & HIZLI ERİŞİM MERKEZİ (2x3) */}
+        {/* HIZLI ERİŞİM MERKEZİ (2x3) */}
         <View style={{ marginBottom: 22 }}>
-          <TouchableOpacity
-            activeOpacity={0.82}
-            onPress={() => router.push('/(dashboard)/kisisel-analizler/gunluk-rehber' as any)}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              backgroundColor: 'rgba(212, 175, 55, 0.13)',
-              borderWidth: 1,
-              borderColor: 'rgba(212, 175, 55, 0.45)',
-              borderRadius: 18,
-              paddingVertical: 13,
-              paddingHorizontal: 14,
-              marginBottom: 12,
-            }}
-          >
-            <View
-              style={{
-                width: 40,
-                height: 40,
-                borderRadius: 12,
-                backgroundColor: 'rgba(212, 175, 55, 0.22)',
-                borderWidth: 1,
-                borderColor: 'rgba(212, 175, 55, 0.5)',
-                alignItems: 'center',
-                justifyContent: 'center',
-                marginRight: 12,
-              }}
-            >
-              <Ionicons name="sparkles" size={19} color="#FDE68A" />
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={{ color: '#FDE68A', fontSize: 13.5, fontWeight: '900' }} numberOfLines={1}>
-                Günlük Meditasyon Rehberi &amp; 4 Âlem
-              </Text>
-              <Text style={{ color: '#D1D5DB', fontSize: 11, marginTop: 2 }} numberOfLines={1}>
-                Kişisel Çakra Hz • Swara Nefes • Keldani Saatleri
-              </Text>
-            </View>
-            <Ionicons name="chevron-forward" size={18} color="#FDE68A" />
-          </TouchableOpacity>
-
           {/* 2x3 Hızlı Modül Izgarası */}
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
             {[
