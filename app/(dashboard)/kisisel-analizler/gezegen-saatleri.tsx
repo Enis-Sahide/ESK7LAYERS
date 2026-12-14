@@ -297,8 +297,8 @@ export default function GezegenSaatleriScreen() {
   useEffect(() => {
     const initLocation = async () => {
       try {
-        const savedWidget = await AsyncStorage.getItem('@show_planetary_widget');
-        setShowWidget(savedWidget !== 'false');
+        const savedWidget = await AsyncStorage.getItem('@app_home_planetary_card');
+        setShowWidget(savedWidget === 'true');
         const sQuiet = await AsyncStorage.getItem('@quiet_hours');
         if (sQuiet) setQuietHours(sQuiet === 'true');
         const sAlarms = await AsyncStorage.getItem('@active_alarms');
@@ -1010,14 +1010,14 @@ export default function GezegenSaatleriScreen() {
 
           <View style={styles.widgetToggleContainer}>
             <View style={{ flex: 1, paddingRight: 10 }}>
-              <Text style={styles.widgetToggleTitle}>Uygulama Ana Sayfasında Göster</Text>
-              <Text style={styles.widgetToggleDesc}>O anki gezegen saatinin kadim gündüz/gece hükmünü uygulama ana sayfasında canlı widget kartı olarak gösterir.</Text>
+              <Text style={styles.widgetToggleTitle}>Uygulama Ana Sayfasına Ekle</Text>
+              <Text style={styles.widgetToggleDesc}>Açtığınızda 7Layers uygulamasının kendi ana sayfasında Gezegen Saati kartını gösterir.</Text>
             </View>
             <Switch
               value={showWidget}
               onValueChange={async (val) => {
                 setShowWidget(val);
-                await AsyncStorage.setItem('@show_planetary_widget', val ? 'true' : 'false');
+                await AsyncStorage.setItem('@app_home_planetary_card', val ? 'true' : 'false');
               }}
               trackColor={{ false: 'rgba(255,255,255,0.1)', true: COLORS.primary }}
               thumbColor={showWidget ? '#fff' : '#ccc'}
@@ -1052,8 +1052,8 @@ export default function GezegenSaatleriScreen() {
               }}
             >
               <View style={{ flex: 1, paddingRight: 10 }}>
-                <Text style={styles.widgetToggleTitle}>Telefon Ana Ekranına Widget Ekle</Text>
-                <Text style={styles.widgetToggleDesc}>Her saat değişiminde gündüz/gece hükmünü, eşref durumunu ve yapılacakları telefon ekranınızda gösterir.</Text>
+                <Text style={styles.widgetToggleTitle}>Telefonun Ana Ekranına Widget Ekle</Text>
+                <Text style={styles.widgetToggleDesc}>Uygulamaya girmeden, telefonunuzun kendi ana ekranında her gezegen saatinin kadim açıklamasını canlı gösterir.</Text>
               </View>
               <Ionicons name="add-circle-outline" size={26} color={COLORS.primary} />
             </TouchableOpacity>
