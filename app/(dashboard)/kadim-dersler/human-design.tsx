@@ -4,7 +4,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -90,6 +90,7 @@ export default function HumanDesignCurriculumScreen() {
   const [activeTab, setActiveTab] = useState<'neofit' | 'adept' | 'master'>('neofit');
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
   const { hasAccess, isAdmin } = useProgress();
+  const { data: lessonsData } = useContent<Record<string, any>>('/api/content/lessons?discipline=human_design');
 
   const handleTabPress = (tab: 'neofit' | 'adept' | 'master') => {
     setActiveTab(tab);
@@ -147,6 +148,12 @@ export default function HumanDesignCurriculumScreen() {
               <Text style={styles.introText}>
                 Human Design sistemi seni "yeni birine" dönüştürmek için değil, <Text style={{fontWeight: 'bold', color: COLORS.primary}}>orijinal, saf genetik kodunu</Text> sana hatırlatmak için tasarlanmıştır.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['1_nedir', '1_tipler', '1_otorite'])}
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="1_nedir" isExpanded={expandedLesson === '1_nedir'} onToggle={() => handleToggle('1_nedir')} />
@@ -164,6 +171,12 @@ export default function HumanDesignCurriculumScreen() {
               <Text style={styles.introText}>
                 Çakra sisteminin daha gelişmiş bir versiyonu olan 9 Merkezli bedenimizde, <Text style={{fontWeight: 'bold', color: COLORS.primary}}>tanımlı (renkli)</Text> olan yerler sabit gücümüzü, <Text style={{fontWeight: 'bold', color: COLORS.primary}}>tanımsız (beyaz)</Text> yerler ise dış dünyadan en çok etkilendiğimiz (ve öğrendiğimiz) sınıflarımızı gösterir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['2_merkez_mantigi', '2_basinc_farkindalik', '2_motor_yon'])}
+                  label="2. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="2_merkez_mantigi" isExpanded={expandedLesson === '2_merkez_mantigi'} onToggle={() => handleToggle('2_merkez_mantigi')} />
@@ -181,6 +194,12 @@ export default function HumanDesignCurriculumScreen() {
               <Text style={styles.introText}>
                 Human Design haritasındaki 64 Kapı, insan DNA'sındaki <Text style={{fontWeight: 'bold', color: COLORS.primary}}>64 Kodon</Text> ile eşleşir. Artık evrensel enerjinin mekaniğini tüm detaylarıyla idrak etme vakti.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['3_kirmizi_siyah', '3_profiller', '3_kanallar', '3_64_kapilar_detay'])}
+                  label="3. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="3_kirmizi_siyah" isExpanded={expandedLesson === '3_kirmizi_siyah'} onToggle={() => handleToggle('3_kirmizi_siyah')} />

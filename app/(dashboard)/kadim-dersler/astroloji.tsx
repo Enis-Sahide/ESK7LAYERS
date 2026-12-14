@@ -5,7 +5,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -91,6 +91,7 @@ export default function AstrolojiCurriculumScreen() {
   const [activeTab, setActiveTab] = useState<'neofit' | 'adept' | 'master'>('neofit');
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
   const { hasAccess, isAdmin } = useProgress();
+  const { data: lessonsData } = useContent<Record<string, any>>('/api/content/lessons?discipline=astrology');
 
   const handleToggle = (key: string) => {
     LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -152,6 +153,12 @@ export default function AstrolojiCurriculumScreen() {
               <Text style={styles.introText}>
                 Sıradan insanların gördüğü dünyevi boyuttur. Beden sağlığı, para, iş, eş gibi fiziksel tezahürlerin okunmasını ve haritanın nasıl sentezleneceğini içerir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['1_nedir', '1_harita_nasil_okunur', '1_evler_katman1', '1_gezegenler'])}
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </View>
 
             <AccordionItem lessonKey="1_nedir" isExpanded={expandedLesson === '1_nedir'} onToggle={() => handleToggle('1_nedir')} />
@@ -169,6 +176,12 @@ export default function AstrolojiCurriculumScreen() {
               <Text style={styles.introText}>
                 Olayların arkasındaki "Neden?" sorusunu cevaplarız. Ruhun geçmiş yaşam borçları, içsel çatışmalar ve gölge arketiplerin okunduğu derin boyuttur.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['2_evler_katman2', '2_karmik_katman', '2_evler_katman3'])}
+                  label="2. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </View>
 
             <AccordionItem lessonKey="2_evler_katman2" isExpanded={expandedLesson === '2_evler_katman2'} onToggle={() => handleToggle('2_evler_katman2')} />
@@ -185,6 +198,12 @@ export default function AstrolojiCurriculumScreen() {
               <Text style={styles.introText}>
                 Ruhun dünyevi acılarından arınıp evrensel bilince ulaştığı en yüksek frekanstır. Sabit yıldızlar ve tekamül kodlarının şifrelerini içerir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['3_ezoterik_katman', '3_burclar_ezoterik', '3_harita_entegrasyonu'])}
+                  label="3. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </View>
 
             <AccordionItem lessonKey="3_ezoterik_katman" isExpanded={expandedLesson === '3_ezoterik_katman'} onToggle={() => handleToggle('3_ezoterik_katman')} />

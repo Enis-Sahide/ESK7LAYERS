@@ -16,7 +16,7 @@ import SacredBackground from '@/components/SacredBackground';
 import { useProgress } from '@/src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { COLORS } from '@/src/theme';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -178,6 +178,14 @@ export default function DisciplineLessonScreen({
               <Ionicons name={iconName} size={34} color={accentColor} style={{ marginBottom: 10 }} />
               <Text style={styles.introTitle}>{activeIntro.title}</Text>
               <Text style={styles.introDesc}>{activeIntro.description}</Text>
+              {activeKeys.length > 0 && (
+                <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                  <LessonAudioPlayer
+                    playlist={buildLessonsPlaylist(lessonsData, activeKeys)}
+                    label={`${activeTab === 'cirak' ? '1.' : activeTab === 'kalfa' ? '2.' : '3.'} Derecenin Tamamını Sesli Dinle`}
+                  />
+                </View>
+              )}
             </View>
 
             {activeKeys.length === 0 ? (

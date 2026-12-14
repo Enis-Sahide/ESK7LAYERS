@@ -90,6 +90,24 @@ export default function RuneCurriculumScreen() {
               <Text style={styles.introText}>
                 Kadim bilgelerin kayalara kazıdığı bu sırlar, yalnızca frekansı doğru okuyan gözlere fısıldar. 24 Elder Futhark sembolünün kozmik sırrını, elementlerini ve şifalarını keşfet.
               </Text>
+              {(runesData ?? []).length > 0 && (
+                <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                  <LessonAudioPlayer
+                    label="1. Derecenin Tamamını Sesli Dinle"
+                    playlist={(runesData ?? []).map((rune: any) => ({
+                      title: `${rune.name} (${rune.symbol})`,
+                      text: [
+                        `${rune.name} runesi.`,
+                        rune.meaning || '',
+                        rune.usage ? `Ritüel ve tılsım kullanımı: ${rune.usage}` : '',
+                        rune.ritual ? `Runenin mesajı: ${rune.ritual}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' '),
+                    }))}
+                  />
+                </View>
+              )}
             </BlurView>
 
             {(runesData ?? []).map((rune: any) => (
@@ -184,6 +202,23 @@ export default function RuneCurriculumScreen() {
               <Text style={styles.introText}>
                 Frekansların birbiriyle dansı, tek bir sembolün gücünü kozmik bir şifaya dönüştürür. Uyumlanmış semboller, niyetle birleştiğinde evrenin en güçlü tılsımlarını yaratır.
               </Text>
+              {(bindingsData ?? []).length > 0 && (
+                <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                  <LessonAudioPlayer
+                    label="2. Derecenin Tamamını Sesli Dinle"
+                    playlist={(bindingsData ?? []).map((binding: any) => ({
+                      title: binding.title || 'Rune Bağlaması',
+                      text: [
+                        binding.title || '',
+                        binding.description || '',
+                        binding.usageInstructions ? `Ritüel uygulaması: ${binding.usageInstructions}` : '',
+                      ]
+                        .filter(Boolean)
+                        .join(' '),
+                    }))}
+                  />
+                </View>
+              )}
             </BlurView>
 
             {(bindingsData ?? []).map((binding: any) => (

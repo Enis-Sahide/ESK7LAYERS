@@ -7,7 +7,7 @@ import { COLORS, SIZES } from '@/src/theme';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { API_BASE_URL } from '@/src/core/config';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -133,6 +133,7 @@ export default function AkupunkturScreen() {
   const { hasAccess, isAdmin } = useProgress();
   const [activeTab, setActiveTab] = useState<'cirak' | 'kalfa' | 'ustat'>('cirak');
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
+  const { data: lessonsData } = useContent<Record<string, any>>('/api/content/lessons?discipline=akupunktur');
 
   const handleTabPress = (tab: 'cirak' | 'kalfa' | 'ustat') => {
     if (tab === 'kalfa' && !(hasAccess('akupunktur_2') || isAdmin)) {
@@ -198,6 +199,10 @@ export default function AkupunkturScreen() {
 
         {activeTab === 'cirak' && (
           <View style={styles.tabContentContainer}>
+            <LessonAudioPlayer
+              playlist={buildLessonsPlaylist(lessonsData, ['1_temel_felsefe', '1_dil_teşhisi', '1_nabiz_teşhisi', '1_meridyen_anatomisi'])}
+              label="1. Derecenin Tamamını Sesli Dinle"
+            />
             <AccordionItem lessonKey="1_temel_felsefe" isExpanded={expandedLesson === '1_temel_felsefe'} onToggle={() => handleToggle('1_temel_felsefe')} />
             <AccordionItem lessonKey="1_dil_teşhisi" isExpanded={expandedLesson === '1_dil_teşhisi'} onToggle={() => handleToggle('1_dil_teşhisi')} />
             <AccordionItem lessonKey="1_nabiz_teşhisi" isExpanded={expandedLesson === '1_nabiz_teşhisi'} onToggle={() => handleToggle('1_nabiz_teşhisi')} />
@@ -207,6 +212,10 @@ export default function AkupunkturScreen() {
 
         {activeTab === 'kalfa' && (
           <View style={styles.tabContentContainer}>
+            <LessonAudioPlayer
+              playlist={buildLessonsPlaylist(lessonsData, ['2_yin_meridyenleri', '2_yang_meridyenleri', '2_olağanüstü_kanallar'])}
+              label="2. Derecenin Tamamını Sesli Dinle"
+            />
             <AccordionItem lessonKey="2_yin_meridyenleri" isExpanded={expandedLesson === '2_yin_meridyenleri'} onToggle={() => handleToggle('2_yin_meridyenleri')} />
             <AccordionItem lessonKey="2_yang_meridyenleri" isExpanded={expandedLesson === '2_yang_meridyenleri'} onToggle={() => handleToggle('2_yang_meridyenleri')} />
             <AccordionItem lessonKey="2_olağanüstü_kanallar" isExpanded={expandedLesson === '2_olağanüstü_kanallar'} onToggle={() => handleToggle('2_olağanüstü_kanallar')} />
@@ -215,6 +224,10 @@ export default function AkupunkturScreen() {
 
         {activeTab === 'ustat' && (
           <View style={styles.tabContentContainer}>
+            <LessonAudioPlayer
+              playlist={buildLessonsPlaylist(lessonsData, ['3_ozel_noktalar', '3_akupresur_formulleri', '3_meridyen_saatleri'])}
+              label="3. Derecenin Tamamını Sesli Dinle"
+            />
             <AccordionItem lessonKey="3_ozel_noktalar" isExpanded={expandedLesson === '3_ozel_noktalar'} onToggle={() => handleToggle('3_ozel_noktalar')} />
             <AccordionItem lessonKey="3_akupresur_formulleri" isExpanded={expandedLesson === '3_akupresur_formulleri'} onToggle={() => handleToggle('3_akupresur_formulleri')} />
             <AccordionItem lessonKey="3_meridyen_saatleri" isExpanded={expandedLesson === '3_meridyen_saatleri'} onToggle={() => handleToggle('3_meridyen_saatleri')} />

@@ -5,7 +5,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
 import { useRouter } from 'expo-router';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -269,6 +269,12 @@ export default function KabbalahCurriculumScreen() {
               <Text style={styles.introText}>
                 Kabbalah, aklın değil <Text style={{fontWeight: 'bold', color: COLORS.primary}}>evrensel ve ilahi olanın tek dilidir</Text>. Evrenin yaratılışını, kozmik düzeni ve insanın bu düzendeki rolünü anlatan kadim bir bilgeliktir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(kabbalahLessons, ciraklikKeys)}
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             {ciraklikKeys.map(key => (
@@ -292,6 +298,12 @@ export default function KabbalahCurriculumScreen() {
               <Text style={styles.introText}>
                 Pozitif varoluş, Kozmos Tanrıları ve niyetin gücü... Hayatınızı ve auranızı yönetmeyi öğrenerek, bir <Text style={{fontWeight: 'bold', color: COLORS.primary}}>Kozmos Tanrısı</Text> olarak yaratım sürecine aktif katılım vakti.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(kabbalahLessons, kalfalikKeys)}
+                  label="2. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             {kalfalikKeys.map(key => (

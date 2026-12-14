@@ -4,7 +4,7 @@ import { BlurView } from 'expo-blur';
 import { Ionicons } from '@expo/vector-icons';
 import { useProgress } from '../../../src/context/ProgressContext';
 import { useContent } from '@/src/core/content/useContent';
-import LessonAudioPlayer, { buildLessonSpeechText } from '@/components/LessonAudioPlayer';
+import LessonAudioPlayer, { buildLessonSpeechText, buildLessonsPlaylist } from '@/components/LessonAudioPlayer';
 
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) {
   UIManager.setLayoutAnimationEnabledExperimental(true);
@@ -136,6 +136,7 @@ export default function YogaCurriculumScreen() {
   const [activeTab, setActiveTab] = useState<'cirak' | 'kalfa' | 'ustat'>('cirak');
   const [expandedLesson, setExpandedLesson] = useState<string | null>(null);
   const { hasAccess, isAdmin } = useProgress();
+  const { data: lessonsData } = useContent<Record<string, any>>('/api/content/lessons?discipline=yoga');
 
   const handleTabPress = (tab: 'cirak' | 'kalfa' | 'ustat') => {
     if (tab === 'kalfa' && !(hasAccess('yoga_2') || isAdmin)) {
@@ -193,6 +194,12 @@ export default function YogaCurriculumScreen() {
               <Text style={styles.introText}>
                 <Text style={{fontWeight: 'bold', color: COLORS.primary}} font-medium>Yoga</Text> kelimesi, Sanskritçe <Text style={{fontWeight: 'bold', color: COLORS.primary}}>"Yuj"</Text> kökünden gelir ve <Text style={{fontWeight: 'bold', color: COLORS.primary}}>"Bütünleşmek/Birleşmek"</Text> anlamına gelir. Bireysel ruhun evrensel ruhla birleştiği, egonun eridiği yerdir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['1_ashtanga', '1_asana', '1_pranayama'])}
+                  label="1. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="1_ashtanga" isExpanded={expandedLesson === '1_ashtanga'} onToggle={() => handleToggle('1_ashtanga')} />
@@ -210,6 +217,12 @@ export default function YogaCurriculumScreen() {
               <Text style={styles.introText}>
                 Hatha Yoga kelimesindeki <Text style={{fontWeight: 'bold', color: COLORS.primary}}>"Ha" Güneşi, "Tha" Ayı</Text> temsil eder. Kalfa, nefes ile hareketi (<Text style={{fontWeight: 'bold', color: COLORS.primary}}>Vinyasa</Text>) mükemmel senkronize eden kişidir.
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['2_surya_namaskar', '2_nadi_vayu', '2_bandhalar'])}
+                  label="2. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="2_surya_namaskar" isExpanded={expandedLesson === '2_surya_namaskar'} onToggle={() => handleToggle('2_surya_namaskar')} />
@@ -227,6 +240,12 @@ export default function YogaCurriculumScreen() {
               <Text style={styles.introText}>
                 Üstat; illüzyon perdesini kaldıran, <Text style={{fontWeight: 'bold', color: COLORS.primary}}>Kundaliniyi</Text> uyandıran ve Samadhi'ye ulaşan ruhani kâşiftir. Tantrik felsefede Güneş ve Ay (Pingala ve Ida) <Text style={{fontWeight: 'bold', color: COLORS.primary}}>3. Gözde (Ajna) birleştiğinde dualite biter.</Text>
               </Text>
+              <View style={{ width: '100%', marginTop: 14, marginBottom: -12 }}>
+                <LessonAudioPlayer
+                  playlist={buildLessonsPlaylist(lessonsData, ['3_kundalini', '3_mudra_mantra', '3_samadhi'])}
+                  label="3. Derecenin Tamamını Sesli Dinle"
+                />
+              </View>
             </BlurView>
 
             <AccordionItem lessonKey="3_kundalini" isExpanded={expandedLesson === '3_kundalini'} onToggle={() => handleToggle('3_kundalini')} />
