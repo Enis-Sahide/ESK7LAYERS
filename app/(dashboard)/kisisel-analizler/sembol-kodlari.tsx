@@ -203,7 +203,7 @@ export default function SymbolCodesMobileScreen() {
         activeOpacity={0.75}
       >
         <Text style={{ color: '#D1D5DB', fontSize: 12.5, fontWeight: '700' }}>
-          Yararlanılan Kaynaklar ve Ekoller
+          7Layers Özel Sentezi & Rehberlik Notu
         </Text>
         <Ionicons
           name={showSources ? 'chevron-up' : 'chevron-down'}
@@ -214,7 +214,7 @@ export default function SymbolCodesMobileScreen() {
       {showSources && (
         <View style={{ marginTop: 10 }}>
           <Text style={styles.sourceItemText}>
-            Bu rehberdeki sembol ve sayı mesajları; Vedik astronomideki 27 Ay Durağı (Nakşatra) doğa arketipleri, Kaşgarlı Mahmud (Dîvânu Lugâti’t-Türk) ve Yusuf Has Hacib (Kutadgu Bilig) tarafından aktarılan 21 Mart ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi, 260 günlük Maya Kutsal Doğum Takvimi (Tzolk&apos;in), Batlamyus ve El-Birûnî&apos;nin astronomik gezegen saatleri sistemi, İhvân-ı Safâ risalelerindeki 7 gezegen sayı kareleri, Pisagor sayı ilkeleri, Antik Çin Lo Shu matrisi, Cheiro&apos;nun Kalde bileşik sembol tabletleri ve Klasik Batı Numerolojisi literatürü (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) bir arada sentezlenerek hazırlanmıştır.
+            Bu rehberdeki sembol, rehber hayvan ve eşzamanlılık mesajları; Doğu, Orta Asya, Mezoamerika ve Akdeniz kadim bilgelik geleneklerinin 7Layers&apos;a özgü çok katmanlı algoritmik senteziyle hazırlanmıştır. Kişisel farkındalık ve tefekkür yolculuğunuz için tasarlanmış özgün bir başucu sözlüğüdür.
           </Text>
         </View>
       )}
@@ -271,7 +271,7 @@ export default function SymbolCodesMobileScreen() {
                 1. Dört Kadim Gelenekten Rehber Erk Hayvanlarınız
               </Text>
               <Text style={styles.boxBodyText}>
-                Doğum anınızdaki gerçek Ay boylamına göre Vedik 27 Ay Durağı (Nakşatra Yoni) hayvanınız, 21 Mart bahar ekinoksu esaslı 12 Hayvanlı Kadim Türk Takvimi (Ongun) rehberiniz, 260 günlük Maya Kutsal Takvimi (Tzolk&apos;in Nagual) koruyucunuz ve Hermetik 7 Gezegen Elçiniz hesaplanır. Her birinin rüyada veya gün içinde karşınıza çıktığında hangi mesajı getirdiği ve gölge uyarısı açıklanır.
+                Doğu, Orta Asya, Mezoamerika ve Akdeniz kadim geleneklerinin kesişiminden doğan 4 kişisel rehber erk hayvanınız belirlenir. Her birinin rüyada veya gün içinde karşınıza çıktığında hangi mesajı getirdiği ve gölge uyarısı açıklanır.
               </Text>
             </View>
 
@@ -280,16 +280,16 @@ export default function SymbolCodesMobileScreen() {
                 2. Size Özel 6 Canlı Saat, Sayı & Sembol Sözlüğü
               </Text>
               <Text style={styles.boxBodyText}>
-                Öz adınız, soyadınız ve doğum tarihinizden yalnızca size ait 6 eşzamanlılık kodu hesaplanır: Onay & Doğru Yoldasın İşareti, Tekrarlayan Yaşam Sınavı Uyarısı, Kişisel Sınır & Alan Koruma Kodu, Saklı Yeteneği Uyandırma Çağrısı, Kalp–Mantık Uzlaşma Kodu ve Cheiro Kalde İki Basamaklı Özel Sembol İşaretiniz. Saatte veya plakada gördüğünüz an ne yapmanız gerektiğini söyler.
+                Öz adınız, soyadınız ve doğum verilerinizden yalnızca size ait 6 eşzamanlılık işareti çıkarılır: Onay & Doğru Yoldasın İşareti, Tekrarlayan Yaşam Sınavı Uyarısı, Kişisel Sınır & Alan Koruma Kodu, Saklı Yeteneği Uyandırma Çağrısı, Kalp–Mantık Uzlaşma Kodu ve Özel Kader Sembolünüz.
               </Text>
             </View>
 
             <View style={[styles.animalCard, { borderColor: 'rgba(45,212,191,0.35)' }]}>
               <Text style={{ color: '#5EEAD4', fontSize: 13, fontWeight: '800', marginBottom: 5 }}>
-                3. Doğum Dakikası Gökyüzü Nöbetçisi & Mesaj Kanalı
+                3. Doğum Anı Gökyüzü Nöbetçisi & Sezgisel Mesaj Kanalınız
               </Text>
               <Text style={styles.boxBodyText}>
-                Doğduğunuz şehrin gerçek astronomik gün doğumu ve batımı saatlerine göre o dakika gökyüzünde nöbette olan Keldani Gezegen Saati (Hora) elçiniz ve gündüz/gece doğumunuza göre Üst Benlik mesajlarının size en çok rüyalarla mı yoksa dışsal işaretlerle mi geldiği tespit edilir.
+                Doğduğunuz anın yerel göksel muhafızı ve içsel rehberliğin size doğal olarak en çok rüyalarla mı yoksa dış dünyadaki eşzamanlı karşılaşmalarla mı geldiği çözümlenir.
               </Text>
             </View>
 

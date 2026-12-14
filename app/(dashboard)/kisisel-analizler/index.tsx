@@ -404,7 +404,7 @@ export default function AnalysisHubScreen() {
                   </Text>
                 </View>
 
-                {/* HERKESE AÇIK KADİM BİLGELİK & METODOLOJİ MÜHRÜ TANITIM VİTRİNİ */}
+                {/* HERKESE AÇIK REHBER İÇERİĞİ & KAZANIM VİTRİNİ */}
                 <ScrollView
                   style={{
                     maxHeight: 280,
@@ -419,57 +419,57 @@ export default function AnalysisHubScreen() {
                   showsVerticalScrollIndicator={true}
                 >
                   <Text style={{ fontSize: 10, fontWeight: '900', color: '#D4AF37', marginBottom: 2 }}>
-                    ✨ KADİM BİLGELİK &amp; METODOLOJİ MÜHRÜ (HERKESE AÇIK BİLGİLENDİRME)
+                    ✨ REHBER İÇERİĞİ &amp; DENEYİM ÖZETİ
                   </Text>
                   <Text style={{ fontSize: 13, fontWeight: '900', color: '#FFF', marginBottom: 6 }}>
-                    Bu Analizin Ezoterik Değeri Nedir ve Nasıl Hesaplanır?
+                    Bu Rehber Size Neler Sunar?
                   </Text>
                   <Text style={{ fontSize: 11, color: '#D1D5DB', lineHeight: 16, marginBottom: 8 }}>
-                    7Layers Günlük Meditasyon Rehberi genel burç yorumu üretmez; gerçek astronomik veriyi kişiye özel 8 sütunlu bir Teürjik Astro-Simya ve Enerji Tıbbı Reçetesine dönüştüren 5 kadim disipline dayanır:
+                    7Layers Günlük Meditasyon Rehberi herkese aynı jenerik egzersizi önermez; doğum verileriniz ve bulunduğunuz konuma göre o güne özel kişisel pratik reçetenizi hazırlar:
                   </Text>
 
                   <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#FDE68A', marginBottom: 2 }}>
-                      1. Zîc 0°00&apos; Yevmü&apos;l-Kemâl (Tam Derece Zirve) Yasası
+                      1. Kişisel Aktif Günler &amp; Doğal Dinlenme Dengesi
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
-                      Gezegenlerin 24 saat içinde tam 0°00&apos; sıfır noktasında kesiştiği gerçek zirve günlerini yakalar. Tam açı olmayan günlerde gereksiz yükleme yaptırmaz ve bedeni 🌿 Doğal Akış (Sushumna) dinlenmesine alır.
+                      Hangi günlerde derin ruhsal çalışma yapmanız, hangi günlerde ise enerji bedeninizi yormadan 🌿 Doğal Akış dinlenmesinde kalmanız gerektiğini netleştirir.
                     </Text>
                   </View>
 
                   <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#C084FC', marginBottom: 2 }}>
-                      2. Kabalistik 4 Âlem Harita Taraması (Aylık &amp; Yıllık Takvim)
+                      2. Dört Bilinç Katmanında Aylık &amp; Yıllık Takvim
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
-                      1. Beden (Assiah / Tropikal), 2. Ruh (Yetzirah / Drakonik), 3. Zihin (Beriyah / 9. Harmonik) ve 4. Kudret (Atziluth / Güneş Merkezli Heliosentrik) haritalarınızı tarar; yılın hangi günü hangi haritanızın çalıştığını listeler.
+                      Beden, Ruh, Yüksek Zihin ve Öz İrade katmanlarınızdaki kişisel kırılma ve açılım günlerini hem aylık hem de yıllık takvim halinde tek ekranda listeler.
                     </Text>
                   </View>
 
                   <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#FBBF24', marginBottom: 2 }}>
-                      3. Astronomik Gezegen Saatleri (Hora) &amp; 7 Kraliyet Yıldızı
+                      3. Şehrinize Özel Altın Meditasyon Vakti
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
-                      Bulunduğunuz şehrin Güneş doğuş ve batış saatine göre 24 Keldani gezegen saatini hesaplar ve aktif çakranızla rezonansa giren Altın Meditasyon Saatini çıkarır.
+                      Bulunduğunuz şehre göre gün içindeki en yüksek rezonanslı zaman pencerelerini ve önemli göksel kavşak günlerini sizin için işaretler.
                     </Text>
                   </View>
 
                   <View style={{ backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 10, padding: 9, marginBottom: 6 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#38BDF8', marginBottom: 2 }}>
-                      4. 8 Sütunlu Simya Kilidi &amp; Canlı Seans Modu
+                      4. Canlı Frekans, Nefes &amp; Bütünsel Pratik Paketi
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#D1D5DB', lineHeight: 15 }}>
-                      Canlı Solfeggio Çakra Hz Ses Sentezleyicisi, Swara Yoga Nefes Sayacı, Topraklanma süresi, Mudra, Bija Mantra, Pusula Yönü, Kutsal Geometri, Doğal Taş ve Tütsü reçetesini birleştirir.
+                      Canlı Çakra Hz Ses Sentezleyicisi, interaktif Nefes Sayacı, Topraklanma süresi, Mudra, Yön, Doğal Taş ve Renk uyumlamasını bir arada sunar.
                     </Text>
                   </View>
 
                   <View style={{ backgroundColor: 'rgba(127,29,29,0.35)', borderRadius: 10, padding: 9, marginBottom: 4 }}>
                     <Text style={{ fontSize: 11, fontWeight: '900', color: '#FCA5A5', marginBottom: 2 }}>
-                      5. Bilinç Seviyesine Göre Güvenlik Yasası (4&apos;lü Çapraz Doğrulama &amp; Şevirat Ha-Kelim)
+                      5. Sinir Sistemini Koruyan Akıllı Seans Kalkanı
                     </Text>
                     <Text style={{ fontSize: 10.5, color: '#F3F4F6', lineHeight: 15 }}>
-                      Yalnızca nefes saniyesine bakmaz; 1) Akciğer/Kondisyon Adalet Filtresi (sporcu veya solunum hassasiyeti düzeltmesi), 2) Swara Burun Kanalı &amp; Zorlamasız Vagus/BOLT Nefes Eşiği, 3) Somatik Beden Zırhı (çene/mide gerilimi) ve 4) Ters Köşe Ruhsal Ego (Klipot) Testi ile gerçek bilinç katmanınızı doğrular. Stres yükündeyken 852/963 Hz üst çakra yüklemesini filtreleyip 🛡️ Beden &amp; Duygu Dengeleme Kalkanına alır; doğrulanmış saf gözlemci bilincinde ise ⚡ Üst Bilinç &amp; Sıçrama Modunu açar.
+                      O günkü stres ve yorgunluk durumunuza göre sizi yorabilecek aşırı yüklemeleri filtreler; ihtiyacınıza göre 🛡️ Dengeleme Kalkanı veya ⚡ Derinleşme Modunu önerir.
                     </Text>
                   </View>
                 </ScrollView>
@@ -507,7 +507,7 @@ export default function AnalysisHubScreen() {
                     activeOpacity={0.85}
                   >
                     <Text style={[styles.modalCloseBtnText, { color: '#FDE68A', fontSize: 11.5 }]}>
-                      Metodolojiyi Gör
+                      İçeriği İncele
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -668,6 +668,49 @@ export default function AnalysisHubScreen() {
               <Ionicons name="desktop-outline" size={28} color="#D4AF37" />
             </View>
             <Text style={styles.modalTitle}>{selectedWebTool?.title}</Text>
+            <ScrollView
+              style={{
+                maxHeight: 240,
+                width: '100%',
+                backgroundColor: 'rgba(212,175,55,0.08)',
+                borderWidth: 1,
+                borderColor: 'rgba(212,175,55,0.3)',
+                borderRadius: 12,
+                padding: 11,
+                marginBottom: 12,
+              }}
+              showsVerticalScrollIndicator={true}
+            >
+              <Text style={{ fontSize: 10, fontWeight: '900', color: '#FDE68A', marginBottom: 6 }}>
+                ✨ BU KAPSAMLI DOSYADA NELER VAR?
+              </Text>
+              {(selectedWebTool?.id === 'cosmic-matrix'
+                ? [
+                    '1. Dört Bilinç Katmanı: Beden, Ruh, Yüksek Zihin ve Öz İrade katmanlarında karşılaştırmalı varlık haritanız.',
+                    '2. Enerji Akış Yönü: Yeteneklerinizin içe mi yoksa dışa mı çalıştığının yargısız tespiti ve denge anahtarları.',
+                    '3. Çoklu Sistem Sentezi: Farklı kadim disiplinlerin tek bir bütünsel yaşam tablosunda çapraz doğrulaması.',
+                    '4. Türkçe PDF Raporu & 24 Saat Erişim: Web üzerinden indirilebilir PDF + yakınlarınız için sınırsız sorgulama.',
+                  ]
+                : [
+                    '1. Geçmiş Yaşam Arketipi: Ruhunuzun aşina olduğu eski roller, doğal yetenekler ve konfor alanı izleri.',
+                    '2. Karmik Düğümler: İlişkilerde ve seçimlerde tekrar eden sınavların kök nedeni ve dönüşüm adımları.',
+                    '3. Kozmik Köken & Yıldız İzleri: Doğum anınızdaki özel yıldız hizalanmaları ve ruhsal hafıza katmanınız.',
+                    '4. Yaşam Misyonu & Türkçe PDF: Gelecek evrim yönünüz + 24 saat boyunca yakınlarınız için sınırsız PDF raporu.',
+                  ]
+              ).map((item, idx) => (
+                <View
+                  key={idx}
+                  style={{
+                    backgroundColor: 'rgba(0,0,0,0.45)',
+                    borderRadius: 9,
+                    padding: 8,
+                    marginBottom: 5,
+                  }}
+                >
+                  <Text style={{ fontSize: 10.5, color: '#E5E7EB', lineHeight: 15 }}>{item}</Text>
+                </View>
+              ))}
+            </ScrollView>
             <Text style={styles.modalDesc}>
               Bu kapsamlı çok katmanlı PDF sentez raporu geniş ekran okuma deneyimi için <Text style={{ color: '#FDE68A', fontWeight: '700' }}>7Layers web platformunda</Text> görüntülenir ve indirilir.
               {Platform.OS === 'android'

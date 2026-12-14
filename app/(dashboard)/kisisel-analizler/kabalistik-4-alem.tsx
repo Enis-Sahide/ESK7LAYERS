@@ -445,10 +445,10 @@ export default function KabbalahAnalysisScreen() {
               {/* World Tabs */}
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.tabsScroll}>
                 {[
-                  { id: 'assiah', label: '1. Assiah', sub: 'Tropikal' },
-                  { id: 'yetzirah', label: '2. Yetzirah', sub: 'Drakonik' },
-                  { id: 'beriyah', label: '3. Beriyah', sub: '9. Harmonik' },
-                  { id: 'atzilut', label: '4. Atzilut', sub: 'Helyosentrik' }
+                  { id: 'assiah', label: '1. Assiah', sub: 'Beden Katmanı' },
+                  { id: 'yetzirah', label: '2. Yetzirah', sub: 'Ruh Hafızası' },
+                  { id: 'beriyah', label: '3. Beriyah', sub: 'Yüksek İdrak' },
+                  { id: 'atzilut', label: '4. Atzilut', sub: 'Saf Öz & Birlik' }
                 ].map((w) => (
                   <TouchableOpacity 
                     key={w.id} 

@@ -1593,10 +1593,10 @@ export default function NumerolojiKisiselAnalizScreen() {
             }}
           >
             <Text style={{ color: COLORS.primary, fontSize: 11, fontWeight: '800', marginBottom: 6 }}>
-              KAYNAK & METODOLOJİ
+              7LAYERS ÖZEL SENTEZİ
             </Text>
             <Text style={{ color: '#D1D5DB', fontSize: 11.5, lineHeight: 17 }}>
-              Yaşam Yolu, İsim Kaderi, Ruh Güdüsü, Dış Kişilik, Karmik Borç (13/4, 14/5, 16/7, 19/1), Pisagor Okları ve Kişisel Yıl hesapları klasik Batı Pisagor numerolojisi (L. Dow Balliett, Juno Jordan, Faith Javane & Dusty Bunker, Matthew O. Goodwin, David A. Phillips) formüllerine; 9 Çakra harf dağılımı, 4 Bedensel Rezonans Merkezi ve Marka Akustiği ise çağdaş fonetik rezonans sentezine dayanır.
+              Bu analizdeki yaşam döngüsü, öz kimlik, karmik ders, harf-çakra dağılımı ve akustik rezonans yorumları; klasik sayı bilgeliği ile fonetik enerji ilkelerinin 7Layers&apos;a özgü çok katmanlı senteziyle hazırlanmıştır. Kişisel farkındalık ve potansiyel keşfi amacı taşır.
             </Text>
           </View>
         )}
