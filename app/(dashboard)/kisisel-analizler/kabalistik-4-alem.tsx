@@ -535,15 +535,14 @@ export default function KabbalahAnalysisScreen() {
                   )}
                   <Text style={styles.shortcutText}>
                     {String(kabbalahAnalysis.shortcutMessage || '')
-                      .replace(/\*(?!\*)(.*?)\*(?!\*)/g, '$1')
-                      .split(/(\*\*.*?\*\*)/g)
+                      .split(/(\*\*[^*]+\*\*)/g)
                       .map((part: string, idx: number) =>
                         part.startsWith('**') && part.endsWith('**') ? (
                           <Text key={idx} style={{ fontWeight: 'bold', color: '#FDE68A' }}>
-                            {part.slice(2, -2)}
+                            {part.slice(2, -2).replace(/\*/g, '')}
                           </Text>
                         ) : (
-                          part
+                          part.replace(/\*/g, '')
                         )
                       )}
                   </Text>
