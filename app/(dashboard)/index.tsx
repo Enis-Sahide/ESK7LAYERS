@@ -2056,35 +2056,35 @@ export default function DashboardScreen() {
             activeOpacity={0.7}
           >
             <Image source={require('@/assets/images/gold-logo.png')} style={styles.headerAvatar} />
-            <View style={{ flex: 1, minWidth: 0 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 2, flexWrap: 'nowrap' }}>
-                <Text style={styles.welcomeText} numberOfLines={1}>
-                  Hoş Geldin,{' '}
+            <View style={{ flex: 1, minWidth: 0, justifyContent: 'center' }}>
+              <View style={[styles.titleBadge, { alignSelf: 'flex-start', maxWidth: '100%', marginBottom: 3 }]}>
+                <Ionicons name="sparkles" size={10} color="#FFD700" style={{ marginRight: 3 }} />
+                <Text
+                  style={styles.titleBadgeText}
+                  numberOfLines={1}
+                  maxFontSizeMultiplier={1.15}
+                >
+                  {userTitle}
                 </Text>
-                <View style={[styles.titleBadge, { flexShrink: 1 }]}>
-                  <Ionicons name="sparkles" size={10} color="#FFD700" style={{ marginRight: 3 }} />
-                  <Text style={styles.titleBadgeText} numberOfLines={1}>
-                    {userTitle}
-                  </Text>
-                </View>
               </View>
               <Text
                 style={styles.nameText}
                 numberOfLines={1}
                 adjustsFontSizeToFit
                 minimumFontScale={0.75}
+                maxFontSizeMultiplier={1.2}
                 ellipsizeMode="tail"
               >
                 {userName}
               </Text>
             </View>
           </TouchableOpacity>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7, flexShrink: 0 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, flexShrink: 0 }}>
             <TouchableOpacity
               style={{
-                width: 38,
-                height: 38,
-                borderRadius: 19,
+                width: 36,
+                height: 36,
+                borderRadius: 18,
                 backgroundColor: 'rgba(212,175,55,0.10)',
                 borderWidth: 1,
                 borderColor: 'rgba(212,175,55,0.32)',
@@ -2094,15 +2094,15 @@ export default function DashboardScreen() {
               onPress={() => setShowWidgetModal(true)}
               activeOpacity={0.75}
             >
-              <Ionicons name="options-outline" size={18} color="#FDE68A" />
+              <Ionicons name="options-outline" size={17} color="#FDE68A" />
             </TouchableOpacity>
             {isLoggedIn && (
               <TouchableOpacity
                 style={{
                   position: 'relative',
-                  width: 38,
-                  height: 38,
-                  borderRadius: 19,
+                  width: 36,
+                  height: 36,
+                  borderRadius: 18,
                   backgroundColor: 'rgba(255,255,255,0.06)',
                   borderWidth: 1,
                   borderColor: unreadTotalCount > 0 ? 'rgba(245,158,11,0.5)' : 'rgba(255,255,255,0.12)',
@@ -2117,7 +2117,7 @@ export default function DashboardScreen() {
               >
                 <Ionicons
                   name={unreadTotalCount > 0 ? 'notifications' : 'notifications-outline'}
-                  size={19}
+                  size={18}
                   color={unreadTotalCount > 0 ? '#FCD34D' : COLORS.primary}
                 />
                 {unreadTotalCount > 0 && (
@@ -2126,16 +2126,19 @@ export default function DashboardScreen() {
                       position: 'absolute',
                       top: -3,
                       right: -3,
-                      minWidth: 17,
-                      height: 17,
-                      borderRadius: 9,
+                      minWidth: 16,
+                      height: 16,
+                      borderRadius: 8,
                       backgroundColor: '#F59E0B',
                       justifyContent: 'center',
                       alignItems: 'center',
-                      paddingHorizontal: 4,
+                      paddingHorizontal: 3,
                     }}
                   >
-                    <Text style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}>
+                    <Text
+                      style={{ color: '#000', fontSize: 9.5, fontWeight: '900' }}
+                      maxFontSizeMultiplier={1.1}
+                    >
                       {unreadTotalCount > 9 ? '9+' : unreadTotalCount}
                     </Text>
                   </View>
