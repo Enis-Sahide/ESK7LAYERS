@@ -408,11 +408,19 @@ export default function RuneTilsimScreen() {
               {renderRune('3. RUHSAL AY (İÇ SEZGİ) RUNENİZ', result.soulLunarRune, true)}
               {result.aettBalance && (
                 <View style={styles.card}>
-                  <Text style={{ color: '#FDE68A', fontSize: 15, fontWeight: '900', marginBottom: 6 }}>
-                    {result.aettBalance.dominantAettTitle}
+                  <Text style={{ color: '#FDE68A', fontSize: 15, fontWeight: '900', marginBottom: 4 }}>
+                    3 Rune Ailesi (Sekizli Tekâmül Kuşağı)
                   </Text>
-                  <Text style={{ color: '#9CA3AF', fontSize: 12, marginBottom: 6 }}>
-                    Freya: %{result.aettBalance.freyaPercent} • Heimdall: %{result.aettBalance.heimdallPercent} • Tyr: %{result.aettBalance.tyrPercent}
+                  <Text style={{ color: '#9CA3AF', fontSize: 11.5, lineHeight: 17, marginBottom: 8 }}>
+                    24 Rune, 8’erli 3 tekâmül ailesine (Aett = Sekizli Hane) ayrılır:
+                  </Text>
+                  <Text style={{ color: '#D1D5DB', fontSize: 12, lineHeight: 19, marginBottom: 8 }}>
+                    • 1. Madde &amp; Bereket (Freya • 1–8): %{result.aettBalance.freyaPercent}{'\n'}
+                    • 2. Sınav &amp; Dönüşüm (Heimdall • 9–16): %{result.aettBalance.heimdallPercent}{'\n'}
+                    • 3. Bilgelik &amp; Ustalık (Tyr • 17–24): %{result.aettBalance.tyrPercent}
+                  </Text>
+                  <Text style={{ color: '#FCD34D', fontSize: 13, fontWeight: '800', marginBottom: 4 }}>
+                    {result.aettBalance.dominantAettTitle}
                   </Text>
                   <Text style={styles.bodyText}>{result.aettBalance.dominantAettSummary}</Text>
                 </View>
