@@ -111,9 +111,15 @@ export default function RuneTilsimScreen() {
             <Text style={{ color: '#9CA3AF', fontSize: 11 }}>{r.aettName}</Text>
           </View>
         </View>
-        <Text style={{ color: '#FDE68A', fontSize: 11.5, marginBottom: 8 }}>
+        <Text style={{ color: '#FDE68A', fontSize: 11.5, marginBottom: 4 }}>
           Element: {r.element} • Taş: {r.stone}
+          {r.tarot ? ` • Büyük Arkana: ${r.tarot}` : ''}
         </Text>
+        {!!r.astrology && (
+          <Text style={{ color: '#6EE7B7', fontSize: 11, marginBottom: 8 }}>
+            🪐 {r.astrology}
+          </Text>
+        )}
         <Text style={styles.bodyText}>{r.meaning}</Text>
         {showFull && !!r.usage && (
           <View style={styles.subBox}>
