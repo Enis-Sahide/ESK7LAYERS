@@ -381,7 +381,7 @@ export default function RuneTilsimScreen() {
                 {Array.isArray(activeSeal.jointFlowSteps) && (
                   <View style={[styles.subBox, { width: '100%', marginBottom: 8 }]}>
                     <Text style={{ color: '#FCD34D', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
-                      ✦ MERKEZ DENGE &amp; ORTAK-GÖVDE LİGATÜR YAPISI
+                      ✦ MERKEZ DENGE &amp; ORTAK-GÖVDE BİRLEŞİM YAPISI
                     </Text>
                     {activeSeal.jointFlowSteps.map((step: string, sIdx: number) => (
                       <Text key={sIdx} style={[styles.bodyText, { marginBottom: 4 }]}>
