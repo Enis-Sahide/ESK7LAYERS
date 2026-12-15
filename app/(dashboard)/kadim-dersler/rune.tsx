@@ -221,31 +221,35 @@ export default function RuneCurriculumScreen() {
               )}
             </BlurView>
 
-            {(bindingsData ?? []).map((binding: any) => (
-              <BlurView intensity={30} tint="dark" style={styles.runeCard} key={binding.id || binding.title}>
-                <View style={styles.runeHeader}>
-                  <Ionicons name="layers-outline" size={24} color={COLORS.primary} style={{marginRight: 10}}/>
-                  <Text style={styles.runeName}>{binding.title}</Text>
-                </View>
-                
-                {binding.image && (
-                  <View style={styles.imageContainer}>
-                    <Image source={getImageSource(binding.image)} style={styles.bindingImage} resizeMode="contain" />
-                  </View>
-                )}
-
-                <Text style={styles.meaningText}>{binding.description}</Text>
-                
-                <View style={styles.divider} />
-                
-                <View style={styles.symbolsBadge}>
-                  <Text style={styles.symbolsText}>{binding.runesUsed}</Text>
-                </View>
-
-                <Text style={styles.usageTitle}>Ritüel Uygulaması:</Text>
-                <Text style={styles.usageText}>{binding.usageInstructions}</Text>
+            {(bindingsData ?? []).length === 0 ? (
+              <BlurView intensity={30} tint="dark" style={[styles.introCard, { alignItems: 'center' }]}>
+                <Ionicons name="sparkles-outline" size={34} color={COLORS.primary} style={{ marginBottom: 10 }} />
+                <Text style={styles.introTitle}>Özgün Vektörel Bindrune Dersleri Hazırlanıyor</Text>
+                <Text style={[styles.introText, { textAlign: 'center' }]}>
+                  Eski derleme kayıtlar ve dış görseller temizlendi. Kişisel Rune &amp; Bindrune Analizi motorumuzla birebir uyumlu yeni ders içeriği bu bölüme eklenecektir.
+                </Text>
               </BlurView>
-            ))}
+            ) : (
+              (bindingsData ?? []).map((binding: any) => (
+                <BlurView intensity={30} tint="dark" style={styles.runeCard} key={binding.id || binding.title}>
+                  <View style={styles.runeHeader}>
+                    <Ionicons name="layers-outline" size={24} color={COLORS.primary} style={{marginRight: 10}}/>
+                    <Text style={styles.runeName}>{binding.title}</Text>
+                  </View>
+
+                  <Text style={styles.meaningText}>{binding.description}</Text>
+                  
+                  <View style={styles.divider} />
+                  
+                  <View style={styles.symbolsBadge}>
+                    <Text style={styles.symbolsText}>{binding.runesUsed}</Text>
+                  </View>
+
+                  <Text style={styles.usageTitle}>Ritüel Uygulaması:</Text>
+                  <Text style={styles.usageText}>{binding.usageInstructions}</Text>
+                </BlurView>
+              ))
+            )}
           </View>
         )}
 

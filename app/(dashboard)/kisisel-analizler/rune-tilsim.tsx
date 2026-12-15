@@ -341,7 +341,7 @@ export default function RuneTilsimScreen() {
                   </Text>
                 )}
                 <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
-                  {activeSeal.formulaNames.join(' → ')} (Kök → Kalp → Taç)
+                  {activeSeal.formulaNames.join(' ✦ ')} (Merkez Denge &amp; Ortak Gövde)
                 </Text>
                 <Text style={styles.bodyText}>
                   {String(activeSeal.consecrationGuide || '').replace(/\*\*/g, '')}
