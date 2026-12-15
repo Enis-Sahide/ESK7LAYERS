@@ -29,7 +29,7 @@ const INTENTIONS = [
 
 export default function RuneTilsimScreen() {
   const router = useRouter();
-  const { isLoggedIn, loading: accessLoading } = useAnalysisAccess('rune-talisman');
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('rune-talisman');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -155,19 +155,65 @@ export default function RuneTilsimScreen() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#D4AF37" />
         </View>
-      ) : !isLoggedIn ? (
+      ) : !isUnlocked ? (
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.card}>
-            <Text style={{ color: '#FDE68A', fontSize: 16, fontWeight: '900', marginBottom: 6 }}>
-              Öz Doğum Runenizi Görmek İçin Giriş Yapın
+            <Text style={{ color: '#34D399', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.7, marginBottom: 4 }}>
+              ✦ ANALİZ İÇERİĞİ &amp; KADİM KUZEY METODOLOJİSİ REHBERİ
             </Text>
-            <Text style={styles.bodyText}>
-              Doğum Runenizi ücretsiz önizlemek için hesabınıza giriş yapın.
+            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', marginBottom: 8 }}>
+              Bu Analizin İçinde Neler Sunuluyor?
             </Text>
-            <TouchableOpacity style={[styles.submitBtn, { marginTop: 14 }]} onPress={() => router.push('/(auth)/login')}>
-              <Text style={styles.submitBtnText}>Ücretsiz Giriş Yap</Text>
-            </TouchableOpacity>
+            <Text style={[styles.bodyText, { marginBottom: 12 }]}>
+              Doğum anınızdaki Güneş, Ay ve Yükselen boylamlarınızın 24 Elder Futhark çarkındaki karşılıkları ve 6 niyet alanına özel vektörel Bindrune mühürleriniz çıkarılır:
+            </Text>
+
+            {[
+              {
+                t: '1. Öz Güneş (Doğum) Runeniz',
+                d: '15° Güneş menzilinize göre ana yaşam enerjiniz, doğal taş, bitki ve Büyük Arkana rezonansınız.',
+              },
+              {
+                t: '2. Yükselen (Saat) & Ruhsal Ay Runeleriniz',
+                d: 'Doğum saati ve şehrinize göre dış aura kalkanınız ve bilinçaltı sezgi rününüz.',
+              },
+              {
+                t: '3. Üç Aett (Freyja • Heimdall • Tyr) Dengesi',
+                d: 'Yaratım, Dönüşüm ve Ruhsal Üstatlık aileleri arasındaki frekans dağılımınız.',
+              },
+              {
+                t: '4. 6 Niyet Alanına Özel Vektörel Bindrune Mührü',
+                d: 'Bolluk, Aura Kalkanı, Kalp Uyumu, Sezgi, Şifa ve Zafer için ortak-gövde ligatürlü çizimler ve renkli katman ayrımı.',
+              },
+              {
+                t: '5. Çizim Yönü & Tılsım Aktivasyon Yasaları',
+                d: 'Bilinç frekansına göre çizim yönü, kalınlık hiyerarşisi, çembersiz açık çizim ve nefes aktivasyonu.',
+              },
+            ].map((item, idx) => (
+              <View
+                key={idx}
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.03)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.08)',
+                  borderRadius: 12,
+                  padding: 11,
+                  marginBottom: 8,
+                }}
+              >
+                <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 3 }}>
+                  {item.t}
+                </Text>
+                <Text style={styles.bodyText}>{item.d}</Text>
+              </View>
+            ))}
           </View>
+
+          <WebLockedAnalysisCard
+            analysisType="rune-talisman"
+            title="Kişisel Rune & Bindrune Analizi (Tam Rapor)"
+            description="24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız Rune ve 6 niyet Bindrune mührü sorgulaması, renkli katman ayrımı ve Web üzerinden detaylı PDF indirme erişimi."
+          />
         </ScrollView>
       ) : !result ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">

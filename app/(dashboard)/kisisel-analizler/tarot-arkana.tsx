@@ -18,7 +18,7 @@ import { useBirthProfile, splitSavedProfileName } from '@/src/hooks/useBirthProf
 
 export default function TarotArkanaScreen() {
   const router = useRouter();
-  const { isLoggedIn, loading: accessLoading } = useAnalysisAccess('tarot-arcana');
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('tarot-arcana');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -169,22 +169,69 @@ export default function TarotArkanaScreen() {
         <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
           <ActivityIndicator size="large" color="#D4AF37" />
         </View>
-      ) : !isLoggedIn ? (
+      ) : !isUnlocked ? (
         <ScrollView contentContainerStyle={styles.scroll}>
           <View style={styles.card}>
-            <Text style={{ color: '#FDE68A', fontSize: 16, fontWeight: '900', marginBottom: 6 }}>
-              Ücretsiz Önizleme İçin Giriş Yapın
+            <Text style={{ color: '#F472B6', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.7, marginBottom: 4 }}>
+              ✦ ANALİZ İÇERİĞİ &amp; KADİM METODOLOJİ REHBERİ
             </Text>
-            <Text style={styles.bodyText}>
-              Doğum &amp; Kişilik Arkananızı ücretsiz önizlemek için giriş yapın.
+            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', marginBottom: 8 }}>
+              Bu Analizin İçinde Neler Sunuluyor?
             </Text>
-            <TouchableOpacity
-              style={[styles.submitBtn, { marginTop: 14 }]}
-              onPress={() => router.push('/(auth)/login')}
-            >
-              <Text style={styles.submitBtnText}>Ücretsiz Giriş Yap</Text>
-            </TouchableOpacity>
+            <Text style={[styles.bodyText, { marginBottom: 12 }]}>
+              Rastgele kart çekimi yerine; doğum tarihiniz, çift isim / soyisim harf kodlarınız ve 9 Tarot Takımyıldızı matematiğiyle değişmez arketip haritanız çıkarılır:
+            </Text>
+
+            {[
+              {
+                t: '1. Doğum & Dış Kişilik Arkanası',
+                d: 'Doğum tarihinizin 4 bileşenli kadim indirgemesiyle (AA + GG + Yüzyıl + YY) karakter sahneniz ve yetenek kapınız.',
+              },
+              {
+                t: '2. Öz Ruh (Kök) Arkanası',
+                d: 'Görünür kimliğinizin ardında çalışan saf ruhsal çekirdeğiniz ve içsel pusulanız.',
+              },
+              {
+                t: '3. Gizli Faktör • Gölge Öğretmen Arkanası',
+                d: 'Takımyıldız ailenizde gizli kalan kör nokta öğretmeniniz ve Gece Kuşağı simyanız.',
+              },
+              {
+                t: '4. Pisagor Öz Ad & Soyad İfade Arkanası',
+                d: 'Çift isminiz ve soyadınız ayrı ayrı kodlanarak çözümlenen söz ve mesleki ifade mührünüz.',
+              },
+              {
+                t: `5. 3 Yıllık Dönüşüm Üçlemesi (${currentYear - 1} • ${currentYear} • ${currentYear + 1})`,
+                d: 'Geçen yılın devri, bu yılın aktif büyüme sınavı ve gelecek yılın hazırlık kapısı.',
+              },
+              {
+                t: '6. Hayat Ağacı 22 Patika Sentezi',
+                d: 'İbrani harf karşılıkları, Sefirot patikaları ve somut günlük uygulama anahtarları.',
+              },
+            ].map((item, idx) => (
+              <View
+                key={idx}
+                style={{
+                  backgroundColor: 'rgba(255,255,255,0.03)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(255,255,255,0.08)',
+                  borderRadius: 12,
+                  padding: 11,
+                  marginBottom: 8,
+                }}
+              >
+                <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 3 }}>
+                  {item.t}
+                </Text>
+                <Text style={styles.bodyText}>{item.d}</Text>
+              </View>
+            ))}
           </View>
+
+          <WebLockedAnalysisCard
+            analysisType="tarot-arcana"
+            title="Tarot Doğum & Yaşam Arkanası (Tam Rapor)"
+            description="24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız 5 katmanlı Büyük Arkana sorgulaması, 3 Yıllık Dönüşüm Üçlemesi, Hayat Ağacı 22 Patika sentezi ve Web üzerinden detaylı PDF indirme erişimi."
+          />
         </ScrollView>
       ) : !result ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">

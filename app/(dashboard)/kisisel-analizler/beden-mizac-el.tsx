@@ -59,7 +59,7 @@ const MOUNTS = [
 
 export default function BedenMizacElScreen() {
   const router = useRouter();
-  const { isLoggedIn, loading: accessLoading } = useAnalysisAccess('temperament-palmistry');
+  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('temperament-palmistry');
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -169,12 +169,70 @@ export default function BedenMizacElScreen() {
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <InteractivePalmSvgAtlas highlightedMountId={dominantMount} />
 
-        {!accessLoading && !isLoggedIn ? (
-          <WebLockedAnalysisCard
-            analysisType="temperament-palmistry"
-            title="Beden Mizacı & Kadim El Analizi"
-            description="Ücretsiz giriş yaparak kendi 4 Hılt (Demevî, Safravî, Balgamî, Sevdavî) dağılımınızı hemen görebilir; tam raporda İlm-i Kef çizgi okumanızı, İbn Sînâ beslenme/nefes reçetenizi ve doğum haritası çapraz uyumunuzu açabilirsiniz."
-          />
+        {accessLoading ? (
+          <View style={{ paddingVertical: 40, alignItems: 'center' }}>
+            <ActivityIndicator size="large" color={COLORS.primary} />
+          </View>
+        ) : !isUnlocked ? (
+          <View style={{ gap: 12 }}>
+            <View style={styles.formCard}>
+              <Text style={{ color: '#F59E0B', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.7, marginBottom: 4 }}>
+                ✦ ANALİZ İÇERİĞİ &amp; İBN SÎNÂ / İLM-İ KEF REHBERİ
+              </Text>
+              <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', marginBottom: 8 }}>
+                Bu Analizin İçinde Neler Sunuluyor?
+              </Text>
+              <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18, marginBottom: 12 }}>
+                İbn Sînâ’nın Ahlât-ı Erbaa (4 Hılt) öğretisi, İlm-i Kef 7 Gezegen Tepesi el ilmi ve doğum haritanızın tıbbî element dengesi tek bir raporda birleşir:
+              </Text>
+
+              {[
+                {
+                  t: '1. İbn Sînâ 4 Hılt (Mizaç) Dağılımı & Tali Mizaç',
+                  d: 'Demevî, Safravî, Balgamî ve Sevdavî yüzdelik oranlarınız, ana/tali mizaç senteziniz ve Ayurveda Dosha karşılığınız.',
+                },
+                {
+                  t: '2. Avuç Element Formu & 7 Gezegen Tepesi',
+                  d: 'Ateş, Toprak, Hava, Su el tipleri ile Jüpiter, Satürn, Güneş, Merkür, Venüs, Ay ve Mars tepeleri okumanız.',
+                },
+                {
+                  t: '3. Temel Avuç Çizgileri Karakter & İrade Okuması',
+                  d: 'Hayat, Akıl ve Kalp çizgilerinizin yaşam enerjisi, zihinsel karar ve duygusal bağlanma analizi.',
+                },
+                {
+                  t: '4. Mizaca Özel Beslenme, Bitki & Nefes Reçetesi',
+                  d: 'Şifalı gıdalar, kaçınılacak aşırılıklar ve mizacınızı dengeleyen Pranayama nefes disiplini.',
+                },
+                {
+                  t: '5. Doğum Haritası × Fiziksel Mizaç Çapraz Uyumu',
+                  d: 'Göksel doğum haritanızdaki element ağırlığı ile fiziksel beden mizacınızın bütünsel uyumu.',
+                },
+              ].map((item, idx) => (
+                <View
+                  key={idx}
+                  style={{
+                    backgroundColor: 'rgba(255,255,255,0.03)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(255,255,255,0.08)',
+                    borderRadius: 12,
+                    padding: 11,
+                    marginBottom: 8,
+                  }}
+                >
+                  <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 3 }}>
+                    {item.t}
+                  </Text>
+                  <Text style={{ color: '#D1D5DB', fontSize: 12, lineHeight: 17 }}>{item.d}</Text>
+                </View>
+              ))}
+            </View>
+
+            <WebLockedAnalysisCard
+              analysisType="temperament-palmistry"
+              title="Beden Mizacı & Kadim El Analizi (Tam Rapor)"
+              description="24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız 4 Hılt Mizaç, İlm-i Kef 7 Gezegen Tepesi, İbn Sînâ beslenme/nefes reçetesi, doğum haritası çapraz uyumu ve Web üzerinden PDF indirme erişimi."
+            />
+          </View>
         ) : (
           <View style={styles.formCard}>
             <Text style={styles.sectionTitle}>Beden & Avuç Gözlem Seçimleri</Text>
