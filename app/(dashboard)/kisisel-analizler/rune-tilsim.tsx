@@ -159,7 +159,7 @@ export default function RuneTilsimScreen() {
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
           <View style={styles.card}>
             <Text style={{ color: '#FDE68A', fontSize: 14, fontWeight: '800', marginBottom: 10 }}>
-              Doğum Bilgileri &amp; Tılsım Niyeti
+              Doğum Bilgileri
             </Text>
             <TextInput
               style={styles.input}
@@ -216,23 +216,6 @@ export default function RuneTilsimScreen() {
                   </TouchableOpacity>
                 ))}
 
-            <Text style={{ color: '#D4AF37', fontSize: 11, fontWeight: '800', marginTop: 6, marginBottom: 8 }}>
-              BİNDRUNE NİYET ODAĞI
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 14 }}>
-              {INTENTIONS.map((opt) => (
-                <TouchableOpacity
-                  key={opt.id}
-                  onPress={() => setIntention(opt.id)}
-                  style={[styles.intentBtn, intention === opt.id && styles.intentBtnActive]}
-                >
-                  <Text style={[styles.intentText, intention === opt.id && { color: '#34D399' }]}>
-                    {opt.label}
-                  </Text>
-                </TouchableOpacity>
-              ))}
-            </View>
-
             {error && <Text style={{ color: '#FB7185', fontSize: 12, marginBottom: 10 }}>{error}</Text>}
             <TouchableOpacity style={styles.submitBtn} onPress={handleAnalyze} disabled={isLoading}>
               {isLoading ? (
@@ -245,153 +228,177 @@ export default function RuneTilsimScreen() {
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
-          {result.isUnlocked && result.bindrune && (
-            <View style={[styles.card, { alignItems: 'center' }]}>
-              <Text style={{ color: '#34D399', fontSize: 10.5, fontWeight: '800' }}>
-                KİŞİSEL VEKTÖREL BİNDRUNE MÜHRÜNÜZ
-              </Text>
-              <Text style={{ color: '#fff', fontSize: 16, fontWeight: '900', textAlign: 'center', marginTop: 3 }}>
-                {result.bindrune.title}
-              </Text>
-              <View style={styles.svgSealWrap}>
-                <Svg width={170} height={170} viewBox="0 0 200 200">
-                  <Circle
-                    cx="100"
-                    cy="100"
-                    r="88"
-                    stroke="rgba(212,175,55,0.35)"
-                    strokeWidth="1.5"
-                    fill="none"
-                  />
-                  {(result.bindrune.segments || []).map((seg: any, idx: number) => {
-                    const owners: number[] =
-                      Array.isArray(seg.owners) && seg.owners.length > 0 ? seg.owners : [1];
-                    const isShared = owners.length > 1;
-                    const tierWidth =
-                      seg.weightTier === 'stafr'
-                        ? '4.8'
-                        : seg.weightTier === 'dominant'
-                        ? '3.6'
-                        : '2.35';
-                    const primaryColor = showLayerColors
-                      ? LAYER_PALETTE[owners[0] % 3]
-                      : seg.weightTier === 'stafr'
-                      ? '#FEF08A'
-                      : '#FDE68A';
-                    const secondaryColor =
-                      showLayerColors && isShared ? LAYER_PALETTE[owners[1] % 3] : primaryColor;
-                    return (
-                      <React.Fragment key={idx}>
-                        {showLayerColors && isShared && (
+          {(() => {
+            const activeSeal =
+              (Array.isArray(result.allBindrunes)
+                ? result.allBindrunes.find((b: any) => b.intention === intention)
+                : null) || result.bindrune;
+            if (!result.isUnlocked || !activeSeal) return null;
+            return (
+              <View style={[styles.card, { alignItems: 'center' }]}>
+                <Text style={{ color: '#D4AF37', fontSize: 10.5, fontWeight: '800', alignSelf: 'flex-start', marginBottom: 8 }}>
+                  ✦ KİŞİSEL BİNDRUNE NİYET ODAĞINI SEÇİN (6 MÜHRÜNÜZ HAZIR)
+                </Text>
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7, marginBottom: 14, width: '100%' }}>
+                  {INTENTIONS.map((opt) => (
+                    <TouchableOpacity
+                      key={opt.id}
+                      onPress={() => setIntention(opt.id)}
+                      style={[styles.intentBtn, activeSeal.intention === opt.id && styles.intentBtnActive]}
+                    >
+                      <Text style={[styles.intentText, activeSeal.intention === opt.id && { color: '#34D399' }]}>
+                        {opt.label}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+
+                <Text style={{ color: '#34D399', fontSize: 10.5, fontWeight: '800' }}>
+                  KİŞİSEL VEKTÖREL BİNDRUNE MÜHRÜNÜZ • {activeSeal.intentionLabel}
+                </Text>
+                <Text style={{ color: '#fff', fontSize: 16, fontWeight: '900', textAlign: 'center', marginTop: 3 }}>
+                  {activeSeal.title}
+                </Text>
+                <View style={styles.svgSealWrap}>
+                  <Svg width={170} height={170} viewBox="0 0 200 200">
+                    <Circle
+                      cx="100"
+                      cy="100"
+                      r="88"
+                      stroke="rgba(212,175,55,0.35)"
+                      strokeWidth="1.5"
+                      fill="none"
+                    />
+                    {(activeSeal.segments || []).map((seg: any, idx: number) => {
+                      const owners: number[] =
+                        Array.isArray(seg.owners) && seg.owners.length > 0 ? seg.owners : [1];
+                      const isShared = owners.length > 1;
+                      const tierWidth =
+                        seg.weightTier === 'stafr'
+                          ? '4.8'
+                          : seg.weightTier === 'dominant'
+                          ? '3.6'
+                          : '2.35';
+                      const primaryColor = showLayerColors
+                        ? LAYER_PALETTE[owners[0] % 3]
+                        : seg.weightTier === 'stafr'
+                        ? '#FEF08A'
+                        : '#FDE68A';
+                      const secondaryColor =
+                        showLayerColors && isShared ? LAYER_PALETTE[owners[1] % 3] : primaryColor;
+                      return (
+                        <React.Fragment key={idx}>
+                          {showLayerColors && isShared && (
+                            <Line
+                              x1={seg.x1}
+                              y1={seg.y1}
+                              x2={seg.x2}
+                              y2={seg.y2}
+                              stroke={primaryColor}
+                              strokeWidth="6.8"
+                              strokeOpacity="0.55"
+                              strokeLinecap="round"
+                            />
+                          )}
                           <Line
                             x1={seg.x1}
                             y1={seg.y1}
                             x2={seg.x2}
                             y2={seg.y2}
-                            stroke={primaryColor}
-                            strokeWidth="6.8"
-                            strokeOpacity="0.55"
+                            stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
+                            strokeWidth={showLayerColors && isShared ? '3.2' : tierWidth}
+                            strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? '0.88' : '1'}
+                            strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
                             strokeLinecap="round"
                           />
-                        )}
-                        <Line
-                          x1={seg.x1}
-                          y1={seg.y1}
-                          x2={seg.x2}
-                          y2={seg.y2}
-                          stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
-                          strokeWidth={showLayerColors && isShared ? '3.2' : tierWidth}
-                          strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? '0.88' : '1'}
-                          strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
-                          strokeLinecap="round"
-                        />
-                      </React.Fragment>
-                    );
-                  })}
-                </Svg>
-              </View>
-              <TouchableOpacity
-                onPress={() => setShowLayerColors((p) => !p)}
-                style={{
-                  paddingHorizontal: 12,
-                  paddingVertical: 6,
-                  borderRadius: 99,
-                  backgroundColor: 'rgba(255,255,255,0.06)',
-                  borderWidth: 1,
-                  borderColor: 'rgba(212,175,55,0.4)',
-                  marginBottom: 8,
-                }}
-              >
-                <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '800' }}>
-                  {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
-                </Text>
-              </TouchableOpacity>
-              {showLayerColors && (
-                <Text style={{ color: '#D1D5DB', fontSize: 10.5, textAlign: 'center', marginBottom: 6 }}>
-                  <Text style={{ color: '#FB7185', fontWeight: '800' }}>● {result.bindrune.formulaNames[0]}  </Text>
-                  <Text style={{ color: '#FBBF24', fontWeight: '800' }}>● {result.bindrune.formulaNames[1]}  </Text>
-                  <Text style={{ color: '#38BDF8', fontWeight: '800' }}>● {result.bindrune.formulaNames[2]}</Text>
-                  {'\n'}(Çift renkli kesikli hat = Ortak Kenar)
-                </Text>
-              )}
-              <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
-                {result.bindrune.formulaNames.join(' → ')} (Kök → Kalp → Taç)
-              </Text>
-              <Text style={styles.bodyText}>
-                {String(result.bindrune.consecrationGuide || '').replace(/\*\*/g, '')}
-              </Text>
-              {Array.isArray(result.bindrune.jointFlowSteps) && (
-                <View style={[styles.subBox, { width: '100%', marginBottom: 8 }]}>
-                  <Text style={{ color: '#FCD34D', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
-                    ↑ BOĞUM BAĞLANTILARI &amp; ENERJİ AKIŞ SIRASI
-                  </Text>
-                  {result.bindrune.jointFlowSteps.map((step: string, sIdx: number) => (
-                    <Text key={sIdx} style={[styles.bodyText, { marginBottom: 4 }]}>
-                      {step}
-                    </Text>
-                  ))}
+                        </React.Fragment>
+                      );
+                    })}
+                  </Svg>
                 </View>
-              )}
-              <View style={[styles.subBox, { width: '100%' }]}>
-                <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
-                  UYGULAMA &amp; TAŞIMA REHBERİ
-                </Text>
-                <Text style={styles.bodyText}>{result.bindrune.carryingAdvice}</Text>
-              </View>
-
-              {result.bindrune.drawingDoctrine && (
-                <View
-                  style={[
-                    styles.subBox,
-                    {
-                      width: '100%',
-                      marginTop: 10,
-                      backgroundColor: 'rgba(212,175,55,0.09)',
-                      borderColor: 'rgba(212,175,55,0.38)',
-                    },
-                  ]}
+                <TouchableOpacity
+                  onPress={() => setShowLayerColors((p) => !p)}
+                  style={{
+                    paddingHorizontal: 12,
+                    paddingVertical: 6,
+                    borderRadius: 99,
+                    backgroundColor: 'rgba(255,255,255,0.06)',
+                    borderWidth: 1,
+                    borderColor: 'rgba(212,175,55,0.4)',
+                    marginBottom: 8,
+                  }}
                 >
-                  <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '900', marginBottom: 6 }}>
-                    ⚖️ {result.bindrune.drawingDoctrine.heading}
+                  <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '800' }}>
+                    {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
                   </Text>
-                  <Text style={[styles.bodyText, { marginBottom: 6 }]}>
-                    {result.bindrune.drawingDoctrine.rootToCrownRule}
+                </TouchableOpacity>
+                {showLayerColors && (
+                  <Text style={{ color: '#D1D5DB', fontSize: 10.5, textAlign: 'center', marginBottom: 6 }}>
+                    <Text style={{ color: '#FB7185', fontWeight: '800' }}>● {activeSeal.formulaNames[0]}  </Text>
+                    <Text style={{ color: '#FBBF24', fontWeight: '800' }}>● {activeSeal.formulaNames[1]}  </Text>
+                    <Text style={{ color: '#38BDF8', fontWeight: '800' }}>● {activeSeal.formulaNames[2]}</Text>
+                    {'\n'}(Çift renkli kesikli hat = Ortak Kenar)
                   </Text>
-                  <Text style={[styles.bodyText, { marginBottom: 6 }]}>
-                    {result.bindrune.drawingDoctrine.crownToRootMasterRule}
-                  </Text>
-                  <Text style={[styles.bodyText, { color: '#FCD34D', fontWeight: '600' }]}>
-                    ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
-                  </Text>
-                  {result.bindrune.drawingDoctrine.thicknessHierarchyRule ? (
-                    <Text style={[styles.bodyText, { color: '#A7F3D0', marginTop: 6 }]}>
-                      ✒️ {result.bindrune.drawingDoctrine.thicknessHierarchyRule}
+                )}
+                <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
+                  {activeSeal.formulaNames.join(' → ')} (Kök → Kalp → Taç)
+                </Text>
+                <Text style={styles.bodyText}>
+                  {String(activeSeal.consecrationGuide || '').replace(/\*\*/g, '')}
+                </Text>
+                {Array.isArray(activeSeal.jointFlowSteps) && (
+                  <View style={[styles.subBox, { width: '100%', marginBottom: 8 }]}>
+                    <Text style={{ color: '#FCD34D', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
+                      ↑ BOĞUM BAĞLANTILARI &amp; ENERJİ AKIŞ SIRASI
                     </Text>
-                  ) : null}
+                    {activeSeal.jointFlowSteps.map((step: string, sIdx: number) => (
+                      <Text key={sIdx} style={[styles.bodyText, { marginBottom: 4 }]}>
+                        {step}
+                      </Text>
+                    ))}
+                  </View>
+                )}
+                <View style={[styles.subBox, { width: '100%' }]}>
+                  <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
+                    UYGULAMA &amp; TAŞIMA REHBERİ
+                  </Text>
+                  <Text style={styles.bodyText}>{activeSeal.carryingAdvice}</Text>
                 </View>
-              )}
-            </View>
-          )}
+
+                {activeSeal.drawingDoctrine && (
+                  <View
+                    style={[
+                      styles.subBox,
+                      {
+                        width: '100%',
+                        marginTop: 10,
+                        backgroundColor: 'rgba(212,175,55,0.09)',
+                        borderColor: 'rgba(212,175,55,0.38)',
+                      },
+                    ]}
+                  >
+                    <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '900', marginBottom: 6 }}>
+                      ⚖️ {activeSeal.drawingDoctrine.heading}
+                    </Text>
+                    <Text style={[styles.bodyText, { marginBottom: 6 }]}>
+                      {activeSeal.drawingDoctrine.rootToCrownRule}
+                    </Text>
+                    <Text style={[styles.bodyText, { marginBottom: 6 }]}>
+                      {activeSeal.drawingDoctrine.crownToRootMasterRule}
+                    </Text>
+                    <Text style={[styles.bodyText, { color: '#FCD34D', fontWeight: '600' }]}>
+                      ⚠️ {activeSeal.drawingDoctrine.egoInertWarning}
+                    </Text>
+                    {activeSeal.drawingDoctrine.thicknessHierarchyRule ? (
+                      <Text style={[styles.bodyText, { color: '#A7F3D0', marginTop: 6 }]}>
+                        ✒️ {activeSeal.drawingDoctrine.thicknessHierarchyRule}
+                      </Text>
+                    ) : null}
+                  </View>
+                )}
+              </View>
+            );
+          })()}
 
           {renderRune('1. ÖZ GÜNEŞ (DOĞUM) RUNENİZ', result.birthSolarRune, Boolean(result.isUnlocked))}
 
