@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
 } from 'react-native';
-import Svg, { Circle, Line } from 'react-native-svg';
+import Svg, { Line } from 'react-native-svg';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
@@ -267,14 +267,6 @@ export default function RuneTilsimScreen() {
                 </Text>
                 <View style={styles.svgSealWrap}>
                   <Svg width={170} height={170} viewBox="0 0 200 200">
-                    <Circle
-                      cx="100"
-                      cy="100"
-                      r="88"
-                      stroke="rgba(212,175,55,0.35)"
-                      strokeWidth="1.5"
-                      fill="none"
-                    />
                     {(activeSeal.segments || []).map((seg: any, idx: number) => {
                       const owners: number[] =
                         Array.isArray(seg.owners) && seg.owners.length > 0 ? seg.owners : [1];
@@ -372,8 +364,11 @@ export default function RuneTilsimScreen() {
                 <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', textAlign: 'center' }}>
                   {activeSeal.formulaNames.join(' • ')}
                 </Text>
-                <Text style={{ color: '#6EE7B7', fontSize: 10.5, fontWeight: '700', marginBottom: 8, marginTop: 2 }}>
+                <Text style={{ color: '#6EE7B7', fontSize: 10.5, fontWeight: '700', marginTop: 2 }}>
                   Merkez Denge &amp; Ortak Gövde
+                </Text>
+                <Text style={{ color: '#FDE68A', opacity: 0.78, fontSize: 10, marginBottom: 8, marginTop: 2, textAlign: 'center' }}>
+                  (Kağıda yalnızca merkezdeki sembol çizilir • Çember çizilmez)
                 </Text>
                 <Text style={styles.bodyText}>
                   {String(activeSeal.consecrationGuide || '').replace(/\*\*/g, '')}
@@ -424,6 +419,11 @@ export default function RuneTilsimScreen() {
                     {activeSeal.drawingDoctrine.thicknessHierarchyRule ? (
                       <Text style={[styles.bodyText, { color: '#A7F3D0', marginTop: 6 }]}>
                         ✒️ {activeSeal.drawingDoctrine.thicknessHierarchyRule}
+                      </Text>
+                    ) : null}
+                    {activeSeal.drawingDoctrine.openFieldNoCircleRule ? (
+                      <Text style={[styles.bodyText, { color: '#BAE6FD', marginTop: 6 }]}>
+                        ◯ {activeSeal.drawingDoctrine.openFieldNoCircleRule}
                       </Text>
                     ) : null}
                   </View>
