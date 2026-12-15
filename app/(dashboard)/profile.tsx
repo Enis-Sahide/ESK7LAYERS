@@ -47,7 +47,8 @@ export default function ProfileScreen() {
   const [email, setEmail] = useState('');
 
   // Analizler İçin İsteğe Bağlı Doğum Bilgileri
-  const [analysisFullName, setAnalysisFullName] = useState('');
+  const [analysisGivenName, setAnalysisGivenName] = useState('');
+  const [analysisSurname, setAnalysisSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('');
   const [birthCity, setBirthCity] = useState<any>(null);
@@ -147,7 +148,19 @@ export default function ProfileScreen() {
       setFullName(me?.user?.fullName || '');
       setEmail(me?.user?.email || '');
       const bp = me?.birthProfile || me?.user;
-      if (bp?.analysisFullName) setAnalysisFullName(bp.analysisFullName);
+      if (bp?.analysisGivenName || bp?.analysisSurname) {
+        setAnalysisGivenName(bp.analysisGivenName || '');
+        setAnalysisSurname(bp.analysisSurname || '');
+      } else if (bp?.analysisFullName) {
+        const parts = String(bp.analysisFullName).trim().split(/\s+/).filter(Boolean);
+        if (parts.length <= 1) {
+          setAnalysisGivenName(parts[0] || '');
+          setAnalysisSurname('');
+        } else {
+          setAnalysisGivenName(parts.slice(0, -1).join(' '));
+          setAnalysisSurname(parts[parts.length - 1]);
+        }
+      }
       if (bp?.birthDate) setBirthDate(bp.birthDate);
       if (bp?.birthTime) setBirthTime(bp.birthTime);
       if (bp?.birthCity) {
@@ -190,9 +203,14 @@ export default function ProfileScreen() {
 
     setSaving(true);
     try {
+      const combinedAnalysisName = [analysisGivenName.trim(), analysisSurname.trim()]
+        .filter(Boolean)
+        .join(' ');
       await updateProfile({
         fullName: fullName.trim(),
-        analysisFullName: analysisFullName.trim() || null,
+        analysisGivenName: analysisGivenName.trim() || null,
+        analysisSurname: analysisSurname.trim() || null,
+        analysisFullName: combinedAnalysisName || null,
         birthDate: birthDate.trim() || null,
         birthTime: birthTime.trim() || null,
         birthCity: birthCity || null,
@@ -337,19 +355,36 @@ export default function ProfileScreen() {
               Bir kez kaydettiğinizde tüm analiz ekranlarında otomatik doldurulur.
             </Text>
 
-            <View style={{ marginBottom: 12 }}>
-              <Text style={styles.label}>ANALİZDE KULLANILACAK AD SOYAD</Text>
-              <View style={styles.inputWrapper}>
-                <Ionicons name="person-outline" size={16} color={COLORS.textMuted} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.input}
-                  value={analysisFullName}
-                  onChangeText={setAnalysisFullName}
-                  placeholder="Kimlikteki tam ad soyad (boşsa profil adı)"
-                  placeholderTextColor={COLORS.textMuted}
-                />
+            <View style={{ flexDirection: 'row', gap: 10, marginBottom: 8 }}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>ÖZ ADINIZ (VARSA 2. AD)</Text>
+                <View style={styles.inputWrapper}>
+                  <Ionicons name="person-outline" size={16} color={COLORS.textMuted} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.input}
+                    value={analysisGivenName}
+                    onChangeText={setAnalysisGivenName}
+                    placeholder="Örn: Enis Şahide"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.label}>SOYADINIZ</Text>
+                <View style={styles.inputWrapper}>
+                  <TextInput
+                    style={[styles.input, { paddingLeft: 10 }]}
+                    value={analysisSurname}
+                    onChangeText={setAnalysisSurname}
+                    placeholder="Örn: Kesik"
+                    placeholderTextColor={COLORS.textMuted}
+                  />
+                </View>
               </View>
             </View>
+            <Text style={{ fontSize: 10, color: COLORS.textMuted, marginBottom: 12, lineHeight: 14 }}>
+              Çift isminiz varsa her iki adınızı da sol kutuya, soyadınızı sağ kutuya yazın.
+            </Text>
 
             <View style={{ flexDirection: 'row', gap: 10, marginBottom: 12 }}>
               <View style={{ flex: 1 }}>

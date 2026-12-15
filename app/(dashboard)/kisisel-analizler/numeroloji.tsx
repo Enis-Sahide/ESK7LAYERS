@@ -113,10 +113,15 @@ export default function NumerolojiKisiselAnalizScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (!name && !surname && birthProfile.fullName) {
-      const sp = splitMobileGivenAndSurname(birthProfile.fullName);
-      setName(sp.given);
-      setSurname(sp.surname);
+    if (!name && !surname) {
+      if (birthProfile.analysisGivenName || birthProfile.analysisSurname) {
+        setName(birthProfile.analysisGivenName || '');
+        setSurname(birthProfile.analysisSurname || '');
+      } else if (birthProfile.fullName) {
+        const sp = splitMobileGivenAndSurname(birthProfile.fullName);
+        setName(sp.given);
+        setSurname(sp.surname);
+      }
     }
     if (birthProfile.birthDate && !year) {
       const parts = birthProfile.birthDate.split('-');

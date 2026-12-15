@@ -15,7 +15,7 @@ import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
-import { useBirthProfile } from '@/src/hooks/useBirthProfile';
+import { useBirthProfile, splitSavedProfileName } from '@/src/hooks/useBirthProfile';
 
 const CONTEXT_OPTIONS = [
   { id: 'romantic', label: 'Romantik İlişki' },
@@ -32,14 +32,16 @@ export default function IliskiSinastriScreen() {
 
   const [contextType, setContextType] = useState<string>('romantic');
 
-  const [nameA, setNameA] = useState('');
+  const [givenNameA, setGivenNameA] = useState('');
+  const [surnameA, setSurnameA] = useState('');
   const [dateA, setDateA] = useState('');
   const [timeA, setTimeA] = useState('12:00');
   const [cityA, setCityA] = useState<any>(ASTRO_CITIES[0]);
   const [cityQueryA, setCityQueryA] = useState(ASTRO_CITIES[0].name);
   const [showCitiesA, setShowCitiesA] = useState(false);
 
-  const [nameB, setNameB] = useState('');
+  const [givenNameB, setGivenNameB] = useState('');
+  const [surnameB, setSurnameB] = useState('');
   const [dateB, setDateB] = useState('');
   const [timeB, setTimeB] = useState('12:00');
   const [cityB, setCityB] = useState<any>(ASTRO_CITIES[0]);
@@ -53,7 +55,9 @@ export default function IliskiSinastriScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (birthProfile.fullName) setNameA(birthProfile.fullName);
+    const sp = splitSavedProfileName(birthProfile);
+    if (sp.givenNames) setGivenNameA(sp.givenNames);
+    if (sp.surname) setSurnameA(sp.surname);
     if (birthProfile.birthDate) setDateA(birthProfile.birthDate);
     if (birthProfile.birthTime) setTimeA(birthProfile.birthTime);
     if (birthProfile.birthCity) {
@@ -83,19 +87,42 @@ export default function IliskiSinastriScreen() {
   };
 
   const handleAnalyze = async () => {
-    if (!nameA.trim() || dateA.length < 10 || !nameB.trim() || dateB.length < 10) {
-      setError('Lütfen her iki kişinin de Ad Soyad ve Doğum Tarihi (YYYY-AA-GG) bilgilerini girin.');
+    if (
+      !givenNameA.trim() ||
+      !surnameA.trim() ||
+      dateA.length < 10 ||
+      !givenNameB.trim() ||
+      !surnameB.trim() ||
+      dateB.length < 10
+    ) {
+      setError('Lütfen her iki kişinin de Öz Ad (varsa 2. Ad), Soyad ve Doğum Tarihi (YYYY-AA-GG) bilgilerini girin.');
       return;
     }
     setError(null);
     setIsLoading(true);
     try {
+      const fullA = `${givenNameA.trim()} ${surnameA.trim()}`.trim();
+      const fullB = `${givenNameB.trim()} ${surnameB.trim()}`.trim();
       const res: any = await apiFetch('/api/astrology/synastry', {
         method: 'POST',
         body: JSON.stringify({
           contextType,
-          personA: { fullName: nameA, birthDate: dateA, birthTime: timeA || '12:00', birthCity: cityA },
-          personB: { fullName: nameB, birthDate: dateB, birthTime: timeB || '12:00', birthCity: cityB },
+          personA: {
+            fullName: fullA,
+            givenName: givenNameA.trim(),
+            surname: surnameA.trim(),
+            birthDate: dateA,
+            birthTime: timeA || '12:00',
+            birthCity: cityA,
+          },
+          personB: {
+            fullName: fullB,
+            givenName: givenNameB.trim(),
+            surname: surnameB.trim(),
+            birthDate: dateB,
+            birthTime: timeB || '12:00',
+            birthCity: cityB,
+          },
         }),
       });
       if (res?.data) {
@@ -156,13 +183,22 @@ export default function IliskiSinastriScreen() {
           {/* Person A */}
           <View style={styles.card}>
             <Text style={styles.cardTitle}>1. Kişi Bilgileri</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Ad Soyad"
-              placeholderTextColor="#6B7280"
-              value={nameA}
-              onChangeText={setNameA}
-            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TextInput
+                style={[styles.input, { flex: 1.25 }]}
+                placeholder="Öz Ad (Varsa 2. Ad)"
+                placeholderTextColor="#6B7280"
+                value={givenNameA}
+                onChangeText={setGivenNameA}
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Soyad"
+                placeholderTextColor="#6B7280"
+                value={surnameA}
+                onChangeText={setSurnameA}
+              />
+            </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TextInput
                 style={[styles.input, { flex: 1.4 }]}
@@ -213,13 +249,22 @@ export default function IliskiSinastriScreen() {
           {/* Person B */}
           <View style={[styles.card, { borderColor: 'rgba(251,113,133,0.35)' }]}>
             <Text style={[styles.cardTitle, { color: '#FDA4AF' }]}>2. Kişi (Partner / Ortak) Bilgileri</Text>
-            <TextInput
-              style={styles.input}
-              placeholder="Ad Soyad"
-              placeholderTextColor="#6B7280"
-              value={nameB}
-              onChangeText={setNameB}
-            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TextInput
+                style={[styles.input, { flex: 1.25 }]}
+                placeholder="Öz Ad (Varsa 2. Ad)"
+                placeholderTextColor="#6B7280"
+                value={givenNameB}
+                onChangeText={setGivenNameB}
+              />
+              <TextInput
+                style={[styles.input, { flex: 1 }]}
+                placeholder="Soyad"
+                placeholderTextColor="#6B7280"
+                value={surnameB}
+                onChangeText={setSurnameB}
+              />
+            </View>
             <View style={{ flexDirection: 'row', gap: 10 }}>
               <TextInput
                 style={[styles.input, { flex: 1.4 }]}

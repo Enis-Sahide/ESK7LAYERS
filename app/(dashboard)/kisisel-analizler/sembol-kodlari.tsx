@@ -88,7 +88,13 @@ export default function SymbolCodesMobileScreen() {
   useEffect(() => {
     if (!isUnlocked || !birthProfile || profileAppliedRef.current) return;
     const rawSavedName = birthProfile.fullName || accountName || '';
-    const sp = splitSymbolGivenAndSurname(rawSavedName);
+    const sp =
+      birthProfile.analysisGivenName || birthProfile.analysisSurname
+        ? splitSymbolGivenAndSurname(
+            birthProfile.analysisGivenName || '',
+            birthProfile.analysisSurname || ''
+          )
+        : splitSymbolGivenAndSurname(rawSavedName);
     const initGiven = firstName || sp.givenNames;
     const initSurname = surname || sp.surname;
     let d = day;
@@ -97,7 +103,7 @@ export default function SymbolCodesMobileScreen() {
     let bh = birthHour;
     let bm = birthMinute;
 
-    if (!firstName && !surname && rawSavedName) {
+    if (!firstName && !surname && (sp.givenNames || sp.surname)) {
       setFirstName(sp.givenNames);
       setSurname(sp.surname);
     }

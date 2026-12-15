@@ -19,7 +19,7 @@ import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess, showAnalysisLockedAlert } from '@/src/hooks/useAnalysisAccess';
-import { useBirthProfile } from '@/src/hooks/useBirthProfile';
+import { useBirthProfile, splitSavedProfileName } from '@/src/hooks/useBirthProfile';
 
 const COLORS = {
   primary: '#EAB308',
@@ -40,7 +40,8 @@ export default function KariyerAnaliziScreen() {
   const birthProfile = useBirthProfile();
   const profileAppliedRef = React.useRef(false);
 
-  const [fullName, setFullName] = useState('');
+  const [givenName, setGivenName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [birthTime, setBirthTime] = useState('12:00');
   const [cityQuery, setCityQuery] = useState('');
@@ -48,7 +49,11 @@ export default function KariyerAnaliziScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (!fullName && birthProfile.fullName) setFullName(birthProfile.fullName);
+    if (!givenName && !surname) {
+      const sp = splitSavedProfileName(birthProfile);
+      if (sp.givenNames) setGivenName(sp.givenNames);
+      if (sp.surname) setSurname(sp.surname);
+    }
     if (!birthDate && birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     if (birthTime === '12:00' && birthProfile.birthTime) setBirthTime(birthProfile.birthTime);
     if (!selectedCity && birthProfile.birthCity) {
@@ -114,8 +119,8 @@ export default function KariyerAnaliziScreen() {
   const handleCalculate = async () => {
     setError(null);
 
-    if (!fullName.trim()) {
-      setError('Lütfen Ad ve Soyadınızı giriniz.');
+    if (!givenName.trim() || !surname.trim()) {
+      setError('Lütfen Öz Adınız (varsa 2. adınız) ve Soyadınızı ayrı ayrı giriniz.');
       return;
     }
     if (!birthDate || birthDate.length < 10) {
@@ -180,7 +185,9 @@ export default function KariyerAnaliziScreen() {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          fullName: fullName.trim(),
+          givenName: givenName.trim(),
+          surname: surname.trim(),
+          fullName: `${givenName.trim()} ${surname.trim()}`.trim(),
           birthDate,
           birthTime: birthTime || '12:00',
           birthCity: resolvedCity,
@@ -260,14 +267,28 @@ export default function KariyerAnaliziScreen() {
             </BlurView>
           ) : !result ? (
             <BlurView intensity={28} tint="dark" style={styles.formCard}>
-              <Text style={styles.label}>Adınız ve Soyadınız</Text>
-              <TextInput
-                style={styles.input}
-                value={fullName}
-                onChangeText={setFullName}
-                placeholder="Örn: Baha Yılmaz"
-                placeholderTextColor="#6B7280"
-              />
+              <View style={{ flexDirection: 'row', gap: 10 }}>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>Öz Adınız (Varsa 2. Ad) *</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={givenName}
+                    onChangeText={setGivenName}
+                    placeholder="Örn: Enis Şahide"
+                    placeholderTextColor="#6B7280"
+                  />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.label}>Soyadınız *</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={surname}
+                    onChangeText={setSurname}
+                    placeholder="Örn: Kesik"
+                    placeholderTextColor="#6B7280"
+                  />
+                </View>
+              </View>
 
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}>

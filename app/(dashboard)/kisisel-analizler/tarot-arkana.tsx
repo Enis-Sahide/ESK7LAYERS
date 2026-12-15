@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
-import { useBirthProfile } from '@/src/hooks/useBirthProfile';
+import { useBirthProfile, splitSavedProfileName } from '@/src/hooks/useBirthProfile';
 
 export default function TarotArkanaScreen() {
   const router = useRouter();
@@ -23,7 +23,8 @@ export default function TarotArkanaScreen() {
   const profileAppliedRef = useRef(false);
 
   const currentYear = new Date().getFullYear();
-  const [fullName, setFullName] = useState('');
+  const [givenName, setGivenName] = useState('');
+  const [surname, setSurname] = useState('');
   const [birthDate, setBirthDate] = useState('');
   const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
@@ -32,7 +33,9 @@ export default function TarotArkanaScreen() {
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
-    if (birthProfile.fullName) setFullName(birthProfile.fullName);
+    const sp = splitSavedProfileName(birthProfile);
+    if (sp.givenNames) setGivenName(sp.givenNames);
+    if (sp.surname) setSurname(sp.surname);
     if (birthProfile.birthDate) setBirthDate(birthProfile.birthDate);
     profileAppliedRef.current = true;
   }, [birthProfile]);
@@ -45,8 +48,8 @@ export default function TarotArkanaScreen() {
   };
 
   const handleAnalyze = async () => {
-    if (!fullName.trim() || birthDate.length < 10) {
-      setError('Lütfen Ad Soyad ve Doğum Tarihi (YYYY-AA-GG) bilgilerinizi girin.');
+    if (!givenName.trim() || !surname.trim() || birthDate.length < 10) {
+      setError('Lütfen Öz Adınız (varsa 2. adınız), Soyadınız ve Doğum Tarihi (YYYY-AA-GG) bilgilerinizi girin.');
       return;
     }
     setError(null);
@@ -55,7 +58,8 @@ export default function TarotArkanaScreen() {
       const res: any = await apiFetch('/api/astrology/tarot-arcana', {
         method: 'POST',
         body: JSON.stringify({
-          fullName,
+          givenName: givenName.trim(),
+          surname: surname.trim(),
           birthDate,
         }),
       });
@@ -190,10 +194,17 @@ export default function TarotArkanaScreen() {
             </Text>
             <TextInput
               style={styles.input}
-              placeholder="Ad Soyad"
+              placeholder="Öz Adınız (Varsa 2. Adınız)"
               placeholderTextColor="#6B7280"
-              value={fullName}
-              onChangeText={setFullName}
+              value={givenName}
+              onChangeText={setGivenName}
+            />
+            <TextInput
+              style={styles.input}
+              placeholder="Soyadınız"
+              placeholderTextColor="#6B7280"
+              value={surname}
+              onChangeText={setSurname}
             />
             <TextInput
               style={styles.input}
