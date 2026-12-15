@@ -16,6 +16,7 @@ import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useProgress } from '@/src/context/ProgressContext';
 import { useBirthProfile } from '@/src/hooks/useBirthProfile';
 import { COLORS } from '@/src/theme';
 
@@ -59,7 +60,9 @@ const MOUNTS = [
 
 export default function BedenMizacElScreen() {
   const router = useRouter();
-  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('temperament-palmistry');
+  const { loading: accessLoading } = useAnalysisAccess('temperament-palmistry');
+  const { role, isAdmin } = useProgress();
+  const isStrictAdmin = isAdmin || role === 'admin';
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -167,74 +170,30 @@ export default function BedenMizacElScreen() {
       </View>
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <InteractivePalmSvgAtlas highlightedMountId={dominantMount} />
-
         {accessLoading ? (
           <View style={{ paddingVertical: 40, alignItems: 'center' }}>
             <ActivityIndicator size="large" color={COLORS.primary} />
           </View>
-        ) : !isUnlocked ? (
-          <View style={{ gap: 12 }}>
-            <View style={styles.formCard}>
-              <Text style={{ color: '#F59E0B', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.7, marginBottom: 4 }}>
-                ✦ ANALİZ İÇERİĞİ &amp; İBN SÎNÂ / İLM-İ KEF REHBERİ
-              </Text>
-              <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', marginBottom: 8 }}>
-                Bu Analizin İçinde Neler Sunuluyor?
-              </Text>
-              <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18, marginBottom: 12 }}>
-                İbn Sînâ’nın Ahlât-ı Erbaa (4 Hılt) öğretisi, İlm-i Kef 7 Gezegen Tepesi el ilmi ve doğum haritanızın tıbbî element dengesi tek bir raporda birleşir:
-              </Text>
-
-              {[
-                {
-                  t: '1. İbn Sînâ 4 Hılt (Mizaç) Dağılımı & Tali Mizaç',
-                  d: 'Demevî, Safravî, Balgamî ve Sevdavî yüzdelik oranlarınız, ana/tali mizaç senteziniz ve Ayurveda Dosha karşılığınız.',
-                },
-                {
-                  t: '2. Avuç Element Formu & 7 Gezegen Tepesi',
-                  d: 'Ateş, Toprak, Hava, Su el tipleri ile Jüpiter, Satürn, Güneş, Merkür, Venüs, Ay ve Mars tepeleri okumanız.',
-                },
-                {
-                  t: '3. Temel Avuç Çizgileri Karakter & İrade Okuması',
-                  d: 'Hayat, Akıl ve Kalp çizgilerinizin yaşam enerjisi, zihinsel karar ve duygusal bağlanma analizi.',
-                },
-                {
-                  t: '4. Mizaca Özel Beslenme, Bitki & Nefes Reçetesi',
-                  d: 'Şifalı gıdalar, kaçınılacak aşırılıklar ve mizacınızı dengeleyen Pranayama nefes disiplini.',
-                },
-                {
-                  t: '5. Doğum Haritası × Fiziksel Mizaç Çapraz Uyumu',
-                  d: 'Göksel doğum haritanızdaki element ağırlığı ile fiziksel beden mizacınızın bütünsel uyumu.',
-                },
-              ].map((item, idx) => (
-                <View
-                  key={idx}
-                  style={{
-                    backgroundColor: 'rgba(255,255,255,0.03)',
-                    borderWidth: 1,
-                    borderColor: 'rgba(255,255,255,0.08)',
-                    borderRadius: 12,
-                    padding: 11,
-                    marginBottom: 8,
-                  }}
-                >
-                  <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 3 }}>
-                    {item.t}
-                  </Text>
-                  <Text style={{ color: '#D1D5DB', fontSize: 12, lineHeight: 17 }}>{item.d}</Text>
-                </View>
-              ))}
-            </View>
-
-            <WebLockedAnalysisCard
-              analysisType="temperament-palmistry"
-              title="Beden Mizacı & Kadim El Analizi (Tam Rapor)"
-              description="24 saat boyunca hem kendiniz hem yakınlarınız için sınırsız 4 Hılt Mizaç, İlm-i Kef 7 Gezegen Tepesi, İbn Sînâ beslenme/nefes reçetesi, doğum haritası çapraz uyumu ve Web üzerinden PDF indirme erişimi."
-            />
+        ) : !isStrictAdmin ? (
+          <View style={[styles.formCard, { alignItems: 'center', paddingVertical: 28 }]}>
+            <Ionicons name="hourglass-outline" size={34} color={COLORS.primary} style={{ marginBottom: 10 }} />
+            <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '900', letterSpacing: 0.8, marginBottom: 6 }}>
+              YAPIM AŞAMASINDA
+            </Text>
+            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
+              Bu Analiz Modülü Şu An Yapım Aşamasındadır
+            </Text>
+            <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginBottom: 18 }}>
+              İbn Sînâ 4 Hılt (Ahlât-ı Erbaa) mizaç ilmi ve İlm-i Kef kadim el analizi modülümüzün kaynak doğrulama ve görsel atlas çalışmaları devam etmektedir.
+            </Text>
+            <TouchableOpacity style={styles.submitBtn} onPress={() => router.back()}>
+              <Text style={styles.submitBtnText}>← Analiz Merkezine Dön</Text>
+            </TouchableOpacity>
           </View>
         ) : (
-          <View style={styles.formCard}>
+          <>
+            <InteractivePalmSvgAtlas highlightedMountId={dominantMount} />
+            <View style={styles.formCard}>
             <Text style={styles.sectionTitle}>Beden & Avuç Gözlem Seçimleri</Text>
 
             <Text style={styles.fieldLabel}>Ad Soyad</Text>
@@ -270,10 +229,11 @@ export default function BedenMizacElScreen() {
                 <Text style={styles.submitBtnText}>Beden Mizacımı & El Haritamı Çözümle</Text>
               )}
             </TouchableOpacity>
-          </View>
+            </View>
+          </>
         )}
 
-        {result && (
+        {isStrictAdmin && result && (
           <View style={{ marginTop: 18 }}>
             <View style={styles.resultCard}>
               <Text style={styles.kicker}>AHLAT-I ERBAA • ANA MİZACINIZ</Text>

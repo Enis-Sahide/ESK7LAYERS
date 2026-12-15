@@ -24,6 +24,7 @@ interface AnalysisTool {
   isWebExclusive?: boolean;
   isAdminOnly?: boolean;
   strictAdminLab?: boolean;
+  isUnderConstruction?: boolean;
   specialUnlockKey?: string;
 }
 
@@ -183,16 +184,6 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     specialUnlockKey: 'rune-talisman',
   },
   {
-    id: 'bedenmizacel',
-    title: 'Beden Mizacı & Kadim El Analizi',
-    description: 'İbn Sînâ 4 Mizaç dağılımınızı, interaktif İlm-i Kef 7 gezegen tepesi atlasını ve harita uyumunuzu inceleyin.',
-    icon: 'hand-left-outline',
-    route: '/(dashboard)/kisisel-analizler/beden-mizac-el',
-    color: '#F59E0B',
-    isAvailable: true,
-    specialUnlockKey: 'temperament-palmistry',
-  },
-  {
     id: 'sembolkodlari',
     title: 'Üst Benlik Sembol & Mesaj Rehberi',
     description: 'Doğum anınıza ve isminize göre 4 rehber erk hayvanınızı ve kişisel Üst Benlik sayı-sembol mesajlarınızı keşfedin.',
@@ -233,6 +224,16 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
     isWebExclusive: true,
     specialUnlockKey: 'cosmic-matrix',
+  },
+  {
+    id: 'bedenmizacel',
+    title: 'Beden Mizacı & Kadim El Analizi',
+    description: 'İbn Sînâ 4 Mizaç dağılımınızı, interaktif İlm-i Kef 7 gezegen tepesi atlasını ve harita uyumunuzu inceleyin.',
+    icon: 'hand-left-outline',
+    route: '/(dashboard)/kisisel-analizler/beden-mizac-el',
+    color: '#F59E0B',
+    isAvailable: true,
+    isUnderConstruction: true,
   },
   {
     id: 'tekharita4katman',
@@ -313,6 +314,13 @@ export default function AnalysisHubScreen() {
 
   const handlePress = (tool: AnalysisTool) => {
     if (!tool.isAvailable) return;
+    if (tool.isUnderConstruction && !isAdmin) {
+      Alert.alert(
+        'Yapım Aşamasında',
+        'Beden Mizacı & Kadim El Analizi şu an yapım aşamasındadır, çalışmalar tamamlandığında açılacaktır.'
+      );
+      return;
+    }
     if (tool.isAdminOnly && !hasDailyGuideAccess) {
       setShowContactFormInModal(false);
       setShowDailyGuideLockModal(true);
@@ -369,15 +377,22 @@ export default function AnalysisHubScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         {ANALYSIS_TOOLS.filter((tool) => !tool.strictAdminLab || isAdmin).map((tool) => {
+          const isConstructionBlocked = Boolean(tool.isUnderConstruction && !isAdmin);
           const isSpecialLocked = Boolean(
-            tool.specialUnlockKey && !isAllUnlocked && !unlockedTypes.includes(tool.specialUnlockKey)
+            !tool.isUnderConstruction &&
+              tool.specialUnlockKey &&
+              !isAllUnlocked &&
+              !unlockedTypes.includes(tool.specialUnlockKey)
           );
           return (
           <TouchableOpacity
             key={tool.id}
-            style={[styles.toolCard, !tool.isAvailable && { opacity: 0.6 }]}
+            style={[
+              styles.toolCard,
+              (!tool.isAvailable || isConstructionBlocked) && { opacity: 0.65 },
+            ]}
             onPress={() => handlePress(tool)}
-            activeOpacity={0.82}
+            activeOpacity={isConstructionBlocked ? 1 : 0.82}
             disabled={!tool.isAvailable}
           >
             <View style={[styles.iconContainer, { backgroundColor: tool.color + '18', borderColor: tool.color + '55' }]}>
@@ -386,11 +401,20 @@ export default function AnalysisHubScreen() {
             <View style={styles.cardContent}>
               <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
                 <Text style={[styles.cardTitle, { color: '#FFFFFF', flexShrink: 1 }]}>{tool.title}</Text>
-                {isSpecialLocked && (
-                  <View style={styles.webBadge}>
-                    <Ionicons name="lock-closed" size={10} color="#FDE68A" />
-                    <Text style={styles.webBadgeText}>Özel Analiz</Text>
+                {tool.isUnderConstruction ? (
+                  <View style={[styles.webBadge, { backgroundColor: 'rgba(255,255,255,0.08)', borderColor: 'rgba(255,255,255,0.2)' }]}>
+                    <Ionicons name="hourglass-outline" size={10} color="#FCD34D" />
+                    <Text style={[styles.webBadgeText, { color: '#E2E8F0' }]}>
+                      {isAdmin ? 'Yapım Aşamasında (Admin)' : 'Yapım Aşamasında'}
+                    </Text>
                   </View>
+                ) : (
+                  isSpecialLocked && (
+                    <View style={styles.webBadge}>
+                      <Ionicons name="lock-closed" size={10} color="#FDE68A" />
+                      <Text style={styles.webBadgeText}>Özel Analiz</Text>
+                    </View>
+                  )
                 )}
               </View>
               <Text style={styles.cardDesc} numberOfLines={2}>
@@ -400,9 +424,21 @@ export default function AnalysisHubScreen() {
 
             {tool.isAvailable && (
               <Ionicons
-                name={isSpecialLocked ? 'lock-closed' : 'chevron-forward'}
+                name={
+                  isConstructionBlocked
+                    ? 'hourglass-outline'
+                    : isSpecialLocked
+                    ? 'lock-closed'
+                    : 'chevron-forward'
+                }
                 size={18}
-                color={isSpecialLocked ? '#F59E0B' : COLORS.textMuted}
+                color={
+                  isConstructionBlocked
+                    ? '#94A3B8'
+                    : isSpecialLocked
+                    ? '#F59E0B'
+                    : COLORS.textMuted
+                }
                 style={{ marginLeft: 8 }}
               />
             )}
