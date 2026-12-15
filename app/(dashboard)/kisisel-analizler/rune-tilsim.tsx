@@ -267,7 +267,17 @@ export default function RuneTilsimScreen() {
                     const owners: number[] =
                       Array.isArray(seg.owners) && seg.owners.length > 0 ? seg.owners : [1];
                     const isShared = owners.length > 1;
-                    const primaryColor = showLayerColors ? LAYER_PALETTE[owners[0] % 3] : '#FDE68A';
+                    const tierWidth =
+                      seg.weightTier === 'stafr'
+                        ? '4.8'
+                        : seg.weightTier === 'dominant'
+                        ? '3.6'
+                        : '2.35';
+                    const primaryColor = showLayerColors
+                      ? LAYER_PALETTE[owners[0] % 3]
+                      : seg.weightTier === 'stafr'
+                      ? '#FEF08A'
+                      : '#FDE68A';
                     const secondaryColor =
                       showLayerColors && isShared ? LAYER_PALETTE[owners[1] % 3] : primaryColor;
                     return (
@@ -279,7 +289,7 @@ export default function RuneTilsimScreen() {
                             x2={seg.x2}
                             y2={seg.y2}
                             stroke={primaryColor}
-                            strokeWidth="6.5"
+                            strokeWidth="6.8"
                             strokeOpacity="0.55"
                             strokeLinecap="round"
                           />
@@ -290,7 +300,8 @@ export default function RuneTilsimScreen() {
                           x2={seg.x2}
                           y2={seg.y2}
                           stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
-                          strokeWidth={showLayerColors && isShared ? '3' : '3.6'}
+                          strokeWidth={showLayerColors && isShared ? '3.2' : tierWidth}
+                          strokeOpacity={!showLayerColors && seg.weightTier === 'kvistr' ? '0.88' : '1'}
                           strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
                           strokeLinecap="round"
                         />
@@ -372,6 +383,11 @@ export default function RuneTilsimScreen() {
                   <Text style={[styles.bodyText, { color: '#FCD34D', fontWeight: '600' }]}>
                     ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
                   </Text>
+                  {result.bindrune.drawingDoctrine.thicknessHierarchyRule ? (
+                    <Text style={[styles.bodyText, { color: '#A7F3D0', marginTop: 6 }]}>
+                      ✒️ {result.bindrune.drawingDoctrine.thicknessHierarchyRule}
+                    </Text>
+                  ) : null}
                 </View>
               )}
             </View>
