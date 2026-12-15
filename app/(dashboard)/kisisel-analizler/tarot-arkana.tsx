@@ -22,9 +22,11 @@ export default function TarotArkanaScreen() {
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
+  const currentYear = new Date().getFullYear();
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [targetYear, setTargetYear] = useState(String(new Date().getFullYear()));
+  const [targetYear, setTargetYear] = useState(String(currentYear));
+  const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
@@ -51,16 +53,18 @@ export default function TarotArkanaScreen() {
     setError(null);
     setIsLoading(true);
     try {
+      const yrNum = Number(targetYear) || currentYear;
       const res: any = await apiFetch('/api/astrology/tarot-arcana', {
         method: 'POST',
         body: JSON.stringify({
           fullName,
           birthDate,
-          targetYear: Number(targetYear) || new Date().getFullYear(),
+          targetYear: yrNum,
         }),
       });
       if (res?.personalityArcana) {
         setResult(res);
+        setActiveTimelineYear(res.personalInfo?.targetYear || yrNum);
       } else {
         setError(res?.error || 'Analiz hesaplanamadı.');
       }
@@ -73,6 +77,18 @@ export default function TarotArkanaScreen() {
 
   const renderCard = (badge: string, card: any, showFull: boolean) => {
     if (!card) return null;
+    const summaryText = card.positionSummary || card.essence;
+    const primaryTitle = card.primaryBoxTitle || '✓ IŞIK & ÜSTATLIK HEDİYESİ';
+    const primaryText = card.primaryBoxText || card.lightGift;
+    const isPrimaryRose = card.primaryBoxTone === 'rose';
+
+    const secondaryTitle = card.secondaryBoxTitle || '✗ GÖLGE & EŞİK SINAVI';
+    const secondaryText = card.secondaryBoxText ?? card.shadowTrap;
+    const isSecondaryEmerald = card.secondaryBoxTone === 'emerald';
+
+    const practiceTitle = card.practiceTitle || 'Uygulama Anahtarı';
+    const practiceText = card.practiceText ?? card.spiritualPractice;
+
     return (
       <View style={[styles.card, { borderColor: (card.color || '#D4AF37') + '55' }]}>
         <Text style={{ color: '#D4AF37', fontSize: 10, fontWeight: '800' }}>{badge}</Text>
@@ -80,34 +96,61 @@ export default function TarotArkanaScreen() {
           {card.roman} — {card.name}
         </Text>
         <Text style={{ color: '#9CA3AF', fontSize: 11.5, marginTop: 2 }}>{card.subtitle}</Text>
+        {!!card.calculationNote && (
+          <Text style={{ color: '#FCD34D', fontSize: 10.5, fontWeight: '700', marginTop: 4 }}>
+            {card.calculationNote}
+          </Text>
+        )}
         {showFull && (
-          <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '700', marginTop: 4 }}>
+          <Text style={{ color: '#A7F3D0', fontSize: 10.5, fontWeight: '600', marginTop: 3 }}>
             {card.hebrewLetter} • {card.treeOfLifePath}
           </Text>
         )}
-        <Text style={[styles.bodyText, { marginTop: 10 }]}>{card.essence}</Text>
-        <View style={styles.giftBox}>
-          <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
-            ✓ IŞIK &amp; ÜSTATLIK HEDİYESİ
+        <Text style={[styles.bodyText, { marginTop: 10 }]}>{summaryText}</Text>
+
+        <View style={isPrimaryRose ? styles.shadowBox : styles.giftBox}>
+          <Text
+            style={{
+              color: isPrimaryRose ? '#FB7185' : '#34D399',
+              fontSize: 11,
+              fontWeight: '800',
+              marginBottom: 2,
+            }}
+          >
+            {primaryTitle}
           </Text>
-          <Text style={styles.bodyText}>{card.lightGift}</Text>
+          <Text style={styles.bodyText}>{primaryText}</Text>
         </View>
-        {showFull && !!card.shadowTrap && (
-          <View style={styles.shadowBox}>
-            <Text style={{ color: '#FB7185', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
-              ✗ GÖLGE &amp; EŞİK SINAVI
+
+        {showFull && !!secondaryText && (
+          <View style={isSecondaryEmerald ? styles.giftBox : styles.shadowBox}>
+            <Text
+              style={{
+                color: isSecondaryEmerald ? '#34D399' : '#FB7185',
+                fontSize: 11,
+                fontWeight: '800',
+                marginBottom: 2,
+              }}
+            >
+              {secondaryTitle}
             </Text>
-            <Text style={styles.bodyText}>{card.shadowTrap}</Text>
+            <Text style={styles.bodyText}>{secondaryText}</Text>
           </View>
         )}
-        {showFull && !!card.spiritualPractice && (
+
+        {showFull && !!practiceText && (
           <Text style={[styles.bodyText, { marginTop: 8, color: '#FDE68A' }]}>
-            ✦ Uygulama Anahtarı: {card.spiritualPractice}
+            ✦ {practiceTitle}: {practiceText}
           </Text>
         )}
       </View>
     );
   };
+
+  const activeAnnualCard =
+    (Array.isArray(result?.annualTimeline)
+      ? result.annualTimeline.find((x: any) => x.year === activeTimelineYear)?.arcana
+      : null) || result?.annualArcana;
 
   return (
     <SacredBackground>
@@ -183,26 +226,70 @@ export default function TarotArkanaScreen() {
         </ScrollView>
       ) : (
         <ScrollView contentContainerStyle={styles.scroll}>
-          {renderCard('1. DOĞUM & KİŞİLİK ARKANASI', result.personalityArcana, Boolean(result.isUnlocked))}
+          {renderCard('1. DOĞUM & DIŞ KİŞİLİK ARKANASI', result.personalityArcana, Boolean(result.isUnlocked))}
 
           {result.isUnlocked ? (
             <>
-              {renderCard('2. ÖZ RUH ARKANASI', result.soulArcana, true)}
+              {renderCard('2. ÖZ RUH (İÇ OKTAV) ARKANASI', result.soulArcana, true)}
               {renderCard('3. GÖLGE & KARMİK EŞİK ARKANASI', result.shadowArcana, true)}
               {renderCard('4. İSİM İFADE ARKANASI', result.nameArcana, true)}
-              {renderCard(`5. ${result.personalInfo.targetYear} YILLIK DÖNÜŞÜM ARKANASI`, result.annualArcana, true)}
+
+              {Array.isArray(result.annualTimeline) && result.annualTimeline.length > 1 && (
+                <View style={styles.card}>
+                  <Text style={{ color: '#D4AF37', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
+                    ✦ YILLIK DÖNÜŞÜM TAKVİMİ (YILI SEÇİN)
+                  </Text>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
+                    {result.annualTimeline.map((item: any) => (
+                      <TouchableOpacity
+                        key={item.year}
+                        onPress={() => setActiveTimelineYear(item.year)}
+                        style={[
+                          styles.yearTab,
+                          activeTimelineYear === item.year && styles.yearTabActive,
+                        ]}
+                      >
+                        <Text
+                          style={{
+                            color: activeTimelineYear === item.year ? '#FDE68A' : '#9CA3AF',
+                            fontSize: 12,
+                            fontWeight: '800',
+                          }}
+                        >
+                          {item.year} ({item.arcana?.roman})
+                        </Text>
+                      </TouchableOpacity>
+                    ))}
+                  </View>
+                </View>
+              )}
+
+              {renderCard(
+                `5. ${activeTimelineYear} YILLIK DÖNÜŞÜM ARKANASI`,
+                activeAnnualCard,
+                true
+              )}
+
               <View style={styles.card}>
                 <Text style={{ color: '#FDE68A', fontSize: 15, fontWeight: '900', marginBottom: 6 }}>
-                  ✦ Hayat Ağacı Patika Sentezi
+                  ✦ Hayat Ağacı Patika Sentezi &amp; Yol Haritası
                 </Text>
-                <Text style={styles.bodyText}>{String(result.trinitySynthesis || '').replace(/\*\*/g, '')}</Text>
+                <Text style={[styles.bodyText, { marginBottom: 10 }]}>
+                  {String(result.trinitySynthesis || '').replace(/\*\*/g, '')}
+                </Text>
+                {Array.isArray(result.actionGuidance) &&
+                  result.actionGuidance.map((g: string, idx: number) => (
+                    <Text key={idx} style={[styles.bodyText, { color: '#A7F3D0', marginBottom: 5 }]}>
+                      ✓ {g}
+                    </Text>
+                  ))}
               </View>
             </>
           ) : (
             <WebLockedAnalysisCard
               analysisType="tarot-arcana"
               title="Tarot Doğum & Yaşam Arkanası (Tam Rapor)"
-              description="Öz Ruh, Gölge Sınavı, İsim İfade, Yıllık Dönüşüm Arkanalarını, Hayat Ağacı 22 Patika sentezini ve PDF raporunu 24 saat sınırsız erişimle açın."
+              description="Öz Ruh, Gölge Sınavı, İsim İfade, 6 Yıllık Dönüşüm Takvimini, Hayat Ağacı 22 Patika sentezini ve PDF raporunu 24 saat sınırsız erişimle açın."
             />
           )}
         </ScrollView>
@@ -258,11 +345,23 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(16,185,129,0.25)',
   },
   shadowBox: {
-    marginTop: 8,
+    marginTop: 10,
     padding: 10,
     borderRadius: 10,
     backgroundColor: 'rgba(244,63,94,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(244,63,94,0.25)',
+    borderColor: 'rgba(244,63,94,0.28)',
+  },
+  yearTab: {
+    paddingHorizontal: 11,
+    paddingVertical: 7,
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.04)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  yearTabActive: {
+    backgroundColor: 'rgba(212,175,55,0.2)',
+    borderColor: '#D4AF37',
   },
 });
