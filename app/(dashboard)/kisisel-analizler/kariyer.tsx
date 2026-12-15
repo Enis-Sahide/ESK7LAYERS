@@ -244,13 +244,13 @@ export default function KariyerAnaliziScreen() {
                   <Ionicons name="lock-closed-outline" size={22} color={COLORS.primary} />
                 </View>
                 <Text style={{ color: '#FDE68A', fontSize: 10.5, fontWeight: '900', letterSpacing: 0.8, marginBottom: 4 }}>
-                  ÜCRETSİZ ÜYELERE ÖN ÖZET AÇIK
+                  ÜCRETSİZ ÜYELERE MADDİ DÜNYA KARİYERİ TAMAMEN AÇIK
                 </Text>
                 <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '800', textAlign: 'center', marginBottom: 6 }}>
                   Kariyer, Bereket ve Ruhsal Çağrı Analizi
                 </Text>
                 <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18, textAlign: 'center' }}>
-                  Bu analiz ziyaretçilere kapalıdır. Ücretsiz giriş yaparak kişisel çalışma mizacınızı ve 1. baskın kariyer alanınızı ücretsiz görüntüleyebilir; tam erişimle tüm sektörleri ve ruhsal kariyer katmanını açabilirsiniz.
+                  Bu analiz ziyaretçilere kapalıdır. Ücretsiz giriş yaparak Maddi Dünya Kariyer Haritanızın tamamını (7 sektör yüzdesi, ideal meslek rolleri, çalışma modeli ve bereket mıknatısı) ücretsiz görüntüleyebilir; tam erişimle Ruhsal Çağrı (Drakonik) katmanını açabilirsiniz.
                 </Text>
               </View>
 
@@ -408,10 +408,6 @@ export default function KariyerAnaliziScreen() {
                 </TouchableOpacity>
               </View>
 
-              {!isEffectiveUnlocked && (
-                <WebLockedAnalysisCard title="Mesleki Yatkınlık & Kariyer Kapsamlı Görünüm" analysisType="career" />
-              )}
-
               {/* Katman Seçici: Maddi Kariyer vs Ruhsal/Drakonik Kariyer */}
               <View style={styles.layerSwitchRow}>
                 <TouchableOpacity
@@ -428,7 +424,11 @@ export default function KariyerAnaliziScreen() {
                   style={[styles.layerBtn, activeLayer === 'soul' && styles.layerBtnActivePurple]}
                   onPress={() => setActiveLayer('soul')}
                 >
-                  <Ionicons name="sparkles" size={14} color={activeLayer === 'soul' ? '#FFF' : '#C084FC'} />
+                  <Ionicons
+                    name={!isEffectiveUnlocked ? 'lock-closed' : 'sparkles'}
+                    size={13}
+                    color={activeLayer === 'soul' ? '#FFF' : '#C084FC'}
+                  />
                   <Text style={[styles.layerBtnText, activeLayer === 'soul' && { color: '#FFF' }]}>
                     Ruhsal & İlahi Çağrı
                   </Text>
@@ -464,33 +464,33 @@ export default function KariyerAnaliziScreen() {
                     </View>
                   ) : null}
 
-                  {/* 2. En Güçlü Meslek Alanları (Top Sectors) */}
+                  {/* 2. En Güçlü Meslek Alanları (Tüm Sektörler & Roller Ücretsiz Üyelere Açık) */}
                   {(result.topSectors || result.topProfessions) && (result.topSectors || result.topProfessions).length > 0 ? (
                     <View style={styles.card}>
-                      <Text style={styles.cardTag}>
-                        {isEffectiveUnlocked ? 'ÖNE ÇIKAN MESLEKİ POTANSİYELLER' : '1. BASKIN ALAN (ÜCRETSİZ ÜYE ÖN ÖZETİ)'}
-                      </Text>
+                      <Text style={styles.cardTag}>ÖNE ÇIKAN MESLEKİ POTANSİYELLER</Text>
                       <Text style={styles.cardHeadline}>En Yüksek Uyumlu Kariyer Alanlarınız</Text>
-                      {(result.topSectors || result.topProfessions).slice(0, isEffectiveUnlocked ? 10 : 1).map((prof: any, idx: number) => (
+                      {[...(result.topSectors || result.topProfessions), ...(result.secondarySectors || [])].map((prof: any, idx: number) => (
                         <View key={`prof-${idx}`} style={styles.subCard}>
                           <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
                             <Text style={{ fontSize: 14.5, fontWeight: 'bold', color: '#FFF', flex: 1 }}>
-                              {prof.title || prof.category}
+                              {prof.title || prof.shortTitle || prof.category}
                             </Text>
-                            {isEffectiveUnlocked && (prof.percentage || prof.fitScore || prof.matchScore) ? (
+                            {(prof.percentage || prof.fitScore || prof.matchScore) ? (
                               <View style={styles.scorePill}>
-                                <Text style={styles.scorePillText}>%{prof.percentage || prof.fitScore || prof.matchScore} Uyum</Text>
+                                <Text style={styles.scorePillText}>%{prof.percentage || prof.fitScore || prof.matchScore} Pay</Text>
                               </View>
                             ) : null}
                           </View>
-                          {isEffectiveUnlocked && (prof.recommendedRoles || prof.specificRoles) && (prof.recommendedRoles || prof.specificRoles).length > 0 ? (
+                          {(prof.recommendedRoles || prof.specificRoles) && (prof.recommendedRoles || prof.specificRoles).length > 0 ? (
                             <Text style={{ fontSize: 12.5, color: COLORS.primary, fontWeight: '600', marginBottom: 4 }}>
                               Önerilen Roller: {Array.isArray(prof.recommendedRoles || prof.specificRoles) ? (prof.recommendedRoles || prof.specificRoles).join(' • ') : (prof.recommendedRoles || prof.specificRoles)}
                             </Text>
                           ) : null}
-                          <Text style={{ fontSize: 13, color: '#D1D5DB', lineHeight: 19 }}>
-                            {prof.description || prof.astroReason}
-                          </Text>
+                          {prof.description || prof.astroReason ? (
+                            <Text style={{ fontSize: 13, color: '#D1D5DB', lineHeight: 19 }}>
+                              {prof.description || prof.astroReason}
+                            </Text>
+                          ) : null}
                         </View>
                       ))}
                     </View>
@@ -530,20 +530,30 @@ export default function KariyerAnaliziScreen() {
                     </View>
                   ) : null}
 
-                  {!isEffectiveUnlocked ? (
-                    <TouchableOpacity
-                      style={styles.lockedBanner}
-                      activeOpacity={0.85}
-                      onPress={() => showAnalysisLockedAlert('Kapsamlı Kariyer Raporu Kilitli', 'career')}
-                    >
-                      <Ionicons name="lock-closed" size={26} color={COLORS.gold} style={{ marginBottom: 8 }} />
-                      <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginBottom: 6 }}>
-                        7 Sektör Dağılımı, 10 Gezegen Mesleki Deşifresi ve 6 Kadim Modül Kilitlidir
-                      </Text>
-                      <Text style={{ fontSize: 12.5, color: '#D1D5DB', textAlign: 'center', lineHeight: 18 }}>
-                        Daha detaylı analiz ve tüm katmanları incelemek için 7Layers web sitesini ziyaret edin.
-                      </Text>
-                    </TouchableOpacity>
+                  {/* 5. Süper Güç, Kariyer Tuzakları & Eylem Adımları */}
+                  {result.superPower ? (
+                    <View style={styles.card}>
+                      <Text style={[styles.cardTag, { color: COLORS.emerald }]}>KARİYER SÜPER GÜCÜNÜZ</Text>
+                      <Text style={styles.cardBody}>{result.superPower}</Text>
+                    </View>
+                  ) : null}
+
+                  {result.shadowPitfalls ? (
+                    <View style={styles.card}>
+                      <Text style={[styles.cardTag, { color: COLORS.rose }]}>KAÇINILMASI GEREKEN KARİYER TUZAKLARI</Text>
+                      <Text style={styles.cardBody}>{result.shadowPitfalls}</Text>
+                    </View>
+                  ) : null}
+
+                  {Array.isArray(result.actionableGuidance) && result.actionableGuidance.length > 0 ? (
+                    <View style={styles.card}>
+                      <Text style={styles.cardTag}>DÜNYEVİ KARİYER EYLEM PLANINIZ</Text>
+                      {result.actionableGuidance.map((step: string, sIdx: number) => (
+                        <Text key={sIdx} style={[styles.cardBody, { marginTop: sIdx === 0 ? 4 : 8 }]}>
+                          {sIdx + 1}. {step}
+                        </Text>
+                      ))}
+                    </View>
                   ) : null}
                 </>
               ) : (
@@ -604,19 +614,45 @@ export default function KariyerAnaliziScreen() {
                     ) : null}
                   </View>
                 ) : (
-                  <TouchableOpacity
-                    style={styles.lockedBanner}
-                    activeOpacity={0.85}
-                    onPress={() => showAnalysisLockedAlert('Ruhsal Kariyer Katmanı Kilitli', 'career')}
-                  >
-                    <Ionicons name="lock-closed" size={26} color={COLORS.gold} style={{ marginBottom: 8 }} />
-                    <Text style={{ fontSize: 16, fontWeight: 'bold', color: '#FFF', textAlign: 'center', marginBottom: 6 }}>
-                      Ruhsal Çağrı & Drakonik Kariyer Katmanı Tam Erişime Özeldir
-                    </Text>
-                    <Text style={{ fontSize: 12.5, color: '#D1D5DB', textAlign: 'center', lineHeight: 18 }}>
-                      24 saatlik tam erişimi açarak hem Maddi Dünya hem de Ruhsal Çağrı kariyer katmanlarınızın tamamını sınırsız inceleyebilirsiniz.
-                    </Text>
-                  </TouchableOpacity>
+                  <View style={{ gap: 12 }}>
+                    <View style={styles.card}>
+                      <Text style={[styles.cardTag, { color: '#C084FC' }]}>
+                        ✦ DRAKONİK RUH HARİTASI &amp; İLAHİ ÇAĞRI REHBERİ
+                      </Text>
+                      <Text style={styles.cardHeadline}>Bu Katmanda Neler Sunuluyor?</Text>
+                      {[
+                        {
+                          t: '1. Ruhu Besleyen 7 Sektör Dağılımı',
+                          d: 'Maddi kaygılardan bağımsız olarak üretirken en derin içsel tatmini duyduğunuz alanların yüzdelik dökümü.',
+                        },
+                        {
+                          t: '2. Ruh Haritasının (Drakonik) 6 Mesleki Sütunu',
+                          d: 'Drakonik MC (10. Ev), 2. Ev Manevi Rızık, 6. Ev Kutsal Hizmet, Drakonik Güneş, Yükselen ve Bereket Kapısı.',
+                        },
+                        {
+                          t: '3. Drakonik Ay & Manevi Beslenme Kaynağı',
+                          d: 'Tükenmeden üretmenizi sağlayan duygusal ve ruhsal şifa kaynağınız.',
+                        },
+                        {
+                          t: '4. Ruh & Madde Bütünsel Entegrasyon Köprüsü',
+                          d: 'Dünyevi mesleğiniz ile ruhsal çağrınızı aynı çatı altında birleştirme formülü ve Web PDF raporu.',
+                        },
+                      ].map((item, idx) => (
+                        <View key={idx} style={styles.subCard}>
+                          <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 3 }}>
+                            {item.t}
+                          </Text>
+                          <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 18 }}>{item.d}</Text>
+                        </View>
+                      ))}
+                    </View>
+
+                    <WebLockedAnalysisCard
+                      analysisType="career"
+                      title="2. Ruhsal Çağrı (Drakonik) Katmanı & PDF Raporu"
+                      description="24 saatlik tam erişim ile Drakonik Ruh Haritası kariyer sütunlarınızı, Ruh–Madde entegrasyon köprünüzü ve indirilebilir kapsamlı PDF raporunuzu açabilirsiniz."
+                    />
+                  </View>
                 )
               )}
             </View>
