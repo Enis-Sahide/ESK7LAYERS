@@ -91,7 +91,9 @@ export default function TarotArkanaScreen() {
 
     return (
       <View style={[styles.card, { borderColor: (card.color || '#D4AF37') + '55' }]}>
-        <Text style={{ color: '#D4AF37', fontSize: 10, fontWeight: '800' }}>{badge}</Text>
+        <Text style={{ color: '#D4AF37', fontSize: 10, fontWeight: '800' }}>
+          {(card.slotBadgeLabel || badge).toLocaleUpperCase('tr-TR')}
+        </Text>
         <Text style={{ color: '#fff', fontSize: 17, fontWeight: '900', marginTop: 2 }}>
           {card.roman} — {card.name}
         </Text>
@@ -230,8 +232,8 @@ export default function TarotArkanaScreen() {
 
           {result.isUnlocked ? (
             <>
-              {renderCard('2. ÖZ RUH (İÇ OKTAV) ARKANASI', result.soulArcana, true)}
-              {renderCard('3. GÖLGE & KARMİK EŞİK ARKANASI', result.shadowArcana, true)}
+              {renderCard('2. ÖZ RUH (KÖK) ARKANASI', result.soulArcana, true)}
+              {renderCard('3. GİZLİ FAKTÖR • GÖLGE ÖĞRETMEN ARKANASI', result.shadowArcana, true)}
               {renderCard('4. İSİM İFADE ARKANASI', result.nameArcana, true)}
 
               {Array.isArray(result.annualTimeline) && result.annualTimeline.length > 1 && (
