@@ -154,16 +154,6 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     specialUnlockKey: 'daily-guide',
   },
   {
-    id: 'iliskisinastri',
-    title: 'İlişki & Ruhsal Kontrat (Sinastri)',
-    description: 'Astrolojik karmik bağlar, Human Design birleşik 9 merkez kimyası ve Numeroloji çakra tamamlamasıyla çift uyumu.',
-    icon: 'heart-circle-outline',
-    route: '/(dashboard)/kisisel-analizler/iliski-sinastri',
-    color: '#FB7185',
-    isAvailable: true,
-    specialUnlockKey: 'synastry',
-  },
-  {
     id: 'tarotarkana',
     title: 'Tarot Doğum & Yaşam Arkanası',
     description: '22 Büyük Arkana üzerinden Kişilik, Öz Ruh, Gölge Öğretmen, İsim İfade ve 3 Yıllık Dönüşüm Üçlemenizi keşfedin.',
@@ -224,6 +214,16 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
     isAvailable: true,
     isWebExclusive: true,
     specialUnlockKey: 'cosmic-matrix',
+  },
+  {
+    id: 'iliskisinastri',
+    title: 'İlişki & Ruhsal Kontrat (Sinastri)',
+    description: 'Astrolojik karmik bağlar, Human Design birleşik 9 merkez kimyası ve Numeroloji çakra tamamlamasıyla çift uyumu.',
+    icon: 'heart-circle-outline',
+    route: '/(dashboard)/kisisel-analizler/iliski-sinastri',
+    color: '#FB7185',
+    isAvailable: true,
+    isUnderConstruction: true,
   },
   {
     id: 'bedenmizacel',
@@ -317,7 +317,7 @@ export default function AnalysisHubScreen() {
     if (tool.isUnderConstruction && !isAdmin) {
       Alert.alert(
         'Yapım Aşamasında',
-        'Beden Mizacı & Kadim El Analizi şu an yapım aşamasındadır, çalışmalar tamamlandığında açılacaktır.'
+        `${tool.title} modülü şu an yapım aşamasındadır, çalışmalar tamamlandığında açılacaktır.`
       );
       return;
     }

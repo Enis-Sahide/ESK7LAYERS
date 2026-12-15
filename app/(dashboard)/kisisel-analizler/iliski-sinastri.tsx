@@ -15,6 +15,7 @@ import { useRouter } from 'expo-router';
 import { apiFetch } from '@/src/core/config';
 import { ASTRO_CITIES } from '@/src/features/astrology/api/astrologyClient';
 import { useAnalysisAccess } from '@/src/hooks/useAnalysisAccess';
+import { useProgress } from '@/src/context/ProgressContext';
 import { useBirthProfile, splitSavedProfileName } from '@/src/hooks/useBirthProfile';
 
 const CONTEXT_OPTIONS = [
@@ -26,7 +27,9 @@ const CONTEXT_OPTIONS = [
 
 export default function IliskiSinastriScreen() {
   const router = useRouter();
-  const { isUnlocked, loading: accessLoading } = useAnalysisAccess('synastry');
+  const { loading: accessLoading } = useAnalysisAccess('synastry');
+  const { role, isAdmin } = useProgress();
+  const isStrictAdmin = isAdmin || role === 'admin';
   const birthProfile = useBirthProfile();
   const profileAppliedRef = useRef(false);
 
@@ -155,13 +158,23 @@ export default function IliskiSinastriScreen() {
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#D4AF37" />
         </View>
-      ) : !isUnlocked ? (
+      ) : !isStrictAdmin ? (
         <ScrollView contentContainerStyle={styles.scroll}>
-          <WebLockedAnalysisCard
-            analysisType="synastry"
-            title="İlişki & Ruhsal Kontrat (Sinastri)"
-            description="İki kişinin arasındaki karmik sözleşmeyi, birleşik enerji çekimini ve isim çakra tamamlamasını üç kadim sistemin senteziyle çözer. 24 saat boyunca dilediğiniz kadar çift veya ortaklık sorgulaması yapabilirsiniz."
-          />
+          <View style={[styles.card, { alignItems: 'center', paddingVertical: 28 }]}>
+            <Ionicons name="hourglass-outline" size={34} color="#FDA4AF" style={{ marginBottom: 10 }} />
+            <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '900', letterSpacing: 0.8, marginBottom: 6 }}>
+              YAPIM AŞAMASINDA
+            </Text>
+            <Text style={{ color: '#FFF', fontSize: 17, fontWeight: '900', textAlign: 'center', marginBottom: 8 }}>
+              Bu Analiz Modülü Şu An Yapım Aşamasındadır
+            </Text>
+            <Text style={{ color: '#D1D5DB', fontSize: 12.5, lineHeight: 19, textAlign: 'center', marginBottom: 18 }}>
+              İlişki &amp; Ruhsal Kontrat (Sinastri) üçlü sentez modülümüzün kadim kaynak ve hesaplama doğrulama çalışmaları devam etmektedir.
+            </Text>
+            <TouchableOpacity style={styles.submitBtn} onPress={() => router.back()}>
+              <Text style={styles.submitBtnText}>← Analiz Merkezine Dön</Text>
+            </TouchableOpacity>
+          </View>
         </ScrollView>
       ) : !result ? (
         <ScrollView contentContainerStyle={styles.scroll} keyboardShouldPersistTaps="handled">
