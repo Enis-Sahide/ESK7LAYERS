@@ -44,6 +44,9 @@ export default function RuneTilsimScreen() {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<any>(null);
+  const [showLayerColors, setShowLayerColors] = useState(false);
+
+  const LAYER_PALETTE = ['#F43F5E', '#F59E0B', '#38BDF8'] as const;
 
   useEffect(() => {
     if (!birthProfile || profileAppliedRef.current) return;
@@ -260,29 +263,66 @@ export default function RuneTilsimScreen() {
                     strokeWidth="1.5"
                     fill="none"
                   />
-                  {(result.bindrune.segments || []).map((seg: any, idx: number) => (
-                    <Line
-                      key={idx}
-                      x1={seg.x1}
-                      y1={seg.y1}
-                      x2={seg.x2}
-                      y2={seg.y2}
-                      stroke="#FDE68A"
-                      strokeWidth={idx === 0 ? '4.2' : '3.2'}
-                      strokeLinecap="round"
-                    />
-                  ))}
-                  {(result.bindrune.jointNodes || []).map((nd: any, nIdx: number) => (
-                    <Circle
-                      key={`nd-${nIdx}`}
-                      cx={nd.x}
-                      cy={nd.y}
-                      r="3.2"
-                      fill="#D4AF37"
-                    />
-                  ))}
+                  {(result.bindrune.segments || []).map((seg: any, idx: number) => {
+                    const owners: number[] =
+                      Array.isArray(seg.owners) && seg.owners.length > 0 ? seg.owners : [1];
+                    const isShared = owners.length > 1;
+                    const primaryColor = showLayerColors ? LAYER_PALETTE[owners[0] % 3] : '#FDE68A';
+                    const secondaryColor =
+                      showLayerColors && isShared ? LAYER_PALETTE[owners[1] % 3] : primaryColor;
+                    return (
+                      <React.Fragment key={idx}>
+                        {showLayerColors && isShared && (
+                          <Line
+                            x1={seg.x1}
+                            y1={seg.y1}
+                            x2={seg.x2}
+                            y2={seg.y2}
+                            stroke={primaryColor}
+                            strokeWidth="6.5"
+                            strokeOpacity="0.55"
+                            strokeLinecap="round"
+                          />
+                        )}
+                        <Line
+                          x1={seg.x1}
+                          y1={seg.y1}
+                          x2={seg.x2}
+                          y2={seg.y2}
+                          stroke={showLayerColors && isShared ? secondaryColor : primaryColor}
+                          strokeWidth={showLayerColors && isShared ? '3' : '3.6'}
+                          strokeDasharray={showLayerColors && isShared ? '5 3' : undefined}
+                          strokeLinecap="round"
+                        />
+                      </React.Fragment>
+                    );
+                  })}
                 </Svg>
               </View>
+              <TouchableOpacity
+                onPress={() => setShowLayerColors((p) => !p)}
+                style={{
+                  paddingHorizontal: 12,
+                  paddingVertical: 6,
+                  borderRadius: 99,
+                  backgroundColor: 'rgba(255,255,255,0.06)',
+                  borderWidth: 1,
+                  borderColor: 'rgba(212,175,55,0.4)',
+                  marginBottom: 8,
+                }}
+              >
+                <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '800' }}>
+                  {showLayerColors ? '✦ Saf Altın Mühür Görünümü' : '🎨 Birleşim Hatlarını Renkli Göster'}
+                </Text>
+              </TouchableOpacity>
+              {showLayerColors && (
+                <Text style={{ color: '#D1D5DB', fontSize: 10.5, textAlign: 'center', marginBottom: 6 }}>
+                  <Text style={{ color: '#FB7185', fontWeight: '800' }}>● {result.bindrune.formulaNames[0]}  </Text>
+                  <Text style={{ color: '#FBBF24', fontWeight: '800' }}>● {result.bindrune.formulaNames[1]}  </Text>
+                  <Text style={{ color: '#38BDF8', fontWeight: '800' }}>● {result.bindrune.formulaNames[2]}</Text>
+                  {'\n'}(Çift renkli kesikli hat = Ortak Kenar)
+                </Text>
+              )}
               <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
                 {result.bindrune.formulaNames.join(' → ')} (Kök → Kalp → Taç)
               </Text>
