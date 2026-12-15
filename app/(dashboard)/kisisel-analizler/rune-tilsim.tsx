@@ -286,6 +286,33 @@ export default function RuneTilsimScreen() {
                 </Text>
                 <Text style={styles.bodyText}>{result.bindrune.carryingAdvice}</Text>
               </View>
+
+              {result.bindrune.drawingDoctrine && (
+                <View
+                  style={[
+                    styles.subBox,
+                    {
+                      width: '100%',
+                      marginTop: 10,
+                      backgroundColor: 'rgba(212,175,55,0.09)',
+                      borderColor: 'rgba(212,175,55,0.38)',
+                    },
+                  ]}
+                >
+                  <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '900', marginBottom: 6 }}>
+                    ⚖️ {result.bindrune.drawingDoctrine.heading}
+                  </Text>
+                  <Text style={[styles.bodyText, { marginBottom: 6 }]}>
+                    {result.bindrune.drawingDoctrine.rootToCrownRule}
+                  </Text>
+                  <Text style={[styles.bodyText, { marginBottom: 6 }]}>
+                    {result.bindrune.drawingDoctrine.crownToRootMasterRule}
+                  </Text>
+                  <Text style={[styles.bodyText, { color: '#FCD34D', fontWeight: '600' }]}>
+                    ⚠️ {result.bindrune.drawingDoctrine.egoInertWarning}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
 
