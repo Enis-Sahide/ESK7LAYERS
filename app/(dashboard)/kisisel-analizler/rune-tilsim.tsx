@@ -346,8 +346,34 @@ export default function RuneTilsimScreen() {
                     {'\n'}(Çift renkli kesikli hat = Ortak Kenar)
                   </Text>
                 )}
-                <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
-                  {activeSeal.formulaNames.join(' ✦ ')} (Merkez Denge &amp; Ortak Gövde)
+                {Array.isArray(activeSeal.formulaSymbols) && (
+                  <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 5 }}>
+                    {activeSeal.formulaSymbols.map((sym: string, sIdx: number) => (
+                      <React.Fragment key={sIdx}>
+                        {sIdx > 0 && (
+                          <Text style={{ color: '#34D399', fontSize: 13, fontWeight: '900' }}>•</Text>
+                        )}
+                        <View
+                          style={{
+                            paddingHorizontal: 9,
+                            paddingVertical: 2,
+                            borderRadius: 8,
+                            backgroundColor: 'rgba(255,255,255,0.05)',
+                            borderWidth: 1,
+                            borderColor: 'rgba(212,175,55,0.35)',
+                          }}
+                        >
+                          <Text style={{ color: '#FDE68A', fontSize: 17, fontWeight: '800' }}>{sym}</Text>
+                        </View>
+                      </React.Fragment>
+                    ))}
+                  </View>
+                )}
+                <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', textAlign: 'center' }}>
+                  {activeSeal.formulaNames.join(' • ')}
+                </Text>
+                <Text style={{ color: '#6EE7B7', fontSize: 10.5, fontWeight: '700', marginBottom: 8, marginTop: 2 }}>
+                  Merkez Denge &amp; Ortak Gövde
                 </Text>
                 <Text style={styles.bodyText}>
                   {String(activeSeal.consecrationGuide || '').replace(/\*\*/g, '')}
@@ -355,7 +381,7 @@ export default function RuneTilsimScreen() {
                 {Array.isArray(activeSeal.jointFlowSteps) && (
                   <View style={[styles.subBox, { width: '100%', marginBottom: 8 }]}>
                     <Text style={{ color: '#FCD34D', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
-                      ↑ BOĞUM BAĞLANTILARI &amp; ENERJİ AKIŞ SIRASI
+                      ✦ MERKEZ DENGE &amp; ORTAK-GÖVDE LİGATÜR YAPISI
                     </Text>
                     {activeSeal.jointFlowSteps.map((step: string, sIdx: number) => (
                       <Text key={sIdx} style={[styles.bodyText, { marginBottom: 4 }]}>
