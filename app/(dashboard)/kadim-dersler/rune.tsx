@@ -148,43 +148,37 @@ export default function RuneCurriculumScreen() {
                   {rune.stone && (
                     <View style={styles.metaBadge}>
                       <Ionicons name="diamond-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.stone}</Text>
+                      <Text style={styles.metaText}>Doğal Taş: {rune.stone}</Text>
+                    </View>
+                  )}
+                  {rune.plant && (
+                    <View style={styles.metaBadge}>
+                      <Ionicons name="leaf-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
+                      <Text style={styles.metaText}>Bitki &amp; Ağaç: {rune.plant}</Text>
+                    </View>
+                  )}
+                  {rune.mythology && (
+                    <View style={styles.metaBadge}>
+                      <Ionicons name="book-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
+                      <Text style={styles.metaText}>Mitolojik Köken: {rune.mythology}</Text>
+                    </View>
+                  )}
+                  {(rune.polarite || rune.polarity) && (
+                    <View style={styles.metaBadge}>
+                      <Ionicons name="male-female-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
+                      <Text style={styles.metaText}>Polarite: {rune.polarite || rune.polarity}</Text>
+                    </View>
+                  )}
+                  {rune.tarot && (
+                    <View style={styles.metaBadge}>
+                      <Ionicons name="star-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
+                      <Text style={styles.metaText}>Büyük Arkana: {rune.tarot}</Text>
                     </View>
                   )}
                   {rune.astrology && (
                     <View style={styles.metaBadge}>
                       <Ionicons name="planet-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
                       <Text style={styles.metaText}>{rune.astrology}</Text>
-                    </View>
-                  )}
-                  {rune.plant && (
-                    <View style={styles.metaBadge}>
-                      <Ionicons name="leaf-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.plant}</Text>
-                    </View>
-                  )}
-                  {rune.animal && (
-                    <View style={styles.metaBadge}>
-                      <Ionicons name="paw-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.animal}</Text>
-                    </View>
-                  )}
-                  {rune.mythology && (
-                    <View style={styles.metaBadge}>
-                      <Ionicons name="book-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.mythology}</Text>
-                    </View>
-                  )}
-                  {(rune.polarite || rune.polarity) && (
-                    <View style={styles.metaBadge}>
-                      <Ionicons name="male-female-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.polarite || rune.polarity}</Text>
-                    </View>
-                  )}
-                  {rune.tarot && (
-                    <View style={styles.metaBadge}>
-                      <Ionicons name="star-outline" size={12} color={COLORS.primary} style={{marginRight: 4}} />
-                      <Text style={styles.metaText}>{rune.tarot}</Text>
                     </View>
                   )}
                 </View>
