@@ -268,18 +268,39 @@ export default function RuneTilsimScreen() {
                       x2={seg.x2}
                       y2={seg.y2}
                       stroke="#FDE68A"
-                      strokeWidth={idx === 0 ? '4.5' : '3.5'}
+                      strokeWidth={idx === 0 ? '4.2' : '3.2'}
                       strokeLinecap="round"
+                    />
+                  ))}
+                  {(result.bindrune.jointNodes || []).map((nd: any, nIdx: number) => (
+                    <Circle
+                      key={`nd-${nIdx}`}
+                      cx={nd.x}
+                      cy={nd.y}
+                      r="3.2"
+                      fill="#D4AF37"
                     />
                   ))}
                 </Svg>
               </View>
-              <Text style={{ color: '#FDE68A', fontSize: 13, fontWeight: '800', marginBottom: 8 }}>
-                {result.bindrune.formulaNames.join(' + ')}
+              <Text style={{ color: '#FDE68A', fontSize: 12.5, fontWeight: '800', marginBottom: 8 }}>
+                {result.bindrune.formulaNames.join(' → ')} (Kök → Kalp → Taç)
               </Text>
               <Text style={styles.bodyText}>
                 {String(result.bindrune.consecrationGuide || '').replace(/\*\*/g, '')}
               </Text>
+              {Array.isArray(result.bindrune.jointFlowSteps) && (
+                <View style={[styles.subBox, { width: '100%', marginBottom: 8 }]}>
+                  <Text style={{ color: '#FCD34D', fontSize: 11, fontWeight: '800', marginBottom: 4 }}>
+                    ↑ BOĞUM BAĞLANTILARI &amp; ENERJİ AKIŞ SIRASI
+                  </Text>
+                  {result.bindrune.jointFlowSteps.map((step: string, sIdx: number) => (
+                    <Text key={sIdx} style={[styles.bodyText, { marginBottom: 4 }]}>
+                      {step}
+                    </Text>
+                  ))}
+                </View>
+              )}
               <View style={[styles.subBox, { width: '100%' }]}>
                 <Text style={{ color: '#34D399', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
                   UYGULAMA &amp; TAŞIMA REHBERİ
