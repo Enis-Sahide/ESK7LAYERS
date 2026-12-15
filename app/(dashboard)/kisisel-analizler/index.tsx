@@ -142,7 +142,7 @@ const ANALYSIS_TOOLS: AnalysisTool[] = [
   {
     id: 'tarotarkana',
     title: 'Tarot Doğum & Yaşam Arkanası',
-    description: '22 Büyük Arkana üzerinden Kişilik, Ruh, Gölge Sınavı ve Yıllık Döngü arketiplerinizi keşfedin.',
+    description: '22 Büyük Arkana üzerinden Kişilik, Öz Ruh, Gölge Öğretmen, İsim İfade ve 3 Yıllık Dönüşüm Üçlemenizi keşfedin.',
     icon: 'albums-outline',
     route: '/(dashboard)/kisisel-analizler/tarot-arkana',
     color: '#EC4899',
