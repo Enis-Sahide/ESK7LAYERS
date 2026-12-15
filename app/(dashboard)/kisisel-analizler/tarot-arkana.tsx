@@ -25,7 +25,6 @@ export default function TarotArkanaScreen() {
   const currentYear = new Date().getFullYear();
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('');
-  const [targetYear, setTargetYear] = useState(String(currentYear));
   const [activeTimelineYear, setActiveTimelineYear] = useState(currentYear);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -53,18 +52,16 @@ export default function TarotArkanaScreen() {
     setError(null);
     setIsLoading(true);
     try {
-      const yrNum = Number(targetYear) || currentYear;
       const res: any = await apiFetch('/api/astrology/tarot-arcana', {
         method: 'POST',
         body: JSON.stringify({
           fullName,
           birthDate,
-          targetYear: yrNum,
         }),
       });
       if (res?.personalityArcana) {
         setResult(res);
-        setActiveTimelineYear(res.personalInfo?.targetYear || yrNum);
+        setActiveTimelineYear(res.personalInfo?.targetYear || currentYear);
       } else {
         setError(res?.error || 'Analiz hesaplanamadı.');
       }
@@ -207,15 +204,6 @@ export default function TarotArkanaScreen() {
               value={birthDate}
               onChangeText={(t) => setBirthDate(formatDate(t))}
             />
-            <TextInput
-              style={styles.input}
-              placeholder="Dönüşüm Yılı (Örn: 2026)"
-              placeholderTextColor="#6B7280"
-              keyboardType="number-pad"
-              maxLength={4}
-              value={targetYear}
-              onChangeText={setTargetYear}
-            />
             {error && <Text style={{ color: '#FB7185', fontSize: 12, marginBottom: 10 }}>{error}</Text>}
             <TouchableOpacity style={styles.submitBtn} onPress={handleAnalyze} disabled={isLoading}>
               {isLoading ? (
@@ -239,7 +227,7 @@ export default function TarotArkanaScreen() {
               {Array.isArray(result.annualTimeline) && result.annualTimeline.length > 1 && (
                 <View style={styles.card}>
                   <Text style={{ color: '#D4AF37', fontSize: 11, fontWeight: '800', marginBottom: 8 }}>
-                    ✦ YILLIK DÖNÜŞÜM TAKVİMİ (YILI SEÇİN)
+                    ✦ 3 YILLIK DÖNÜŞÜM ÜÇLEMENİZ (GEÇEN YIL • BU YIL • GELECEK YIL)
                   </Text>
                   <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 7 }}>
                     {result.annualTimeline.map((item: any) => (
@@ -254,11 +242,11 @@ export default function TarotArkanaScreen() {
                         <Text
                           style={{
                             color: activeTimelineYear === item.year ? '#FDE68A' : '#9CA3AF',
-                            fontSize: 12,
+                            fontSize: 11.5,
                             fontWeight: '800',
                           }}
                         >
-                          {item.year} ({item.arcana?.roman})
+                          {item.periodLabel ? `${item.periodLabel}: ` : ''}{item.year} ({item.arcana?.roman})
                         </Text>
                       </TouchableOpacity>
                     ))}
@@ -291,7 +279,7 @@ export default function TarotArkanaScreen() {
             <WebLockedAnalysisCard
               analysisType="tarot-arcana"
               title="Tarot Doğum & Yaşam Arkanası (Tam Rapor)"
-              description="Öz Ruh, Gölge Sınavı, İsim İfade, 6 Yıllık Dönüşüm Takvimini, Hayat Ağacı 22 Patika sentezini ve PDF raporunu 24 saat sınırsız erişimle açın."
+              description="Öz Ruh, Gölge Öğretmen, İsim İfade, 3 Yıllık Dönüşüm Üçlemesini (Geçen Yıl – Bu Yıl – Gelecek Yıl), Hayat Ağacı 22 Patika sentezini ve detaylı PDF raporunu 24 saat sınırsız erişimle açın."
             />
           )}
         </ScrollView>
