@@ -200,7 +200,7 @@ export const PLAY_CATALOG: PlayCatalogItem[] = [
     analysisType: 'temperament-palmistry',
     title: 'Beden Mizacı & Kadim El Analizi',
     subtitle: '24 saat boyunca sınırsız sorgulama • Otomatik yenilenmez',
-    defaultPriceTry: 444,
+    defaultPriceTry: 333,
     durationLabel: '24 Saat Sınırsız',
   },
   {
