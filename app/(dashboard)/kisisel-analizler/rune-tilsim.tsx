@@ -129,6 +129,14 @@ export default function RuneTilsimScreen() {
             <Text style={styles.bodyText}>{r.usage}</Text>
           </View>
         )}
+        {showFull && !!r.ritual && (
+          <View style={[styles.subBox, { borderColor: 'rgba(212,175,55,0.28)', backgroundColor: 'rgba(212,175,55,0.06)' }]}>
+            <Text style={{ color: '#FDE68A', fontSize: 11, fontWeight: '800', marginBottom: 2 }}>
+              ✦ KADİM REHBERLİK &amp; BİTKİ ({r.plant})
+            </Text>
+            <Text style={styles.bodyText}>{r.ritual}</Text>
+          </View>
+        )}
       </View>
     );
   };
