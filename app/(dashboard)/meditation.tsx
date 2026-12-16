@@ -163,6 +163,28 @@ const FALLBACK_CHAKRA: FreqItem[] = [
   { id: '7', hz: 963, name: '7. Taç Çakra • İlahi Bütünlük & Saf Bilinç', desc: 'Taç çakrasını açar, ikilik (dualite) algısını aşarak evrensel birlik bilinciyle bütünleştirir.', intent: 'İlahi kaynakla aramdaki tüm perdeler kalktı; sonsuz ışık ve birlik bilincindeyim.', color: '#AF52DE' },
 ];
 
+const SEVEN_CHAKRA_SHORT_LABELS: Array<{ hz: number; shortLabel: string }> = [
+  { hz: 396, shortLabel: '1. Kök' },
+  { hz: 417, shortLabel: '2. Sakral' },
+  { hz: 528, shortLabel: '3. Solar' },
+  { hz: 639, shortLabel: '4. Kalp' },
+  { hz: 741, shortLabel: '5. Boğaz' },
+  { hz: 852, shortLabel: '6. 3. Göz' },
+  { hz: 963, shortLabel: '7. Taç' },
+];
+
+function parseCustomTimerSeconds(raw: string): number {
+  const str = raw.replace(',', '.').trim();
+  if (!str) return 0;
+  if (str.includes('.')) {
+    const parts = str.split('.');
+    const m = parseInt(parts[0], 10) || 0;
+    const s = parseInt(parts[1], 10) || 0;
+    return m * 60 + s;
+  }
+  return (parseInt(str, 10) || 0) * 60;
+}
+
 const FALLBACK_ORGAN: FreqItem[] = [
   { id: 'org_1', hz: 110.0, name: 'Mide Şifası', desc: 'Mide sağlığını destekler, endişe kaynaklı mide kasılmasını ve sindirimi rahatlatır.', intent: 'Hayatın deneyimlerini huzurla sindiriyor, midemi sevgiyle şifalandırıyorum.', color: '#FBBF24' },
   { id: 'org_2', hz: 117.3, name: 'Pankreas Şifası', desc: 'Pankreası dengeler, yaşamın tatlılığını özümsemeyi ve metabolik uyumu destekler.', intent: 'Pankreasım sağlıklı ve dengede; yaşamın neşesini ve tatlılığını güvenle kabul ediyorum.', color: '#F59E0B' },
@@ -233,12 +255,23 @@ const WEBVIEW_HTML = `
       if (!audioCtx) audioCtx = new AudioContextClass();
       if (audioCtx.state === 'suspended') audioCtx.resume();
 
-      activeOscs.forEach(function(o) {
-        try { o.stop(); o.disconnect(); } catch (e) {}
-      });
-      activeGains.forEach(function(g) {
-        try { g.disconnect(); } catch (e) {}
-      });
+      if (masterGain && audioCtx) {
+        try {
+          masterGain.gain.cancelScheduledValues(audioCtx.currentTime);
+          masterGain.gain.setValueAtTime(masterGain.gain.value, audioCtx.currentTime);
+          masterGain.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.14);
+        } catch (e) {}
+      }
+      const prevOscs = activeOscs.slice();
+      const prevGains = activeGains.slice();
+      setTimeout(function() {
+        prevOscs.forEach(function(o) {
+          try { o.stop(); o.disconnect(); } catch (e) {}
+        });
+        prevGains.forEach(function(g) {
+          try { g.disconnect(); } catch (e) {}
+        });
+      }, 155);
       activeOscs = [];
       activeGains = [];
 
@@ -347,6 +380,26 @@ export default function MeditationScreen() {
   const [timeRemaining, setTimeRemaining] = useState<number>(0);
   const [animBar] = useState(new Animated.Value(1));
 
+  // Kökten Taç'a 7 Çakra Otomatik Akış Durumu
+  const [isChakraJourney, setIsChakraJourney] = useState(false);
+  const [chakraJourneyIndex, setChakraJourneyIndex] = useState(0);
+  const [journeyPerChakraSecs, setJourneyPerChakraSecs] = useState(300);
+  const stepEndTimeRef = useRef<number>(0);
+
+  const sevenChakraSteps = useMemo(
+    () =>
+      SEVEN_CHAKRA_SHORT_LABELS.map((item) => {
+        const matched =
+          CHAKRA_FREQUENCIES.find((f) => Math.abs(f.hz - item.hz) < 0.5) ??
+          FALLBACK_CHAKRA.find((f) => Math.abs(f.hz - item.hz) < 0.5)!;
+        return {
+          shortLabel: item.shortLabel,
+          freq: matched,
+        };
+      }),
+    [CHAKRA_FREQUENCIES]
+  );
+
   const [showCosmic, setShowCosmic] = useState(true);
   const [showChakras, setShowChakras] = useState(true);
   const [showOrgans, setShowOrgans] = useState(false);
@@ -373,6 +426,8 @@ export default function MeditationScreen() {
     useCallback(() => {
       autoPlayedRef.current = false;
       return () => {
+        stepEndTimeRef.current = 0;
+        setIsChakraJourney(false);
         stopSound();
       };
     }, [stopSound])
@@ -408,22 +463,60 @@ export default function MeditationScreen() {
   }, [isPlaying, animBar]);
 
   useEffect(() => {
-    let interval: ReturnType<typeof setInterval> | undefined;
-    if (isPlaying && selectedDuration !== null && timeRemaining > 0) {
-      interval = setInterval(() => {
-        setTimeRemaining((prev) => {
-          if (prev <= 1) {
-            stopSound();
-            return 0;
-          }
-          return prev - 1;
-        });
-      }, 1000);
+    if (!isPlaying || selectedDuration === null) return;
+    if (stepEndTimeRef.current <= Date.now()) {
+      const initSecs = timeRemaining > 0 ? timeRemaining : Math.max(1, Math.round(selectedDuration * 60));
+      stepEndTimeRef.current = Date.now() + initSecs * 1000;
     }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
-  }, [isPlaying, selectedDuration, timeRemaining, stopSound]);
+
+    const interval = setInterval(() => {
+      const now = Date.now();
+      const remainingMs = stepEndTimeRef.current - now;
+
+      if (remainingMs <= 0) {
+        if (isChakraJourney) {
+          const perStepMs = Math.max(1000, journeyPerChakraSecs * 1000);
+          const stepsAdvanced = 1 + Math.floor(-remainingMs / perStepMs);
+          const nextIdx = chakraJourneyIndex + stepsAdvanced;
+
+          if (nextIdx < sevenChakraSteps.length) {
+            const nextStep = sevenChakraSteps[nextIdx];
+            stepEndTimeRef.current += stepsAdvanced * perStepMs;
+            const nextRemainingSecs = Math.max(1, Math.ceil((stepEndTimeRef.current - now) / 1000));
+            setChakraJourneyIndex(nextIdx);
+            setActiveFreq(nextStep.freq);
+            setCustomHz(nextStep.freq.hz);
+            setTimeRemaining(nextRemainingSecs);
+            playSound(nextStep.freq.hz);
+          } else {
+            stepEndTimeRef.current = 0;
+            setIsChakraJourney(false);
+            setTimeRemaining(0);
+            stopSound();
+          }
+        } else {
+          stepEndTimeRef.current = 0;
+          setTimeRemaining(0);
+          stopSound();
+        }
+      } else {
+        const secsLeft = Math.ceil(remainingMs / 1000);
+        setTimeRemaining((prev) => (prev !== secsLeft ? secsLeft : prev));
+      }
+    }, 250);
+
+    return () => clearInterval(interval);
+  }, [
+    isPlaying,
+    selectedDuration,
+    isChakraJourney,
+    chakraJourneyIndex,
+    journeyPerChakraSecs,
+    sevenChakraSteps,
+    timeRemaining,
+    playSound,
+    stopSound,
+  ]);
 
   const matchedPreset = useMemo(() => {
     if (activeFreq && activeFreq !== 'CUSTOM') return activeFreq;
@@ -438,13 +531,49 @@ export default function MeditationScreen() {
     [customHz]
   );
 
+  const startChakraJourney = (startIndex = 0) => {
+    const typedSecs = parseCustomTimerSeconds(customTimerStr);
+    let perChakraSecs = 300; // Süresiz (∞) seçiliyse varsayılan 5 dk
+    if (typedSecs > 0) {
+      perChakraSecs = typedSecs;
+      setSelectedDuration(typedSecs / 60);
+    } else if (selectedDuration !== null && selectedDuration > 0) {
+      perChakraSecs = Math.max(1, Math.round(selectedDuration * 60));
+    } else {
+      perChakraSecs = 300;
+      setSelectedDuration(5);
+    }
+
+    const safeIndex = Math.max(0, Math.min(sevenChakraSteps.length - 1, startIndex));
+    const firstStep = sevenChakraSteps[safeIndex];
+    setJourneyPerChakraSecs(perChakraSecs);
+    setChakraJourneyIndex(safeIndex);
+    setIsChakraJourney(true);
+    setActiveFreq(firstStep.freq);
+    setCustomHz(firstStep.freq.hz);
+    setTimeRemaining(perChakraSecs);
+    stepEndTimeRef.current = Date.now() + perChakraSecs * 1000;
+    playSound(firstStep.freq.hz);
+  };
+
+  const stopChakraJourney = () => {
+    stepEndTimeRef.current = 0;
+    setIsChakraJourney(false);
+    setTimeRemaining(0);
+    stopSound();
+  };
+
   const toggleMainPlay = () => {
     if (isPlaying) {
+      stepEndTimeRef.current = 0;
+      if (isChakraJourney) setIsChakraJourney(false);
       stopSound();
     } else {
       if (!activeFreq) setActiveFreq(matchedPreset ?? 'CUSTOM');
-      if (selectedDuration !== null && timeRemaining <= 0) {
-        setTimeRemaining(Math.round(selectedDuration * 60));
+      if (selectedDuration !== null) {
+        const secs = timeRemaining > 0 ? timeRemaining : Math.max(1, Math.round(selectedDuration * 60));
+        setTimeRemaining(secs);
+        stepEndTimeRef.current = Date.now() + secs * 1000;
       }
       playSound(customHz);
     }
@@ -452,6 +581,7 @@ export default function MeditationScreen() {
 
   const onCustomHzChange = (val: number) => {
     const rounded = Math.round(val);
+    setIsChakraJourney(false);
     setCustomHz(rounded);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
@@ -462,6 +592,7 @@ export default function MeditationScreen() {
   const adjustCustomHz = (amount: number) => {
     const base = Math.round(customHz * 100) / 100;
     const newHz = Math.max(1, Math.min(2000, Math.round((base + amount) * 100) / 100));
+    setIsChakraJourney(false);
     setCustomHz(newHz);
     setActiveFreq('CUSTOM');
     if (isPlaying) {
@@ -470,21 +601,26 @@ export default function MeditationScreen() {
   };
 
   const togglePresetPlay = (freq: FreqItem, autoFifteenMin = false) => {
-    const isSameActive = activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id && isPlaying;
+    const isSameActive = !isChakraJourney && activeFreq !== 'CUSTOM' && activeFreq?.id === freq.id && isPlaying;
     if (isSameActive) {
+      stepEndTimeRef.current = 0;
       stopSound();
       return;
     }
 
+    setIsChakraJourney(false);
     setActiveFreq(freq);
     setCustomHz(freq.hz);
 
     if (autoFifteenMin) {
       setSelectedDuration(15);
       setTimeRemaining(15 * 60);
+      stepEndTimeRef.current = Date.now() + 15 * 60 * 1000;
       setCustomTimerStr('');
-    } else if (selectedDuration !== null && timeRemaining <= 0) {
-      setTimeRemaining(Math.round(selectedDuration * 60));
+    } else if (selectedDuration !== null) {
+      const secs = Math.max(1, Math.round(selectedDuration * 60));
+      setTimeRemaining(secs);
+      stepEndTimeRef.current = Date.now() + secs * 1000;
     }
 
     playSound(freq.hz);
@@ -493,30 +629,30 @@ export default function MeditationScreen() {
   const handleDurationChange = (val: number | null) => {
     setSelectedDuration(val);
     if (val === null) {
+      stepEndTimeRef.current = 0;
       setTimeRemaining(0);
+      if (isChakraJourney) {
+        setIsChakraJourney(false);
+      }
     } else {
-      setTimeRemaining(Math.round(val * 60));
+      const secs = Math.max(1, Math.round(val * 60));
+      setTimeRemaining(secs);
+      stepEndTimeRef.current = Date.now() + secs * 1000;
+      if (isChakraJourney) {
+        setJourneyPerChakraSecs(secs);
+      }
     }
   };
 
   const applyCustomTimer = () => {
-    const str = customTimerStr.replace(',', '.').trim();
-    if (!str) return;
-
-    let totalSecs = 0;
-    if (str.includes('.')) {
-      const parts = str.split('.');
-      const m = parseInt(parts[0]) || 0;
-      const s = parseInt(parts[1]) || 0;
-      totalSecs = m * 60 + s;
-    } else {
-      const m = parseInt(str) || 0;
-      totalSecs = m * 60;
-    }
-
+    const totalSecs = parseCustomTimerSeconds(customTimerStr);
     if (totalSecs > 0) {
       setSelectedDuration(totalSecs / 60);
       setTimeRemaining(totalSecs);
+      stepEndTimeRef.current = Date.now() + totalSecs * 1000;
+      if (isChakraJourney) {
+        setJourneyPerChakraSecs(totalSecs);
+      }
     }
   };
 
@@ -857,6 +993,7 @@ export default function MeditationScreen() {
 
             {[
               { label: '∞', value: null },
+              { label: '3 Dk', value: 3 },
               { label: '5 Dk', value: 5 },
               { label: '15 Dk', value: 15 },
               { label: '21 Dk', value: 21 },
@@ -885,9 +1022,119 @@ export default function MeditationScreen() {
             })}
           </ScrollView>
           {timeRemaining > 0 && isPlaying && (
-            <Text style={styles.timeRemainingText}>Kalan Süre: {formatTime(timeRemaining)}</Text>
+            <Text style={styles.timeRemainingText}>
+              {isChakraJourney
+                ? `Çakra Kalan: ${formatTime(timeRemaining)}  •  Toplam Kalan: ${formatTime(
+                    timeRemaining + (sevenChakraSteps.length - 1 - chakraJourneyIndex) * journeyPerChakraSecs
+                  )}`
+                : `Kalan Süre: ${formatTime(timeRemaining)}`}
+            </Text>
           )}
         </View>
+
+        {/* Kökten Taç'a 7 Çakra Otomatik Sıralı Akış Kartı */}
+        {(() => {
+          const previewTypedSecs = parseCustomTimerSeconds(customTimerStr);
+          const effectivePerChakraSecs = isChakraJourney
+            ? journeyPerChakraSecs
+            : previewTypedSecs > 0
+            ? previewTypedSecs
+            : selectedDuration !== null && selectedDuration > 0
+            ? Math.max(1, Math.round(selectedDuration * 60))
+            : 300;
+          const totalFlowSecs = effectivePerChakraSecs * 7;
+          const activeStep = sevenChakraSteps[chakraJourneyIndex];
+
+          return (
+            <View
+              style={[
+                styles.chakraJourneyCard,
+                isChakraJourney && isPlaying && styles.chakraJourneyCardActive,
+              ]}
+            >
+              <View style={styles.chakraJourneyBadgeRow}>
+                <View style={styles.chakraJourneyBadge}>
+                  <Text style={styles.chakraJourneyBadgeText}>7 KATMAN OTOMATİK YÜKSELİŞ</Text>
+                </View>
+                {isChakraJourney && isPlaying && (
+                  <View style={styles.chakraJourneyLivePill}>
+                    <Text style={styles.chakraJourneyLivePillText}>
+                      Adım {chakraJourneyIndex + 1}/7 • {activeStep.shortLabel} ({activeStep.freq.hz} Hz)
+                    </Text>
+                  </View>
+                )}
+              </View>
+
+              <Text style={styles.chakraJourneyTitle}>
+                Kökten Taç&apos;a 7 Çakra Otomatik Akış (396 → 963 Hz)
+              </Text>
+              <Text style={styles.chakraJourneyDesc}>
+                Yukarıdaki <Text style={{ color: COLORS.primary, fontWeight: '800' }}>Dinleme Süresi</Text> alanında seçtiğiniz süre kadar Kök Çakra&apos;dan başlayıp Taç Çakra&apos;ya kadar sırayla hiç dokunmadan ilerler.{'\n'}
+                <Text style={{ color: '#FDE68A', fontWeight: '700' }}>
+                  Çakra Başına: {formatTime(effectivePerChakraSecs)} dk • Toplam 7 Çakra: {formatTime(totalFlowSecs)} dk
+                  {selectedDuration === null && !previewTypedSecs && !isChakraJourney
+                    ? ' (Süre seçilmezse varsayılan 5 dk uygulanır)'
+                    : ''}
+                </Text>
+              </Text>
+
+              <TouchableOpacity
+                activeOpacity={0.85}
+                onPress={() => {
+                  if (isChakraJourney && isPlaying) {
+                    stopChakraJourney();
+                  } else {
+                    startChakraJourney(0);
+                  }
+                }}
+                style={[
+                  styles.chakraJourneyBtn,
+                  isChakraJourney && isPlaying && styles.chakraJourneyBtnStop,
+                ]}
+              >
+                <Ionicons
+                  name={isChakraJourney && isPlaying ? 'stop' : 'play'}
+                  size={18}
+                  color="#000"
+                />
+                <Text style={styles.chakraJourneyBtnText}>
+                  {isChakraJourney && isPlaying ? '7 Çakra Akışını Durdur' : "Kökten Taç'a Başlat"}
+                </Text>
+              </TouchableOpacity>
+
+              {/* 7 Çakra Sıralı Adım Şeridi */}
+              <View style={styles.chakraStepRow}>
+                {sevenChakraSteps.map((step, idx) => {
+                  const isStepCurrent = isChakraJourney && isPlaying && idx === chakraJourneyIndex;
+                  const isStepDone = isChakraJourney && isPlaying && idx < chakraJourneyIndex;
+                  return (
+                    <TouchableOpacity
+                      key={step.freq.hz}
+                      activeOpacity={0.8}
+                      onPress={() => startChakraJourney(idx)}
+                      style={[
+                        styles.chakraStepChip,
+                        (isStepCurrent || isStepDone) && { borderColor: step.freq.color },
+                        isStepCurrent && { backgroundColor: 'rgba(255,255,255,0.16)' },
+                        isStepDone && { backgroundColor: 'rgba(255,255,255,0.06)', opacity: 0.85 },
+                      ]}
+                    >
+                      <View
+                        style={[styles.chakraStepDot, { backgroundColor: step.freq.color }]}
+                      />
+                      <Text style={styles.chakraStepLabel} numberOfLines={1}>
+                        {isStepDone ? '✓' : step.shortLabel.replace(/^\d+\.\s*/, '')}
+                      </Text>
+                      <Text style={[styles.chakraStepHz, { color: step.freq.color }]}>
+                        {step.freq.hz}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+            </View>
+          );
+        })()}
 
         {/* 1. Kadim & Evrensel Anahtar Frekanslar */}
         <TouchableOpacity
@@ -1183,10 +1430,119 @@ const styles = StyleSheet.create({
   timeRemainingText: {
     marginTop: 12,
     color: COLORS.primary,
-    fontSize: 15,
+    fontSize: 13.5,
     fontWeight: 'bold',
     textAlign: 'center',
-    letterSpacing: 1,
+    letterSpacing: 0.5,
+  },
+  chakraJourneyCard: {
+    marginBottom: 18,
+    padding: 15,
+    borderRadius: SIZES.radius,
+    borderWidth: 1,
+    borderColor: 'rgba(192,132,252,0.4)',
+    backgroundColor: 'rgba(32, 16, 48, 0.52)',
+  },
+  chakraJourneyCardActive: {
+    borderColor: COLORS.primary,
+    backgroundColor: 'rgba(44, 22, 62, 0.72)',
+  },
+  chakraJourneyBadgeRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    gap: 6,
+    marginBottom: 6,
+  },
+  chakraJourneyBadge: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 10,
+    backgroundColor: 'rgba(212,175,55,0.18)',
+    borderWidth: 1,
+    borderColor: 'rgba(212,175,55,0.45)',
+  },
+  chakraJourneyBadgeText: {
+    color: COLORS.primary,
+    fontSize: 10,
+    fontWeight: '800',
+    letterSpacing: 0.5,
+  },
+  chakraJourneyLivePill: {
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: 10,
+    backgroundColor: 'rgba(16,185,129,0.2)',
+    borderWidth: 1,
+    borderColor: 'rgba(52,211,153,0.5)',
+  },
+  chakraJourneyLivePillText: {
+    color: '#6EE7B7',
+    fontSize: 10.5,
+    fontWeight: '800',
+  },
+  chakraJourneyTitle: {
+    color: '#FFFFFF',
+    fontSize: 15.5,
+    fontWeight: '800',
+    marginBottom: 5,
+  },
+  chakraJourneyDesc: {
+    color: 'rgba(255,255,255,0.75)',
+    fontSize: 11.5,
+    lineHeight: 17,
+    marginBottom: 12,
+  },
+  chakraJourneyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 7,
+    backgroundColor: COLORS.primary,
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+  },
+  chakraJourneyBtnStop: {
+    backgroundColor: COLORS.error || '#FF3B30',
+  },
+  chakraJourneyBtnText: {
+    color: '#000000',
+    fontSize: 13.5,
+    fontWeight: '800',
+  },
+  chakraStepRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: 4,
+    marginTop: 12,
+  },
+  chakraStepChip: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+    borderRadius: 9,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    backgroundColor: 'rgba(0,0,0,0.45)',
+  },
+  chakraStepDot: {
+    width: 7,
+    height: 7,
+    borderRadius: 3.5,
+    marginBottom: 3,
+  },
+  chakraStepLabel: {
+    color: '#FFFFFF',
+    fontSize: 9,
+    fontWeight: '800',
+  },
+  chakraStepHz: {
+    fontSize: 8.5,
+    fontWeight: '800',
+    marginTop: 1,
   },
   sectionHeaderBtn: {
     flexDirection: 'row',
