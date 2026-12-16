@@ -151,32 +151,45 @@ object CosmicWidgetAudioPlayer {
 
 class CosmicWidgetAudioService : Service() {
 
+    @Volatile
+    private var isForegroundActive = false
+
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val action = intent?.action ?: ""
+        val targetHz = intent?.getIntExtra("hz", 432) ?: 432
         if (action == ACTION_STOP_AUDIO) {
+            if (!isForegroundActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startAsForeground(targetHz)
+            }
             CosmicWidgetAudioPlayer.stop()
             refreshFreqWidgets()
             stopForeground(STOP_FOREGROUND_REMOVE)
+            isForegroundActive = false
             stopSelf()
             return START_NOT_STICKY
         }
 
-        val targetHz = intent?.getIntExtra("hz", 528) ?: 528
         val nowPlaying = CosmicWidgetAudioPlayer.toggle(targetHz)
         refreshFreqWidgets()
 
         if (nowPlaying) {
             startAsForeground(targetHz)
+            isForegroundActive = true
         } else {
+            if (!isForegroundActive && Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                startAsForeground(targetHz)
+            }
             stopForeground(STOP_FOREGROUND_REMOVE)
+            isForegroundActive = false
             stopSelf()
         }
         return START_NOT_STICKY
     }
 
     override fun onDestroy() {
+        isForegroundActive = false
         CosmicWidgetAudioPlayer.stop()
         refreshFreqWidgets()
         super.onDestroy()

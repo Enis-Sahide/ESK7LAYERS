@@ -6,7 +6,7 @@
     android:minHeight="48dp"
     android:minResizeWidth="110dp"
     android:minResizeHeight="48dp"
-    android:previewImage="@drawable/preview_widget_mini"
+    android:previewImage="@drawable/preview_widget_quick_freq"
     android:previewLayout="@layout/quick_freq_bar_widget"
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="2"
